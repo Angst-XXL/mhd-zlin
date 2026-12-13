@@ -197,7 +197,7 @@ const stOf=p=>D.plats[p][0];
 // ---------- real-time (GTFS-RT, IDZK) ----------
 function pb(buf){ // minimální dekodér protobuf
  let p=0;const u=buf;
- const varint=()=>{let r=0,s=0,b;do{b=u[p++];r+=(b&127)*2**s;s+=7}while(b&128);return r};
+ const varint=()=>{let lo=0,s=0,b,n=0;do{b=u[p++];if(s<32)lo|=(b&127)<<s;s+=7;n++}while(b&128);return n>5?lo|0:lo>>>0}; // 10bajtový varint = záporné int32
  return function read(end,cb){while(p<end){const k=varint(),f=Math.floor(k/8),w=k&7;
   if(w===0){cb(f,varint())}else if(w===2){const l=varint(),st=p;p+=l;cb(f,{st,en:st+l,sub:fn=>{const sv=p;p=st;read(st+l,fn);p=sv}})}
   else if(w===5){const v=new DataView(u.buffer,u.byteOffset+p,4).getFloat32(0,true);p+=4;cb(f,v)}
@@ -205,7 +205,7 @@ function pb(buf){ // minimální dekodér protobuf
 }
 const td=new TextDecoder();
 const str=(u,x)=>td.decode(u.subarray(x.st,x.en));
-const i32=v=>v>2**31?v-2**32:v>2**63?v-2**64:v;
+const i32=v=>v;
 function parseFeed(u,onEnt){
  const read=pb(u);
  read(u.length,(f,v)=>{if(f!==2)return;const e={};v.sub((f,v)=>{
