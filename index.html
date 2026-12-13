@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213202558">
+<meta name="build" content="20261213203028">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -79,7 +79,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .veh.tr{border-radius:6px}
 .stopm{width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
 .stopm.sel{width:20px;height:20px;border-color:var(--red);border-width:5px}
-.lbl{font:700 12px/1.1 Archivo,sans-serif;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);white-space:nowrap;pointer-events:none}
+.lbl{display:inline-block;font:700 12px/1.1 Archivo,sans-serif;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);white-space:nowrap;pointer-events:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--land);color:var(--mute);font-weight:600}
 .fab{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:600;display:flex;flex-direction:column;gap:8px}
 .fab button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 2px 8px #0003;font-weight:800;font-size:20px}
@@ -322,9 +322,9 @@ function drawStops(){
   if(!byStop[i].length)return;
   const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>openStop(i));
   m.addTo(stopLayer);stopMarkers[i]=m;
-  m._lbl=L.marker([s[1],s[2]],{icon:L.divIcon({className:'',html:`<div class="lbl" style="transform:translate(10px,-6px)">${esc(stName(i))}</div>`,iconSize:[0,0]}),interactive:false,keyboard:false});
+  m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:false,keyboard:false});m._side='r';
  });
- map.on('zoomend',applyFilter);applyFilter();
+ map.on('zoomend',applyFilter);map.on('moveend',()=>{if(map.getZoom()>=14)applyFilter()});applyFilter();
 }
 // náhled se otočí tam, kde je na mapě místo (pod zastávku, doleva, doprava)
 function placeTip(e){
@@ -336,8 +336,28 @@ function placeTip(e){
  else if(p.x>sz.x-w/2-10)dir=dir==='top'&&p.y-h/2>70?'left':dir,off=dir==='left'?[-10,0]:off;
  t.options.direction=dir;t.options.offset=L.point(off);t.update();
 }
+// popisky zastávek: vpravo, vlevo, nad nebo pod tečkou; překrývající se popisek se vynechá
+const lblIcon=(i,side)=>{const tf={r:'translate(10px,-50%)',l:'translate(calc(-100% - 10px),-50%)',t:'translate(-50%,calc(-100% - 9px))',b:'translate(-50%,9px)'}[side];
+ return L.divIcon({className:'',html:`<div class="lbl" style="transform:${tf}">${esc(stName(i))}</div>`,iconSize:[0,0]})};
+const lblMeasure=document.createElement('canvas').getContext('2d');
+function placeLabels(cand){
+ lblMeasure.font='700 12px Archivo,sans-serif';
+ const boxes=[],sz=map.getSize(),hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+ // tečky zastávek jsou překážky
+ cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);boxes.push([p.x-6,p.y-6,p.x+6,p.y+6])});
+ const order=[...cand].sort((a,b)=>(b===selStop)-(a===selStop)||byStop[b].length-byStop[a].length);
+ for(const i of order){
+  const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);if(p.x<-50||p.y<-50||p.x>sz.x+50||p.y>sz.y+50)continue;
+  const w=lblMeasure.measureText(stName(i)).width+4,h=15;
+  const opts={r:[p.x+9,p.y-h/2,p.x+9+w,p.y+h/2],l:[p.x-9-w,p.y-h/2,p.x-9,p.y+h/2],t:[p.x-w/2,p.y-9-h,p.x+w/2,p.y-9],b:[p.x-w/2,p.y+9,p.x+w/2,p.y+9+h]};
+  const side=['r','l','t','b'].find(k=>!hit(opts[k]));if(!side)continue;
+  boxes.push(opts[side]);const m=stopMarkers[i];
+  if(m._side!==side){m._lbl.setIcon(lblIcon(i,side));m._side=side}
+  labelLayer.addLayer(m._lbl);
+ }
+}
 function applyFilter(){
- const z=map.getZoom();labelLayer.clearLayers();
+ const z=map.getZoom(),cand=[];labelLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
   m.setIcon(sel?dot(true):on?dot(false):L.divIcon({className:'',html:'<div class="stopm off"></div>',iconSize:[7,7]}));
   m.setZIndexOffset(sel?1000:on?100:0);
@@ -345,8 +365,9 @@ function applyFilter(){
   const tip=HOVER&&on;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
   if(!tip&&m.getTooltip())m.unbindTooltip();
-  if(on&&(z>=16||(filt!=='all'&&z>=14)))labelLayer.addLayer(m._lbl);
+  if(on&&(z>=16||(filt!=='all'&&z>=14)))cand.push(i);
  });
+ placeLabels(cand);
  labelLayer.addTo(map);
  document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
 }
