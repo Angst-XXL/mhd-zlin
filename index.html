@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213221033">
+<meta name="build" content="20261213221854">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -84,6 +84,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 @media(hover:none){.lbl{pointer-events:auto}}
 #load{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--land);color:var(--mute);font-weight:600}
 .fab{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:600;display:flex;flex-direction:column;gap:8px}
+.fab button#bMe{display:grid;place-items:center;color:var(--ink)}
 .fab button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 2px 8px #0003;font-weight:800;font-size:20px}
 .fab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .live{display:none;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#00a05a;margin-left:auto}
@@ -205,7 +206,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
   <button id="lf" class="lf" hidden aria-label="Zobrazit vozy všech linek"><span id="lfT"></span><span class="x">✕</span></button>
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
   <div id="toast" class="toast" hidden role="status"></div>
-  <div class="fab"><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button></div>
+  <div class="fab"><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
  </main>
 </div>
 <script src="leaflet.js"></script>
@@ -621,6 +622,10 @@ document.addEventListener('click',async e=>{
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',()=>setMapLine(null));L.DomEvent.disableClickPropagation($('#lf'));
 $('#bVeh').addEventListener('click',()=>{showVeh=!showVeh;store.set('mhdzl-veh',showVeh);$('#bVeh').setAttribute('aria-pressed',showVeh);drawVehicles()});
+// vycentruje mapu na polohu; na iPhonu bere ohled na spodní panel
+function centerMe(){if(!meMarker)return;const z=Math.max(map.getZoom(),16),ll=meMarker.getLatLng();
+ const dy=innerWidth<900?$('#panel').offsetHeight/2:0;map.flyTo(map.unproject(map.project(ll,z).add([0,dy]),z),z,{duration:.6})}
+$('#bMe').addEventListener('click',()=>{if(meMarker){centerMe();if(watchId==null)locate(false,centerMe)}else locate(false,centerMe)});
 $('#bIn').addEventListener('click',()=>map.zoomIn());
 $('#bOut').addEventListener('click',()=>map.zoomOut());
 
@@ -636,13 +641,13 @@ function gotPos(la,lo,fly){
  if(fly)setFilter(filt==='near'?'near':filt);
  return true;
 }
-function locate(asNear){
+function locate(asNear,then){
  if(!('geolocation' in navigator)){toast('Tento prohlížeč polohu nepodporuje.');return}
  stack[0].geoErr='Zjišťuji polohu…';render();
  const ok=p=>{
   if(gotPos(p.coords.latitude,p.coords.longitude,false)){
    if(asNear){filt='near';store.set('mhdzl-filter','near')}
-   setFilter(filt);startWatch()}
+   setFilter(filt);startWatch();then&&then()}
  };
  const fail=e=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
