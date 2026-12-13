@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213204103">
+<meta name="build" content="20261213204723">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -601,7 +601,7 @@ let whenOpen=false;
 function renderWhen(){
  const b=$('#whenbar'),t=new Date(),d=when?when.d:t,iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
  b.innerHTML=`<button id="wBtn" class="wbtn${when?' on':''}" aria-expanded="${whenOpen}">Odjezdy: <b>${esc(whenLabel())}</b></button>${when?'<button id="wNow" class="wx" aria-label="Zpět na aktuální čas">Teď</button>':''}
- ${whenOpen?`<form id="wForm" class="wform"><label>Datum<input id="wD" type="date" value="${iso(d)}" min="${iso(t)}"></label><label>Čas<input id="wT" type="time" value="${hm(when?when.m:nowMin())}" step="300"></label>
+ ${whenOpen?`<form id="wForm" class="wform" novalidate><label>Datum<input id="wD" type="date" value="${iso(d)}" min="${iso(t)}"></label><label>Čas<input id="wT" type="time" value="${hm(when?when.m:nowMin())}" step="60"></label>
  <span class="wq"><button type="button" data-q="0">Dnes</button><button type="button" data-q="1">Zítra</button><button type="button" data-q="7">Za týden</button></span><button class="wgo" type="submit">Zobrazit</button></form>`:''}`;
 }
 $('#whenbar').addEventListener('click',e=>{
