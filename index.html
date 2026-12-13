@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213220446">
+<meta name="build" content="20261213221033">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -639,14 +639,22 @@ function gotPos(la,lo,fly){
 function locate(asNear){
  if(!('geolocation' in navigator)){toast('Tento prohlížeč polohu nepodporuje.');return}
  stack[0].geoErr='Zjišťuji polohu…';render();
- navigator.geolocation.getCurrentPosition(p=>{
+ const ok=p=>{
   if(gotPos(p.coords.latitude,p.coords.longitude,false)){
    if(asNear){filt='near';store.set('mhdzl-filter','near')}
    setFilter(filt);startWatch()}
- },()=>{stack[0].geoErr='Poloha není k dispozici. Povolte ji v nastavení prohlížeče.';toast(stack[0].geoErr);if(filt==='near'){filt='all';store.set('mhdzl-filter','all')}applyFilter();render()},{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+ };
+ const fail=e=>{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  stack[0].geoErr=e&&e.code===1
+   ?(ios?'Poloha je zakázaná. V Nastavení → Soukromí a zabezpečení → Polohové služby → Weby Safari zvolte „Při používání aplikace“'+(app?'. Pokud to nepomůže, odeberte ikonu z plochy a přidejte ji znovu.':'.'):'Poloha je zakázaná. Povolte ji pro tuto stránku v nastavení prohlížeče.')
+   :'Polohu se nepodařilo zjistit. Zkuste to znovu venku nebo se zapnutou Wi‑Fi.';
+  toast(stack[0].geoErr);if(filt==='near'){filt='all';store.set('mhdzl-filter','all')}applyFilter();render()};
+ // přesná poloha; když nepřijde včas, zkusí se méně přesná (uvnitř budov)
+ navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
 function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;watchId=navigator.geolocation.watchPosition(p=>gotPos(p.coords.latitude,p.coords.longitude,false),()=>{},{enableHighAccuracy:false,maximumAge:60000})}
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4000)}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(4000,t.length*70))}
 function hideAsk(){$('#ask').hidden=true}
 async function smartAsk(){
  // nabídne zastávky v okolí: když je poloha povolená rovnou, jinak jednou s dotazem
