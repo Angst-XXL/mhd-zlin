@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213231044">
+<meta name="build" content="20261213232159">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -57,6 +57,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
 .lines button{border:0;background:none;padding:0;height:44px;display:grid;place-items:center}
 .lines .b{min-width:44px;height:36px;font-size:17px}
+.lines button.off .b{opacity:.28;filter:grayscale(.6)}
 .back{display:flex;align-items:center;gap:6px;background:none;border:0;padding:12px 0;color:var(--red);font-weight:700;min-height:44px}
 .title{font-size:30px;line-height:1.08;margin:2px 0 4px;font-weight:800;font-stretch:108%}
 .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
@@ -526,7 +527,8 @@ function homeView(){
  const q=(stack[0].q||'').trim();
  const res=q?D.stations.map((s,i)=>i).filter(i=>byStop[i].length&&norm(D.stations[i][0]).includes(norm(q))).slice(0,30):[];
  const stopRow=i=>{const d=departures(i,refMin(),1)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
- const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}">${badge(i)}</button>`:'').join('');
+ const run=when?null:runningLines();
+ const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?' class="off" title="Teď nejede"':''}>${badge(i)}</button>`:'').join('');
  return `<div class="search"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"></div>
  ${q?`<h2>Zastávky</h2>${res.map(stopRow).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
@@ -562,6 +564,8 @@ function vehStop(i,sh){
  if(now<t0-0.5||now>t1+0.5)return -1;
  let k=0;while(k<p.length-1&&tTime(tr,k)+sh+(dl||0)<now)k++;return k}
 const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" data-s="${sh}" data-st="${stOf(P(D.trips[i])[0][Math.max(0,vehStop(i,sh))])}" title="Ukázat vůz na mapě"><span class="vp${live?'':' jr'}">${D.routes[ri][1]===11?'Trolejbus':'Bus'}${dl!=null&&Math.round(dl)>=1?` <b>+${Math.round(dl)}</b>`:''}${live?'':' <small>JŘ</small>'}</span></button>`;
+// linky, které mají teď na trase aspoň jeden vůz
+function runningLines(){const r=new Set();for(const [i,sh] of dayTrips()){const ri=D.trips[i][0];if(!r.has(ri)&&vehStop(i,sh)>=0)r.add(ri)}return r}
 function lineDirs(ri){
  const ps=new Map();D.trips.forEach(tr=>{if(tr[0]===ri)ps.set(tr[2],(ps.get(tr[2])||0)+1)});
  const byEnd=new Map();[...ps].sort((a,b)=>b[1]-a[1]).forEach(([k,c])=>{const p=D.patterns[k][0],key=stOf(p[0])+'>'+stOf(p.at(-1));if(!byEnd.has(key))byEnd.set(key,{k,c})});
