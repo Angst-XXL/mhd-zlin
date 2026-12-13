@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213222511">
+<meta name="build" content="20261213223043">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -76,6 +76,13 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .tl .dot i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
 .tl li.past{color:var(--mute)}.tl li.past .dot::before{opacity:.35}
 .tl li.here button{color:var(--red)}
+.tl li{grid-template-columns:54px 22px minmax(0,1fr) auto}
+.tl li.cur{background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:10px}
+.tl li.cur>button{font-weight:800}
+.tl li.cur .dot i{width:16px;height:16px;background:var(--c);border-color:var(--bg);box-shadow:0 0 0 2px var(--c)}
+.vp{display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:800;white-space:nowrap;margin-right:6px}
+.vp small{font-size:10px;opacity:.8}.vps{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.tl li button.vpb{padding:2px 0}
 .veh{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:13px;color:#fff;font:800 12px/1 Archivo,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .veh.tr{border-radius:6px}
 .stopm{width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
@@ -537,8 +544,16 @@ function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
  const dl0=!fut&&top.s===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
  return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p></div></div>
- <ol class="tl" style="--c:${lc(tr[0])}">${p.map((pl,k)=>{const t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0);return `<li class="${e<now-0.5?'past':''}${k===top.k?' here':''}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0?`<small class="${dl>0?'late':'early'}">${hm(e)}</small>`:''}</span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button></li>`}).join('')}</ol>`;
+ ${(()=>{top._cur=fut?-1:vehStop(i,top.s);return ''})()}<ol class="tl" style="--c:${lc(tr[0])}">${p.map((pl,k)=>{const t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0),cur=top._cur;return `<li class="${(cur>=0?k<cur:e<now-0.5)?'past':''}${k===cur?' cur':''}${k===top.k?' here':''}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0?`<small class="${dl>0?'late':'early'}">${hm(e)}</small>`:''}</span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v):''}</li>`}).join('')}</ol>`;
 }
+// pořadí zastávky, ke které vůz právě jede (nebo na ní stojí); -1 = spoj teď nejede
+function vehStop(i,sh){
+ const tr=D.trips[i],p=P(tr)[0],now=nowMin(),v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
+ if(v&&v.seq)return Math.min(v.seq-1,p.length-1);
+ const dl=sh===0?delayAt(i,0):null,t0=tr[3]+sh+(dl||0),t1=tr[3]+sh+(tr[p.length+2]||0)+(dl||0);
+ if(now<t0-0.5||now>t1+0.5)return -1;
+ let k=0;while(k<p.length-1&&tTime(tr,k)+sh+(dl||0)<now)k++;return k}
+const vpill=(ri,dl,live)=>`<span class="vp" style="background:${lc(ri)};color:${lt(ri)}">${D.routes[ri][1]===11?'Trolejbus':'Bus'}${dl!=null&&Math.round(dl)>=1?` <b>+${Math.round(dl)}</b>`:''}${live?'':' <small>JŘ</small>'}</span>`;
 function lineDirs(ri){
  const ps=new Map();D.trips.forEach(tr=>{if(tr[0]===ri)ps.set(tr[2],(ps.get(tr[2])||0)+1)});
  const byEnd=new Map();[...ps].sort((a,b)=>b[1]-a[1]).forEach(([k,c])=>{const p=D.patterns[k][0],key=stOf(p[0])+'>'+stOf(p.at(-1));if(!byEnd.has(key))byEnd.set(key,{k,c})});
@@ -562,7 +577,13 @@ function lineView(top){
  ${lineVehicles(ri)}
  <h2>Trasa</h2>
  <div class="chips">${dirs.map((x,j)=>`<button class="chip" data-a="dir" data-i="${j}" aria-pressed="${j===d}">→ ${esc(stName(stOf(D.patterns[x.k][0].at(-1))))}</button>`).join('')}</div>
- <ol class="tl" style="--c:${lc(ri)}">${p.map(pl=>`<li><span class="tm"></span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button></li>`).join('')}</ol>`;
+ <ol class="tl" style="--c:${lc(ri)}">${(()=>{
+  // vozy jedoucí tímto směrem: u zastávky, ke které právě jedou
+  const end=stOf(p.at(-1)),at=new Map();
+  for(const [i,sh] of dayTrips()){const tr=D.trips[i];if(tr[0]!==ri)continue;const tp=P(tr)[0];if(stOf(tp.at(-1))!==end)continue;
+   const k=vehStop(i,sh);if(k<0)continue;const v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,dl=sh===0?delayAt(i,k):null;
+   const st=stOf(tp[k]);if(!at.has(st))at.set(st,[]);at.get(st).push(`<button class="vpb" data-a="trip" data-i="${i}" data-s="${sh}" data-k="-1">${vpill(ri,dl,!!v)}</button>`)}
+  return p.map(pl=>{const st=stOf(pl),vs=at.get(st);return `<li class="${vs?'cur':''}"><span class="tm"></span><span class="dot"><i></i></span><button data-a="stop" data-i="${st}">${esc(stName(st))}</button>${vs?`<span class="vps">${vs.join('')}</span>`:''}</li>`}).join('')})()}</ol>`;
 }
 function syncMap(fit){
  const top=stack.at(-1);let b;
