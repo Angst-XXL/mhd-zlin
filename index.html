@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213221854">
+<meta name="build" content="20261213222511">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -152,6 +152,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .tpop .b[data-r]{cursor:pointer}.tpop .lfon .b[data-r]:not([data-on]){opacity:.35}
 .lf{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute)}
+.pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
 #panel.mini #view,#panel.mini #whenbar{visibility:hidden}
 @media(max-width:899px){header.top{touch-action:none;cursor:grab}}
@@ -464,7 +465,7 @@ function drawVehicles(){
   if(!pos)continue;const key=i+':'+sh;live.add(key);const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'');
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl));m._sig=sig}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):(setMapLine(tr[0]),openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),`<button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa spoje</button>`))).addTo(vehLayer);m._sig=sig;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):(openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),()=>`<div class="pbr"><button class="pbtn sec" data-pop="line" data-r="${tr[0]}">${mapLine===tr[0]?'Všechny linky':'Jen linka '+esc(D.routes[tr[0]][0])}</button><button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa</button></div>`))).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  for(const k in vehMarkers)if(!live.has(k)){vehMarkers[k].remove();delete vehMarkers[k]}
@@ -610,12 +611,13 @@ function setSheet(f){sheetH=Math.min(.96,Math.max(minSheet(),f));$('#panel').sty
 let pop=null;
 function openPop(ll,fn,btn){
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
- pop._fn=()=>{let h=fn();if(mapLine!=null)h=h.replaceAll(`data-r="${mapLine}"`,`data-r="${mapLine}" data-on`);return `<div class="${mapLine!=null?'lfon':''}"><button class="pref" data-pop="ref" aria-label="Aktualizovat">↻</button>${h}<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>${btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
+ pop._fn=()=>{let h=fn();if(mapLine!=null)h=h.replaceAll(`data-r="${mapLine}"`,`data-r="${mapLine}" data-on`);return `<div class="${mapLine!=null?'lfon':''}"><button class="pref" data-pop="ref" aria-label="Aktualizovat">↻</button>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
  pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
 }
 document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(mapLine===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
+ if(b.dataset.pop==='line'){const r=+b.dataset.r;setMapLine(mapLine===r?null:r);return}
  if(b.dataset.pop==='ref'){b.classList.add('spin');if(!when)await loadRT();tick();setTimeout(()=>$('.tpop .pref')?.classList.remove('spin'),400);return}
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i);else openTrip(+b.dataset.i,+b.dataset.s,-1);
