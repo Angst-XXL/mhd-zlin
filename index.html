@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
+<meta name="build" content="20261213201430">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -594,6 +595,10 @@ $('#whenbar').addEventListener('submit',e=>{e.preventDefault();const [y,mo,da]=$
  rs.addEventListener('dblclick',()=>setW(400));
  rs.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')setW($('#panel').offsetWidth-20);if(e.key==='ArrowRight')setW($('#panel').offsetWidth+20)});
 }
+// když vyjde nová verze, stránka se sama obnoví (Safari jinak drží starou v mezipaměti)
+const BUILD=document.querySelector('meta[name=build]').content;
+async function checkUpdate(){try{const t=await (await fetch('./?nocache='+Date.now(),{cache:'no-store'})).text();const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD&&!document.querySelector('#wForm'))location.replace('./?v='+m[1])}catch(e){}}
+setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function tick(){drawVehicles();if(document.activeElement?.id!=='q')render()}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
@@ -601,7 +606,7 @@ async function start(){
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
  $('#bVeh').setAttribute('aria-pressed',showVeh);
  try{
-  const [B,T]=await Promise.all([getJSON('base.json','Mapa'),getJSON('tt.json','Jízdní řády')]);
+  const [B,T]=await Promise.all([getJSON('base.json?v='+BUILD,'Mapa'),getJSON('tt.json?v='+BUILD+'-'+ymd(new Date()),'Jízdní řády')]);
   D=T;indexStops();drawBase(B);drawLines();drawStops();
   $('#load').remove();renderWhen();render();drawVehicles();
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
