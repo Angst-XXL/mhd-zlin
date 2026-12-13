@@ -19,8 +19,9 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0f1114);--ink:light-dark(#101214,#eef0f2);--mute:light-dark(#5d636b,#9aa1a9);--line:light-dark(#e6e7ea,#262a30);
 --card:light-dark(#f4f5f7,#181b20);--red:#e4002b;--warn:light-dark(#fff4d6,#3a3016);--warnink:light-dark(#6b4c00,#f3d27a);
---land:light-dark(#f2f1ec,#16191d);--forest:light-dark(#dbe6d2,#18231d);--park:light-dark(#e2ecd6,#1a251e);--res:light-dark(#ebe9e3,#1b1e23);--ind:light-dark(#e6e2dc,#1d1f24);
---water:light-dark(#b5d3ea,#1b3348);--road:light-dark(#ffffff,#2b3038);--road2:light-dark(#fdfdfb,#343a44);--rail:light-dark(#b8b4ab,#3d424a)}
+--land:#f5f2e9;--forest:#b7dba0;--park:#c9e8ad;--res:#eee7da;--ind:#ece2ef;
+--water:#8fc8f0;--road:#ffffff;--road2:#ffe7a3;--road1:#ffc766;--rail:#a19b90;--net:#5f6773}
+#map{color-scheme:light;color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -113,7 +114,9 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .seg button{flex:1;border:0;background:none;border-radius:8px;height:38px;font-weight:650;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0002}
 .leaflet-tooltip.tip{background:var(--bg);color:var(--ink);border:0;border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;font:inherit;min-width:260px;max-width:330px;white-space:normal}
-.leaflet-tooltip.tip::before{border-top-color:var(--bg)}
+.leaflet-tooltip.tip::before{display:none}
+.leaflet-tooltip-pane{z-index:700}
+.leaflet-tooltip.tip{z-index:700}
 .tip h3{margin:0 0 2px;font-size:17px;line-height:1.2;font-weight:800}
 .tip .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
 .tip .b{min-width:30px;height:24px;font-size:13px}
@@ -159,7 +162,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+const probe=document.createElement('i');probe.hidden=true;document.getElementById('map').append(probe);
 const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const RT_BASE='https://datahub.idzk.cz/gtfs-rt/';
@@ -257,7 +260,7 @@ function baseStyle(){
  return {forest:{fillColor:css('--forest'),fillOpacity:1,stroke:false},park:{fillColor:css('--park'),fillOpacity:1,stroke:false},
  res:{fillColor:css('--res'),fillOpacity:1,stroke:false},ind:{fillColor:css('--ind'),fillOpacity:1,stroke:false},
  wp:{fillColor:css('--water'),fillOpacity:1,stroke:false},wl:{color:css('--water'),weight:5},ws:{color:css('--water'),weight:1.5},
- rail:{color:css('--rail'),weight:1.5,dashArray:'4 3'},r3:{color:css('--road'),weight:2},r2:{color:css('--road2'),weight:4},r1:{color:css('--road2'),weight:6}};
+ rail:{color:css('--rail'),weight:1.5,dashArray:'4 3'},r3:{color:css('--road'),weight:2},r2:{color:css('--road2'),weight:4},r1:{color:css('--road1'),weight:6}};
 }
 function drawBase(B){
  const rnd=L.canvas({padding:.3}),st=baseStyle();
@@ -268,14 +271,14 @@ function drawBase(B){
   baseLayers[k]=(poly?L.polygon(ll,{...st[k],renderer:rnd,interactive:false}):L.polyline(ll,{...st[k],renderer:rnd,interactive:false,lineCap:'round'})).addTo(map);
  }
 }
-function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--mute')}))}
+function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}))}
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
 const shapeLL=si=>D.shapes[si].map(p=>[p[0],p[1]]);
 function drawLines(){
  const rnd=L.canvas({padding:.3});lineLayer=L.layerGroup().addTo(map);
- D.shapes.forEach((s,i)=>L.polyline(shapeLL(i),{color:css('--mute'),weight:3,opacity:.45,renderer:rnd,interactive:false}).addTo(lineLayer));
+ D.shapes.forEach((s,i)=>L.polyline(shapeLL(i),{color:css('--net'),weight:3,opacity:.5,renderer:rnd,interactive:false}).addTo(lineLayer));
 }
 const dot=(sel)=>L.divIcon({className:'',html:`<div class="stopm${sel?' sel':''}"></div>`,iconSize:sel?[20,20]:[12,12]});
 const HOVER=matchMedia('(hover:hover)').matches;
@@ -296,14 +299,24 @@ function drawStops(){
  });
  map.on('zoomend',applyFilter);applyFilter();
 }
+// náhled se otočí tam, kde je na mapě místo (pod zastávku, doleva, doprava)
+function placeTip(e){
+ const t=e.tooltip,p=map.latLngToContainerPoint(e.target.getLatLng()),sz=map.getSize(),el=t.getElement(),h=el?el.offsetHeight:260,w=el?el.offsetWidth:300;
+ let dir='top',off=[0,-8];
+ if(p.y-h-70<0)dir='bottom',off=[0,8];
+ if(p.y-h-70<0&&p.y+h+20>sz.y)dir=p.x>sz.x/2?'left':'right',off=[dir==='left'?-10:10,0];
+ else if(p.x<w/2+10)dir=dir==='top'&&p.y-h/2>70?'right':dir,off=dir==='right'?[10,0]:off;
+ else if(p.x>sz.x-w/2-10)dir=dir==='top'&&p.y-h/2>70?'left':dir,off=dir==='left'?[-10,0]:off;
+ t.options.direction=dir;t.options.offset=L.point(off);t.update();
+}
 function applyFilter(){
  const z=map.getZoom();labelLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
   m.setIcon(sel?dot(true):on?dot(false):L.divIcon({className:'',html:'<div class="stopm off"></div>',iconSize:[7,7]}));
   m.setZIndexOffset(sel?1000:on?100:0);
   // náhled jen u vybraných zastávek; u všech až při přiblížení
-  const tip=HOVER&&on&&(filt!=='all'||z>=15);
-  if(tip&&!m.getTooltip())m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});
+  const tip=HOVER&&on;
+  if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
   if(!tip&&m.getTooltip())m.unbindTooltip();
   if(on&&(z>=16||(filt!=='all'&&z>=14)))labelLayer.addLayer(m._lbl);
  });
