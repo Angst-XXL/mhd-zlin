@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213232956">
+<meta name="build" content="20261213233729">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -57,6 +57,10 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
 .lines button{border:0;background:none;padding:0;height:44px;display:grid;place-items:center}
 .lines .b{min-width:44px;height:36px;font-size:17px}
+.vi{position:relative}
+.vi.selv::before{content:"";position:absolute;left:50%;top:55%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 #00a05a88}100%{box-shadow:0 0 0 14px #00a05a00}}
+@media(prefers-reduced-motion:reduce){.vi.selv::before{animation:none}}
 .lines button.off .b{opacity:.28;filter:grayscale(.6)}
 .back{display:flex;align-items:center;gap:6px;background:none;border:0;padding:12px 0;color:var(--red);font-weight:700;min-height:44px}
 .title{font-size:30px;line-height:1.08;margin:2px 0 4px;font-weight:800;font-stretch:108%}
@@ -482,11 +486,17 @@ function drawVehicles(){
   if(!pos)continue;const key=i+':'+sh;live.add(key);const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'');
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl));m._sig=sig}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):(openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),()=>`<div class="pbr"><button class="pbtn sec" data-pop="line" data-r="${tr[0]}">${lineFilter()===tr[0]?'Všechny linky':'Jen linka '+esc(D.routes[tr[0]][0])}</button><button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa</button></div>`))).addTo(vehLayer);m._sig=sig;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):(openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),()=>`<div class="pbr"><button class="pbtn sec" data-pop="line" data-r="${tr[0]}">${lineFilter()===tr[0]?'Všechny linky':'Jen linka '+esc(D.routes[tr[0]][0])}</button><button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa</button></div>`),selVeh=key,markSel())).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  for(const k in vehMarkers)if(!live.has(k)){vehMarkers[k].remove();delete vehMarkers[k]}
+ markSel();
 }
+// vybraný vůz (otevřený spoj nebo okénko) má pulzující zelený kruh a je navrchu
+let selVeh=null;
+function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
+ for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
+  if(m._on!==on){m._on=on;m.setZIndexOffset(on?3000:500)}}}
 
 // ---------- odjezdy ----------
 let byStop;
@@ -655,6 +665,7 @@ function setSheet(f){sheetH=Math.min(maxSheet(),Math.max(minSheet(),f));$('#pane
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
 function openPop(ll,fn,btn){
+ selVeh=null;
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><button class="pref" data-pop="ref" aria-label="Aktualizovat">↻</button>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
  pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
@@ -760,6 +771,7 @@ $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=fal
 function tick(){drawVehicles();if(pop&&pop.isOpen()&&pop._fn)pop.setContent(pop._fn());if(document.activeElement?.id!=='q')render()}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
+ map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
  $('#bVeh').setAttribute('aria-pressed',showVeh);
