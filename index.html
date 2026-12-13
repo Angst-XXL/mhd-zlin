@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213225133">
+<meta name="build" content="20261213230017">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -687,6 +687,9 @@ function locate(asNear,then){
  navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
 function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;watchId=navigator.geolocation.watchPosition(p=>gotPos(p.coords.latitude,p.coords.longitude,false),()=>{},{enableHighAccuracy:false,maximumAge:60000})}
+// nečekaná chyba se ukáže na obrazovce, ať se dá nahlásit
+addEventListener('error',e=>{try{toast('Chyba: '+(e.message||'neznámá')+(e.lineno?' (ř. '+e.lineno+')':''))}catch(_){}});
+addEventListener('unhandledrejection',e=>{try{toast('Chyba: '+(e.reason&&e.reason.message||e.reason))}catch(_){}});
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(4000,t.length*70))}
 function hideAsk(){$('#ask').hidden=true}
 async function smartAsk(){
