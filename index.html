@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213201430">
+<meta name="build" content="20261213201547">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -94,6 +94,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .veh{position:relative}
 .tl .tm{display:flex;flex-direction:column;line-height:1.15}.tl .tm small{font-size:12px;font-weight:700}.tl .tm small.late{color:var(--red)}.tl .tm small.early{color:#0a7d4a}
 .tip em{font-style:normal;color:var(--red);font-size:12px}
+.tip .tdl{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:2px 6px;white-space:nowrap}
 .nearbtn{width:100%;height:46px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;margin:2px 0 4px}
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .stopm.off{width:7px;height:7px;border-width:2px;opacity:.45}
@@ -133,7 +134,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:10px 0 4px}
 .seg button{flex:1;border:0;background:none;border-radius:8px;height:38px;font-weight:650;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0002}
-.leaflet-tooltip.tip{background:var(--bg);color:var(--ink);border:0;border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;font:inherit;min-width:260px;max-width:330px;white-space:normal}
+.leaflet-tooltip.tip{background:var(--bg);color:var(--ink);border:0;border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;font:inherit;min-width:280px;max-width:380px;white-space:normal}
 .leaflet-tooltip.tip::before{display:none}
 .leaflet-tooltip-pane{z-index:700}
 .leaflet-tooltip.tip{z-index:700}
@@ -431,7 +432,7 @@ function minLabel(d){if(when)return `<span class="min">${hm(d.e)}</span>`;const 
 function depTime(d){if(when)return `<b>${hm(d.e)}</b>`;const m=Math.round(d.e-nowMin());return `<b>${hm(d.e)}</b>${m<=0?' <span class="in now">teď</span>':m<60?` <span class="in">za ${m} min</span>`:''}`}
 function tipHTML(si){
  const lines=[...new Set(byStop[si].map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si).slice(0,6);
- return `<h3>${esc(stName(si))}</h3><div class="bl">${lines.map(badge).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}${d.dl!=null&&Math.round(d.dl)>=1?` <em>+${Math.round(d.dl)}</em>`:''}</span></div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
+ return `<h3>${esc(stName(si))}</h3><div class="bl">${lines.map(badge).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">+${Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
