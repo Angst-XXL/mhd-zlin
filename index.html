@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213230017">
+<meta name="build" content="20261213231044">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -163,7 +163,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute)}
 .pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
-#panel.mini #view,#panel.mini #whenbar{visibility:hidden}
+#panel.mini #view,#panel.mini #whenbar,#panel.mini header.top{visibility:hidden}
 @media(max-width:899px){header.top{touch-action:none;cursor:grab}}
 .empty{color:var(--mute);padding:16px 0}
 .grp .times{display:flex;gap:10px;align-items:baseline;flex:none}
@@ -194,7 +194,8 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
  #panel{position:absolute;left:0;right:0;bottom:0;height:var(--h,52%);border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003;padding-right:env(safe-area-inset-right,0px);transition:height .25s ease}
  #panel{z-index:800}
  #panel.drag{transition:none}
- #grab{display:block;flex:none;height:26px;touch-action:none;background:none;border:0;width:100%;cursor:grab}
+ .leaflet-bottom{bottom:var(--sh,52%);transition:bottom .25s ease}
+ #grab{display:block;flex:none;height:30px;touch-action:none;background:none;border:0;width:100%;cursor:grab}
  #grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0}
  header.top{border-top:0;padding-top:0}
  header.top h1{font-size:28px}
@@ -312,6 +313,9 @@ function delayAt(i,k){
 
 // ---------- barvy ----------
 const lc=ri=>D.routes[ri][3],lt=ri=>D.routes[ri][4];
+// barva linky pro čáru v seznamu zastávek; černá linka (N) by v tmavém režimu nebyla vidět
+const lcv=ri=>{const c=lc(ri),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);if(!m||!matchMedia('(prefers-color-scheme: dark)').matches)return c;
+ const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255);return .2126*r+.7152*g+.0722*b<.25?'#9aa0a8':c};
 const badge=ri=>{const [n,t]=D.routes[ri];return `<span class="b${t===11?' tr':''}" data-r="${ri}" style="background:${lc(ri)};color:${lt(ri)}">${esc(n)}</span>`};
 
 // ---------- načtení ----------
@@ -548,7 +552,7 @@ function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
  const dl0=!fut&&top.s===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
  return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p></div></div>
- ${(()=>{top._cur=fut?-1:vehStop(i,top.s);return ''})()}<ol class="tl" style="--c:${lc(tr[0])}">${p.map((pl,k)=>{const t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0),cur=top._cur;return `<li class="${(cur>=0?k<cur:e<now-0.5)?'past':''}${k===cur?' cur':''}${k===top.k?' here':''}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0?`<small class="${dl>0?'late':'early'}">${hm(e)}</small>`:''}</span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v,i,top.s):''}</li>`}).join('')}</ol>`;
+ ${(()=>{top._cur=fut?-1:vehStop(i,top.s);return ''})()}<ol class="tl" style="--c:${lcv(tr[0])}">${p.map((pl,k)=>{const t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0),cur=top._cur;return `<li class="${(cur>=0?k<cur:e<now-0.5)?'past':''}${k===cur?' cur':''}${k===top.k?' here':''}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0?`<small class="${dl>0?'late':'early'}">${hm(e)}</small>`:''}</span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v,i,top.s):''}</li>`}).join('')}</ol>`;
 }
 // pořadí zastávky, ke které vůz právě jede (nebo na ní stojí); -1 = spoj teď nejede
 function vehStop(i,sh){
@@ -581,7 +585,7 @@ function lineView(top){
  ${lineVehicles(ri)}
  <h2>Trasa</h2>
  <div class="chips">${dirs.map((x,j)=>`<button class="chip" data-a="dir" data-i="${j}" aria-pressed="${j===d}">→ ${esc(stName(stOf(D.patterns[x.k][0].at(-1))))}</button>`).join('')}</div>
- <ol class="tl" style="--c:${lc(ri)}">${(()=>{
+ <ol class="tl" style="--c:${lcv(ri)}">${(()=>{
   // vozy jedoucí tímto směrem: u zastávky, ke které právě jedou
   const end=stOf(p.at(-1)),at=new Map();
   for(const [i,sh] of dayTrips()){const tr=D.trips[i];if(tr[0]!==ri)continue;const tp=P(tr)[0];if(stOf(tp.at(-1))!==end)continue;
@@ -619,17 +623,22 @@ $('#view').addEventListener('input',e=>{if(e.target.id==='q'){stack[0].q=e.targe
 
 // ---------- spodní panel (iPhone) ----------
 let sheetH=.52;
-// nejnižší poloha: vidět jen úchyt a nadpis
-const minSheet=()=>Math.min(.3,(($('#grab').offsetHeight||26)+($('header.top').offsetHeight||44)+6)/innerHeight);
-const SNAPS=()=>[minSheet(),.52,.96];
-function setSheet(f){sheetH=Math.min(.96,Math.max(minSheet(),f));$('#panel').style.setProperty('--h',(sheetH*100)+'%');$('#panel').classList.toggle('mini',sheetH<=minSheet()+.01)}
+// bezpečné okraje displeje (výřez nahoře, proužek dole)
+const safe=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(d);
+ return ()=>{const c=getComputedStyle(d);return {t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}})();
+// nejnižší poloha: vidět jen úchyt; nejvyšší: až pod stavový řádek
+const minSheet=()=>Math.min(.3,(($('#grab').offsetHeight||30)+Math.max(6,safe().b))/innerHeight);
+const maxSheet=()=>1-(safe().t+8)/innerHeight;
+const SNAPS=()=>[minSheet(),.52,maxSheet()];
+addEventListener('resize',()=>{if(innerWidth<900)setSheet(sheetH)});
+function setSheet(f){sheetH=Math.min(maxSheet(),Math.max(minSheet(),f));$('#panel').style.setProperty('--h',Math.round(sheetH*innerHeight)+'px');document.documentElement.style.setProperty('--sh',Math.round(sheetH*innerHeight)+'px');$('#panel').classList.toggle('mini',sheetH<=minSheet()+.01)}
 {
  const p=$('#panel');let y0=null,h0,moved,src;
  // táhnout jde za úchyt i za celý nadpis panelu
  const down=e=>{if(innerWidth>=900||e.target.closest('#home,.live'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
  const move=e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved)setSheet((h0+dy)/innerHeight)};
  const up=()=>{if(y0==null)return;p.classList.remove('drag');y0=null;const sn=SNAPS();
-  if(!moved){if(src.id==='grab')setSheet(sheetH>.7?sn[0]:sheetH<.3?sn[1]:sn[2]);return}
+  if(!moved){if(src.id==='grab')setSheet(sheetH>.7?sn[0]:sheetH<sn[0]+.05?sn[1]:sn[2]);return}
   setSheet(sn.reduce((a,b)=>Math.abs(b-sheetH)<Math.abs(a-sheetH)?b:a))};
  for(const el of [$('#grab'),$('header.top')]){el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 }
