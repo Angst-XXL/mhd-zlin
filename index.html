@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213204723">
+<meta name="build" content="20261213205948">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -129,6 +129,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
 @media(max-width:899px){.rs{display:none}.whenbar{padding:0 16px 6px}}
+.tdl2{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 7px;white-space:nowrap}
 .empty{color:var(--mute);padding:16px 0}
 .grp .times{display:flex;gap:10px;align-items:baseline;flex:none}
 .grp .times .min~.min{font-size:15px;color:var(--mute)}
@@ -510,9 +511,23 @@ function lineDirs(ri){
  const byEnd=new Map();[...ps].sort((a,b)=>b[1]-a[1]).forEach(([k,c])=>{const p=D.patterns[k][0],key=stOf(p[0])+'>'+stOf(p.at(-1));if(!byEnd.has(key))byEnd.set(key,{k,c})});
  return [...byEnd.values()].sort((a,b)=>b.c-a.c).slice(0,2);
 }
+// vozy linky, které jsou teď na trase (živě nebo podle jízdního řádu)
+function lineVehicles(ri){
+ const now=nowMin(),rows=[];let next=null;
+ for(const [i,sh] of dayTrips()){const tr=D.trips[i];if(tr[0]!==ri)continue;
+  const v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,dl=sh===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
+  const p=P(tr)[0],t0=tr[3]+sh,t1=t0+(tr[p.length+2]||0)+(dl||0);
+  if(now>=t0+(dl||0)-0.5&&now<=t1+0.5||v){let k=0;if(v&&v.seq)k=v.seq-1;else while(k<p.length-1&&tTime(tr,k)+sh+(dl||0)<now)k++;rows.push({i,sh,dl,live:!!v,nx:stName(stOf(p[Math.min(k,p.length-1)]))})}
+  else if(t0>now&&(!next||t0<next.t))next={t:t0,i};
+ }
+ const dlTxt=r=>r.dl==null?'<span class="dl">podle JŘ</span>':Math.round(r.dl)>=1?`<span class="tdl2">+${Math.round(r.dl)} min</span>`:Math.round(r.dl)<=-1?`<span class="dl early">${Math.round(r.dl)} min</span>`:'<span class="dl ok">včas</span>';
+ return `<h2>Na trase teď${rows.length?' · '+rows.length+' '+(rows.length===1?'vůz':rows.length<5?'vozy':'vozů'):''}</h2>${rows.length?rows.map(r=>`<button class="row" data-a="trip" data-i="${r.i}" data-s="${r.sh}" data-k="-1">${badge(ri)}<span class="t"><span class="n">→ ${esc(dest(r.i))}</span><span class="s">další zastávka ${esc(r.nx)}</span></span>${dlTxt(r)}</button>`).join(''):`<p class="empty">Linka teď nejede${next?`, nejbližší spoj vyjíždí v ${hm(next.t)} směr ${esc(dest(next.i))}`:' a dnes už nepojede'}.</p>`}`;
+}
 function lineView(top){
  const ri=top.i,dirs=lineDirs(ri),d=Math.min(top.d||0,dirs.length-1),p=D.patterns[dirs[d].k][0];
  return `${backBtn}<div class="hd">${badge(ri)}<div><h1 class="title">Linka ${esc(D.routes[ri][0])}</h1><p class="sub">${D.routes[ri][1]===11?'Trolejbus':'Autobus'} · ${esc(nice(D.routes[ri][2]))}</p></div></div>
+ ${lineVehicles(ri)}
+ <h2>Trasa</h2>
  <div class="chips">${dirs.map((x,j)=>`<button class="chip" data-a="dir" data-i="${j}" aria-pressed="${j===d}">→ ${esc(stName(stOf(D.patterns[x.k][0].at(-1))))}</button>`).join('')}</div>
  <ol class="tl" style="--c:${lc(ri)}">${p.map(pl=>`<li><span class="tm"></span><span class="dot"><i></i></span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button></li>`).join('')}</ol>`;
 }
