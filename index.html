@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213205948">
+<meta name="build" content="20261213213703">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -130,6 +130,23 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
 @media(max-width:899px){.rs{display:none}.whenbar{padding:0 16px 6px}}
 .tdl2{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 7px;white-space:nowrap}
+.tpop .leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 6px 24px #0004;background:var(--bg);color:var(--ink)}
+.tpop .leaflet-popup-tip{background:var(--bg)}
+.tpop .leaflet-popup-content{margin:14px 16px;font:inherit;font-size:15px;line-height:1.4}
+.tpop h3{margin:0 18px 2px 0;font-size:17px;line-height:1.2;font-weight:800}
+.tpop .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+.tpop .b{min-width:30px;height:24px;font-size:13px}
+.tpop .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tpop .r .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tpop .r .m{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tpop .in{color:var(--mute);font-weight:600;font-size:13px}.tpop .in.now{color:var(--red)}
+.tpop .tdl{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:2px 6px}
+.tpop .h{font-size:13px;color:var(--mute);margin-top:6px}
+.tpop .vline{font-size:15px;font-weight:700;margin:4px 0}
+.tpop a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;top:6px;right:6px;color:var(--mute)}
+.pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+#panel.mini #view,#panel.mini #whenbar{visibility:hidden}
+@media(max-width:899px){header.top{touch-action:none;cursor:grab}}
 .empty{color:var(--mute);padding:16px 0}
 .grp .times{display:flex;gap:10px;align-items:baseline;flex:none}
 .grp .times .min~.min{font-size:15px;color:var(--mute)}
@@ -157,6 +174,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
  #app{display:block}
  #map{position:absolute;inset:0}
  #panel{position:absolute;left:0;right:0;bottom:0;height:var(--h,52%);border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003;padding-right:env(safe-area-inset-right,0px);transition:height .25s ease}
+ #panel{z-index:800}
  #panel.drag{transition:none}
  #grab{display:block;flex:none;height:26px;touch-action:none;background:none;border:0;width:100%;cursor:grab}
  #grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0}
@@ -322,7 +340,7 @@ function drawStops(){
  stopLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup();
  D.stations.forEach((s,i)=>{
   if(!byStop[i].length)return;
-  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>openStop(i));
+  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),`<button class="pbtn" data-pop="stop" data-i="${i}">Všechny odjezdy</button>`));
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:false,keyboard:false});m._side='r';
  });
@@ -432,7 +450,7 @@ function drawVehicles(){
   if(!pos)continue;const key=i+':'+sh;live.add(key);const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'');
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl));m._sig=sig}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',()=>openTrip(i,sh,-1)).addTo(vehLayer);m._sig=sig;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),`<button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa spoje</button>`)).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  for(const k in vehMarkers)if(!live.has(k)){vehMarkers[k].remove();delete vehMarkers[k]}
@@ -560,14 +578,30 @@ $('#view').addEventListener('input',e=>{if(e.target.id==='q'){stack[0].q=e.targe
 
 // ---------- spodní panel (iPhone) ----------
 let sheetH=.52;
-function setSheet(f){sheetH=Math.min(.92,Math.max(.18,f));$('#panel').style.setProperty('--h',(sheetH*100)+'%')}
+// nejnižší poloha: vidět jen úchyt a nadpis
+const minSheet=()=>Math.min(.3,(($('#grab').offsetHeight||26)+($('header.top').offsetHeight||44)+6)/innerHeight);
+const SNAPS=()=>[minSheet(),.52,.96];
+function setSheet(f){sheetH=Math.min(.96,Math.max(minSheet(),f));$('#panel').style.setProperty('--h',(sheetH*100)+'%');$('#panel').classList.toggle('mini',sheetH<=minSheet()+.01)}
 {
- const g=$('#grab'),p=$('#panel');let y0=null,h0,moved;
- g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=p.offsetHeight;moved=false;p.classList.add('drag');g.setPointerCapture(e.pointerId)});
- g.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;setSheet((h0+dy)/innerHeight)});
- g.addEventListener('pointerup',()=>{p.classList.remove('drag');y0=null;if(!moved){setSheet(sheetH>.6?.22:sheetH<.3?.52:.9);return}
-  const snaps=[.22,.52,.9];setSheet(snaps.reduce((a,b)=>Math.abs(b-sheetH)<Math.abs(a-sheetH)?b:a))});
+ const p=$('#panel');let y0=null,h0,moved,src;
+ // táhnout jde za úchyt i za celý nadpis panelu
+ const down=e=>{if(innerWidth>=900||e.target.closest('#home,.live'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
+ const move=e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved)setSheet((h0+dy)/innerHeight)};
+ const up=()=>{if(y0==null)return;p.classList.remove('drag');y0=null;const sn=SNAPS();
+  if(!moved){if(src.id==='grab')setSheet(sheetH>.7?sn[0]:sheetH<.3?sn[1]:sn[2]);return}
+  setSheet(sn.reduce((a,b)=>Math.abs(b-sheetH)<Math.abs(a-sheetH)?b:a))};
+ for(const el of [$('#grab'),$('header.top')]){el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 }
+// ---------- okénka po klepnutí (dotykové displeje) ----------
+let pop=null;
+function openPop(ll,fn,btn){
+ if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:340,minWidth:260});
+ pop._fn=()=>fn()+btn;pop.options.autoPanPaddingTopLeft=L.point(16,70);pop.options.autoPanPaddingBottomRight=L.point(16,(innerWidth<900?$('#panel').offsetHeight:0)+16);
+ pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(!b)return;map.closePopup();
+ if(b.dataset.pop==='stop')openStop(+b.dataset.i);else openTrip(+b.dataset.i,+b.dataset.s,-1);
+ if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#bVeh').addEventListener('click',()=>{showVeh=!showVeh;store.set('mhdzl-veh',showVeh);$('#bVeh').setAttribute('aria-pressed',showVeh);drawVehicles()});
 $('#bIn').addEventListener('click',()=>map.zoomIn());
 $('#bOut').addEventListener('click',()=>map.zoomOut());
@@ -642,7 +676,7 @@ const BUILD=document.querySelector('meta[name=build]').content;
 async function checkUpdate(){try{const t=await (await fetch('./?nocache='+Date.now(),{cache:'no-store'})).text();const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD&&!document.querySelector('#wForm'))location.replace('./?v='+m[1])}catch(e){}}
 setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 $('#home').addEventListener('click',()=>{stack.length=1;stack[0].q='';$('#view').scrollTop=0;render();syncMap(false);drawVehicles();if(innerWidth<900&&sheetH<.4)setSheet(.52)});
-function tick(){drawVehicles();if(document.activeElement?.id!=='q')render()}
+function tick(){drawVehicles();if(pop&&pop.isOpen()&&pop._fn)pop.setContent(pop._fn());if(document.activeElement?.id!=='q')render()}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
