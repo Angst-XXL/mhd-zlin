@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214135450">
+<meta name="build" content="20261214140220">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -76,7 +76,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .pdir{display:block;font-size:13px;font-weight:700;color:#00a05a;margin-top:2px}.row .n .pdir{display:inline;font-size:14px;margin-left:4px}
 .dirs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.dirs button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
-.mini{position:absolute;left:12px;bottom:28px;z-index:650;width:min(360px,calc(100% - 24px));max-height:50vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:8px 10px 6px;font-size:14px}
+.mini{position:absolute;left:12px;bottom:28px;z-index:650;width:max-content;min-width:min(320px,calc(100% - 24px));max-width:calc(100% - 80px);max-height:50vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:8px 10px 6px;font-size:14px}
 .mini .ms{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
 .mini .mg{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}.mini .mg+.mg{border-top:2px solid var(--line);margin-top:8px}
 .mini .gh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 2px;cursor:pointer}.mini .gh .gn{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .gh .gn small{font-weight:600;color:var(--mute)}.mini .gh .gd{flex:none;font-size:12px;font-weight:700;color:var(--mute)}
@@ -86,7 +86,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .mini .mr .t{flex:1;min-width:0}.mini .mr .n{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .mr .s{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .mm{display:block;width:100%;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;text-align:left;padding:4px 2px 4px 40px;cursor:pointer}
 .mini .b{min-width:30px;height:24px;font-size:13px}.mini .min{font-size:18px}.mini .e{color:var(--mute);padding:6px 2px}
-@media(max-width:899px){.mini{bottom:calc(var(--sh,52%) + 10px);width:auto;right:68px;transition:bottom .25s ease;max-height:min(50vh,calc(100% - var(--sh,52%) - 110px - env(safe-area-inset-top,0px)))}}
+@media(max-width:899px){.mini .gh .gn{white-space:normal}.mini{bottom:calc(var(--sh,52%) + 10px);width:auto;min-width:0;max-width:none;right:68px;transition:bottom .25s ease;max-height:min(50vh,calc(100% - var(--sh,52%) - 110px - env(safe-area-inset-top,0px)))}}
 .lines .b{min-width:44px;height:36px;font-size:17px}
 .vi{position:relative}
 
