@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214204131">
+<meta name="build" content="20261214211102">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -205,7 +205,9 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
 @media(max-width:899px){.rs{display:none}.whenbar{padding:0 20px 6px}}
 .tdl2{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 7px;white-space:nowrap}
-.tpop .leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 6px 24px #0004;background:var(--bg);color:var(--ink)}
+.tpop.below .leaflet-popup-tip-container{display:none}
+.tpop.below .leaflet-popup-content-wrapper::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--bg)}
+.tpop .leaflet-popup-content-wrapper{position:relative;border-radius:16px;box-shadow:0 6px 24px #0004;background:var(--bg);color:var(--ink)}
 .tpop .leaflet-popup-tip{background:var(--bg)}
 .tpop .leaflet-popup-content{margin:14px 16px;font:inherit;font-size:15px;line-height:1.4}
 .tpop h3{margin:0 64px 2px 0;font-size:17px;line-height:1.2;font-weight:800}
@@ -667,7 +669,7 @@ function viewLine(){const t=stack.at(-1);if(t.v==='stop')return t.lines&&t.lines
 function lineFilter(){return mapLine??(showAll?null:viewLine())}
 // sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
 function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
-function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();if(pop&&pop.isOpen())pop.setContent(pop._fn())}
+function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();popRefresh()}
 function syncLf(){const r=lineSet(),el=$('#lf'),ar=r==null?areaMode():null;if(r==null&&!ar)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML=r?'Jen '+r.map(badge).join(' '):ar==='fav'?'Jen vozy k oblíbeným':'Jen vozy k zastávkám v okolí'}}
 // vozy podle horního filtru zastávek (Oblíbené / V okolí): jen spoje, které k těm zastávkám teprve jedou
 // platí na úvodní obrazovce a v Moje odjezdy; ručně vybraná linka nebo spoj má přednost, ✕ ukáže všechny
@@ -1034,13 +1036,28 @@ let pop=null;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
 function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
 function openPop(ll,fn,btn){
- selVeh=null;
+ selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
- pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
- // pojistka: když mapa zrovna dojíždí animaci, Leaflet posun přeskočí
- setTimeout(()=>{if(pop.isOpen()&&pop._adjustPan){popPad();pop._adjustPan()}},450);
+ pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);popPlace();
+ // pojistka: když mapa zrovna dojíždí animaci, umístění se zopakuje
+ setTimeout(()=>{if(pop.isOpen())popPlace()},450);
 }
+// umístění okénka: nad zastávku, když se tam vejde; jinak pod ni; když ani tam, do větší části se zmenšenou výškou a posouváním uvnitř.
+// mapa se svisle neposouvá (u okraje mapy by se vracela a okénko by poskakovalo)
+function popPlace(){const el=pop.getElement();if(!el)return;const F=freeRect(),p=map.latLngToContainerPoint(pop.getLatLng());
+ const c=el.querySelector('.leaflet-popup-content'),w=el.querySelector('.leaflet-popup-content-wrapper');c.style.maxHeight='';c.style.overflowY='';
+ const H=w.offsetHeight,up=p.y-F.top-30,dn=F.bottom-p.y-16;let below=false,mh=null;
+ if(H<=up){}else if(H<=dn)below=true;else{below=dn>up;mh=Math.max(150,below?dn:up)}
+ if(mh!=null){c.style.maxHeight=(mh-28)+'px';c.style.overflowY='auto'}
+ el.classList.toggle('below',below);pop._below=below;
+ pop.options.offset=below?L.point(0,14+w.offsetHeight):L.point(0,7);
+ popPad();pop.options.autoPan=true;pop.update();pop.options.autoPan=false}
+// obnova obsahu (živá data) bez posunu mapy a bez změny místa okénka
+function popRefresh(){if(!pop||!pop.isOpen()||!pop._fn)return;const el=pop.getElement(),c=el&&el.querySelector('.leaflet-popup-content'),st=c?c.scrollTop:0;
+ pop.options.autoPan=false;pop.setContent(pop._fn());
+ if(pop._below){const w=el.querySelector('.leaflet-popup-content-wrapper');pop.options.offset=L.point(0,14+w.offsetHeight);pop.update()}
+ if(c)c.scrollTop=st}
 document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
@@ -1159,7 +1176,7 @@ const BUILD=document.querySelector('meta[name=build]').content;
 async function checkUpdate(){try{const t=await (await fetch('./?nocache='+Date.now(),{cache:'no-store'})).text();const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD&&!document.querySelector('#wForm'))location.replace('./?v='+m[1])}catch(e){}}
 setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=false;stack[0].q='';$('#q').value='';$('#view').scrollTop=0;render();syncMap(false);drawVehicles();sheetSmall()});
-function tick(){drawVehicles();renderMini();if(pop&&pop.isOpen()&&pop._fn)pop.setContent(pop._fn());if(document.activeElement?.id!=='q')render()}
+function tick(){drawVehicles();renderMini();popRefresh();if(document.activeElement?.id!=='q')render()}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
