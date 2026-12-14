@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214231127">
+<meta name="build" content="20261214231518">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -671,6 +671,8 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  const out=[],L2=L/2,W2=W/2,R=3.1,glass='#1b2530',glassHi='#3d5466';
  // tmavý režim: kužel světla z předních světel na zem a červená záře za vozem
  const glowPts=[];
+ // světlé téma: povinné denní svícení, světla lehce svítí, bez kuželu
+ if(!dk)defs.push(`<radialGradient id="${id}w"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="#fff3b0" stop-opacity=".7"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient><radialGradient id="${id}r"><stop offset="0" stop-color="#ff3a2a" stop-opacity=".75"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>`);
  if(dk){const BL=o.beam===0?0:14,g0=P(L2,0,0),g1=P(L2+(BL||1),0,0);
   defs.push(`<linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="${g0[0].toFixed(1)}" y1="${g0[1].toFixed(1)}" x2="${g1[0].toFixed(1)}" y2="${g1[1].toFixed(1)}"><stop offset="0" stop-color="#fff3b0" stop-opacity=".45"/><stop offset=".5" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient><radialGradient id="${id}w"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient><radialGradient id="${id}r"><stop offset="0" stop-color="#ff4a3a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>`);
   if(BL){const bm=[P(L2,-W2+.5,0),P(L2+BL,-W2-3,0),P(L2+BL+2,0,0),P(L2+BL,W2+3,0),P(L2,W2-.5,0)];out.push(poly(bm,`url(#${id}b)`));glowPts.push(...bm)}
@@ -707,9 +709,9 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
    for(const b of [-W2+1.4,W2-1.4])out.push(poly([P(a,b-.8,2.4),P(a,b+.8,2.4),P(a,b+.8,3.6),P(a,b-.8,3.6)],'#d0263a'))}};
  // pořadí: odvrácené plochy se nekreslí; konvexní tvar, stačí boky a čela, pak střecha
  side(-1);side(1);end(-1);end(1);
- if(dk){const fv=vis(nF),bv=vis([-nF[0],-nF[1],0]);
-  if(fv)for(const b of [-W2+1.6,W2-1.6]){const c=P(L2+.3,b,2.8);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${4.2*S}" fill="url(#${id}w)"/>`)}
-  if(bv)for(const b of [-W2+1.4,W2-1.4]){const c=P(-L2-.3,b,3);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${3.4*S}" fill="url(#${id}r)"/>`)}}
+ {const fv=vis(nF),bv=vis([-nF[0],-nF[1],0]),gk=dk?1:.62;
+  if(fv)for(const b of [-W2+1.6,W2-1.6]){const c=P(L2+.3,b,2.8);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${4.2*S*gk}" fill="url(#${id}w)"/>`)}
+  if(bv)for(const b of [-W2+1.4,W2-1.4]){const c=P(-L2-.3,b,3);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${3.4*S*gk}" fill="url(#${id}r)"/>`)}}
  out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],tint(.22),'stroke="#ffffff99" stroke-width="'+(.6*S)+'" stroke-linejoin="round"'));
  // obrys boků (bílý, aby vůz byl vidět na tmavé mapě)
  const hull=[...glowPts,P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0),P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)];
