@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214160636">
+<meta name="build" content="20261214193021">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -48,7 +48,18 @@ header.top .themeb{width:38px;height:38px;border-radius:10px}
 .brand{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:640;display:flex;align-items:baseline;gap:10px;color:var(--ink);pointer-events:none;text-shadow:0 0 2px var(--halo),0 0 4px var(--halo),0 0 8px var(--halo),0 0 14px var(--halo);white-space:nowrap}
 .brand h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
 .brand .home{all:unset;cursor:pointer;border-radius:6px;pointer-events:auto}.brand .home:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.brand .live{margin-left:0;color:light-dark(#00804a,#3ccf8a)}.brand .live i{background:#00a05a}
+.brand .live{margin-left:0;color:light-dark(#00804a,#3ccf8a);pointer-events:auto;cursor:pointer;border-radius:6px}.brand .live i{background:#00a05a}
+.brand .live.forced{color:#e07000}.brand .live.forced i{background:none;border:2px solid #e07000;box-shadow:none;width:8px;height:8px}.brand .live.nosig{color:light-dark(#6b7078,#9aa1a9)}
+.offbar{display:flex;align-items:center;gap:10px;margin:0 20px 8px;padding:7px 10px;border-radius:10px;font-size:13px;background:light-dark(#fff1de,#3a2a12);color:light-dark(#7a4100,#ffcf8a)}
+.offbar[hidden]{display:none}.offbar.nosig{background:var(--card);color:var(--mute)}.offbar .ot{flex:1;min-width:0}.offbar em{font-style:normal;color:var(--red);font-weight:700}
+.offbar .ou{flex:none;border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700}
+@media(max-width:899px){.brand h1{font-size:25px}.brand .clock{font-size:15px}.brand{gap:8px}.offbar{padding:4px 10px;font-size:12px}.offbar .od{display:none}.offbar .ou{padding:2px 8px;font-size:12px}}
+.offdlg{position:fixed;inset:0;z-index:2000;background:#0006;display:grid;place-items:center;padding:20px}
+.offdlg .ob{background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:0 10px 40px #0006;padding:20px 20px 16px;width:min(400px,100%)}
+.offdlg h2{margin:0 0 8px;font-size:20px;color:var(--ink)}.offdlg p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.offdlg .os{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}.offdlg .os td{padding:5px 0;border-bottom:1px solid var(--line)}.offdlg .os td+td{text-align:right;font-variant-numeric:tabular-nums}.offdlg .os .tot td{font-weight:800;border-bottom:0}
+.offdlg .of{font-size:13px}.offdlg .opr{height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin-bottom:12px}.offdlg .opr i{display:block;height:100%;width:0;background:#00a05a;transition:width .2s}
+.offdlg .obt{display:flex;gap:10px}.offdlg .obt button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}.offdlg .obt .go{background:var(--ink);color:var(--bg);border:0}
 .brand .clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;font-stretch:112%}
 .themeb{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.themeb svg{display:block}
 .note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 14px}
@@ -260,6 +271,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
   <header class="top"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" aria-label="Hledat zastávku"><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
   <div id="whhome"><div id="whenbar" class="whenbar"></div></div>
+  <div id="offbar" class="offbar" hidden></div>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
  </aside>
@@ -367,16 +379,64 @@ function parseFeed(u,onEnt){
 }
 const PFX='mhd_zlin_otrokovice_';
 async function loadRT(){
+ if(offForced){RT.ok=false;renderLive();return}
  try{
   const [a,b]=await Promise.all(['trip_updates.pb','vehicle_positions.pb'].map(f=>fetch(RT_BASE+f,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})));
   const tu=new Map(),vp=new Map();
   parseFeed(new Uint8Array(a),e=>{if(e.tu&&e.tu.trip&&e.tu.trip.startsWith(PFX))tu.set(e.tu.trip.slice(PFX.length),e.tu)});
   parseFeed(new Uint8Array(b),e=>{if(e.vp&&e.vp.trip&&e.vp.trip.startsWith(PFX))vp.set(e.vp.trip.slice(PFX.length),e.vp)});
-  RT={ok:true,at:Date.now(),tu,vp};
- }catch(e){if(Date.now()-RT.at>180000)RT.ok=false}
- $('#live').innerHTML=RT.ok?'<i></i>Živě':'';
- $('#live').title=RT.ok?'Zpoždění a polohy vozů z IDZK':'';
+  RT={ok:true,at:Date.now(),tu,vp};netFail=false;store.set('mhdzl-lastlive',RT.at);
+ }catch(e){netFail=!navigator.onLine||e instanceof TypeError;if(Date.now()-RT.at>180000||netFail)RT.ok=false}
+ renderLive();
 }
+// ---------- offline režim ----------
+// stavy štítku: živě / vynucený offline (uživatel) / bez signálu (automaticky, jen když není připojení)
+let offForced=store.get('mhdzl-forceoff',false),netFail=false,offOK=false;
+const OFF_FILES=['./','tt.json','base.json','leaflet.js','leaflet.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const offKey=f=>{const u=new URL(f,location.href);return u.origin+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)};
+const offMode=()=>offForced?'forced':(!navigator.onLine||netFail)?'nosig':null;
+function renderLive(){const el=$('#live'),m=offMode();
+ el.className='live'+(m?' '+m:'');
+ el.innerHTML=m==='forced'?'<i></i>Offline':m==='nosig'?'⊘ Bez signálu':RT.ok?'<i></i>Živě':'<i></i>Podle JŘ';
+ el.title=m==='forced'?'Offline: nic se nestahuje, časy podle jízdního řádu. Klepnutím zapnete živá data.':m==='nosig'?'Bez připojení, časy podle jízdního řádu':'Klepnutím přepnete do offline režimu';
+ renderOffbar()}
+// mobil: když se pruh offline objeví nebo zmizí, malá poloha panelu se přizpůsobí
+function resnap(){if(innerWidth<900&&sheetH>0&&sheetH<sheetSnaps()[0]+.08&&!stack[0].q)sheetSmall()}
+const fmtMB=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
+function feedDate(){const g=String(D&&D.gen||'');return g.length===8?new Date(+g.slice(0,4),+g.slice(4,6)-1,+g.slice(6,8)):null}
+function renderOffbar(){const b=$('#offbar');if(!b)return;const m=offMode();const was=b.hidden;b.hidden=!m;if(!m){if(!was)resnap();return}
+ const fd=feedDate(),age=fd?Math.floor((Date.now()-fd)/864e5):0,ll=store.get('mhdzl-lastlive',0);
+ const last=ll&&Date.now()-ll<864e5?` · naposledy živě ${hm(new Date(ll).getHours()*60+new Date(ll).getMinutes())}`:'';
+ b.className='offbar '+m;
+ b.innerHTML=`<span class="ot"><b>${m==='forced'?'Offline':'Bez signálu'}</b> · časy podle JŘ${last}<span class="od">${fd?` · JŘ z ${fd.getDate()}. ${fd.getMonth()+1}.`:''}${age>7?` <em>· starý ${age} dní</em>`:''}${offOK?'':' · <em>data pro offline nejsou stažená</em>'}</span></span>${m==='nosig'?'':`<button class="ou" data-o="${offOK?'upd':'dlg'}">${offOK?'Aktualizovat':'Stáhnout'}</button>`}`;
+ if(was)resnap()}
+async function offCheck(){try{offOK=!!(await (await caches.open('mhdzl-data')).match(offKey('tt.json')))}catch(e){offOK=false}renderOffbar()}
+async function offDownload(prog){const c=await caches.open('mhdzl-data');let i=0;
+ for(const f of OFF_FILES){const r=await fetch(f+(f.includes('?')?'&':'?')+'dl='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(offKey(f),r);prog&&prog(++i/OFF_FILES.length)}
+ try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
+ offOK=true;renderOffbar()}
+async function offSizes(){const sz={},fb={'tt.json':1.6e6,'base.json':1.05e6};let app=0;
+ await Promise.all(OFF_FILES.map(async f=>{let n=0;try{const r=await fetch(f+'?head='+Date.now(),{method:'HEAD',cache:'no-store'});n=+r.headers.get('content-length')||0}catch(e){}if(!n)n=fb[f]||(f==='./'?1e5:f==='leaflet.js'?1.5e5:5e3);if(f in fb)sz[f]=n;else app+=n}));
+ return {jr:sz['tt.json'],map:sz['base.json'],app,all:sz['tt.json']+sz['base.json']+app}}
+async function offDialog(){if($('#offdlg'))return;const d=document.createElement('div');d.id='offdlg';d.className='offdlg';
+ d.innerHTML=`<div class="ob" role="dialog" aria-modal="true" aria-labelledby="odh"><h2 id="odh">Stáhnout data pro offline?</h2><p>Jízdní řády a mapa se uloží do zařízení. Odjezdy pak uvidíte i bez internetu, časy budou podle jízdního řádu. Při každém připojení se data sama tiše aktualizují.</p><table class="os"><tr><td>Jízdní řády</td><td id="osJ">…</td></tr><tr><td>Mapa Zlína a Otrokovic</td><td id="osM">…</td></tr><tr><td>Aplikace</td><td id="osA">…</td></tr><tr class="tot"><td>Celkem ke stažení</td><td id="osT">…</td></tr></table><p class="of" id="osF"></p><div class="opr" hidden><i></i></div><div class="obt"><button data-o="later">Teď ne</button><button data-o="dl" class="go">Stáhnout</button></div></div>`;
+ document.body.appendChild(d);
+ offSizes().then(z=>{$('#osJ').textContent=fmtMB(z.jr);$('#osM').textContent=fmtMB(z.map);$('#osA').textContent=fmtMB(z.app);$('#osT').textContent=fmtMB(z.all)});
+ try{const e=await navigator.storage.estimate();if(e&&e.quota)$('#osF').textContent='Volné místo pro aplikaci: '+(e.quota-e.usage>1073741824?((e.quota-e.usage)/1073741824).toFixed(1).replace('.',',')+' GB':fmtMB(e.quota-e.usage))}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
+ if(o==='later'){store.set('mhdzl-offask',Date.now());$('#offdlg').remove();toast('Nabídnu znovu za týden. Stáhnout jde i klepnutím na štítek u nadpisu.')}
+ else if(o==='dl'){const bar=$('#offdlg .opr');bar.hidden=false;b.disabled=true;b.textContent='Stahuji…';
+  try{await offDownload(p=>bar.firstChild.style.width=Math.round(p*100)+'%');store.set('mhdzl-offask',Date.now());$('#offdlg').remove();toast('Hotovo, aplikace funguje i bez internetu.')}
+  catch(err){b.disabled=false;b.textContent='Zkusit znovu';toast('Stažení se nepovedlo, zkontrolujte připojení.')}}
+ else if(o==='dlg')offDialog();
+ else if(o==='upd'){b.disabled=true;b.textContent='Stahuji…';try{await offDownload();toast('Data aktualizována.');setTimeout(()=>location.reload(),900)}catch(err){b.disabled=false;b.textContent='Aktualizovat';toast('Bez připojení, aktualizace se nepovedla.')}}});
+$('#live').addEventListener('click',()=>{if(offForced){offForced=false;store.set('mhdzl-forceoff',false);toast('Živá data zapnuta.');loadRT().then(tick)}
+ else{offForced=true;store.set('mhdzl-forceoff',true);RT.ok=false;renderLive();tick();toast(offOK?'Offline: nic se nestahuje, časy podle jízdního řádu.':'Offline režim. Data pro offline zatím nejsou stažená.');if(!offOK)offDialog()}});
+addEventListener('online',()=>{netFail=false;renderLive();if(!offForced)loadRT().then(tick)});
+addEventListener('offline',()=>{RT.ok=false;renderLive();tick()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function offStart(){await offCheck();renderLive();
+ if(!offOK&&navigator.onLine&&!offForced&&'caches' in window&&Date.now()-store.get('mhdzl-offask',0)>7*864e5)setTimeout(offDialog,2500)}
 let tidIdx;
 // zpoždění (min) pro spoj i na zastávce k (pořadí od 0); null = bez dat
 function delayAt(i,k){
@@ -396,7 +456,7 @@ const badge=ri=>{const [n,t]=D.routes[ri];return `<span class="b${t===11?' tr':'
 
 // ---------- načtení ----------
 async function getJSON(url,label){
- const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();let n=0,parts=[];
+ const r=await fetch(url,offForced?{headers:{'x-offline':'1'}}:{});if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();let n=0,parts=[];
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#load').textContent=`${label}… ${(n/1048576).toFixed(1)} MB`}
  return JSON.parse(td.decode(await new Blob(parts).arrayBuffer()));
 }
@@ -597,7 +657,7 @@ function areaTrips(mode){const m=new Map(),add=(i,k)=>{const a=m.get(i);if(a)a.p
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
  // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
- if(!showVeh){vehLayer.clearLayers();vehLayer.remove();vehMarkers={};$('#lf').hidden=true;return}
+ if(!showVeh||offMode()){vehLayer.clearLayers();vehLayer.remove();vehMarkers={};$('#lf').hidden=true;return}
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
  const now=nowMin(),live=new Set();
@@ -692,7 +752,7 @@ function homeView(){
  const run=when?null:runningLines();
  const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:''}>${badge(i)}</button>`:'').join('');
  return ` ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
- ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
+ ${RT.ok||offMode()?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
  <section class="hsec"><h2 class="sh"><span>★ Oblíbené</span></h2>${favsByPos().map(([i,km])=>stopRow(i,1,km)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
  ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?stack[0].near.slice(0,6).map(i=>stopRow(i)).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
@@ -872,9 +932,11 @@ const safe=(()=>{const d=document.createElement('div');d.style.cssText='position
  return ()=>{const c=getComputedStyle(d);return {t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}})();
 // nejnižší poloha: vidět jen úchyt; nejvyšší: až pod stavový řádek
 // polohy panelu: 1 malá (hledání a Odjezdy), 2 střední (+ Oblíbené), 3 celá; 0 = úplně schovaný
+// spodní hrana horní části panelu (hledání, Odjezdy a případně pruh offline)
+const topBottom=()=>{const o=$('#offbar');return (o&&!o.hidden?o:$('#whhome')).getBoundingClientRect().bottom};
 const maxSheet=()=>1-(safe().t+8)/innerHeight;
 function sheetSnaps(){const H=innerHeight,p=$('#panel'),pt=p.getBoundingClientRect().top,sb=Math.max(6,safe().b);
- let s1=Math.min(.45,(($('#whhome').getBoundingClientRect().bottom-pt)+8+sb)/H);
+ let s1=Math.min(.45,((topBottom()-pt)+8+sb)/H);
  // při hledání sahá malá poloha až po výsledky
  if(stack.at(-1).v==='home'&&stack[0].q){const v=$('#view');s1=Math.min(maxSheet(),(v.getBoundingClientRect().top-pt+v.scrollHeight+sb)/H)}
  let s2=.52;const fs=stack.at(-1).v==='home'&&!stack[0].q&&$('#view .hsec');
@@ -888,7 +950,7 @@ function setSheet(f){const p=$('#panel'),gone=f<=0;
  p.classList.toggle('gone',gone);document.body.classList.toggle('sheetgone',gone);
  if(!gone)p.style.setProperty('--h',px+'px');document.documentElement.style.setProperty('--sh',px+'px');
  // obsah pod hledáním schovat jen, když se do panelu nevejde (malá poloha bez hledání)
- p.classList.toggle('mini',!gone&&!stack[0].q&&px<=$('#whhome').getBoundingClientRect().bottom-p.getBoundingClientRect().top+Math.max(6,safe().b)+16)}
+ p.classList.toggle('mini',!gone&&!stack[0].q&&px<=topBottom()-p.getBoundingClientRect().top+Math.max(6,safe().b)+16)}
 function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 {
  const p=$('#panel');let y0=null,h0,moved,src;
@@ -1039,7 +1101,7 @@ async function start(){
  try{
   const [B,T]=await Promise.all([getJSON('base.json?v='+BUILD,'Mapa'),getJSON('tt.json?v='+BUILD+'-'+ymd(new Date()),'Jízdní řády')]);
   D=T;fixOverlaps();indexStops();drawBase(B);drawLines();drawStops();
-  $('#load').remove();renderWhen();render();drawVehicles();renderMini();sheetSmall();
+  $('#load').remove();renderWhen();render();drawVehicles();renderMini();sheetSmall();offStart();
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
   smartAsk();
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
