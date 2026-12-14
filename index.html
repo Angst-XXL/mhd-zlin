@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214091814">
+<meta name="build" content="20261214093534">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -59,6 +59,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .lines button{border:0;background:none;padding:0;height:44px;display:grid;place-items:center}
 .favbtn{display:block;width:100%;margin:10px 0 0;height:48px;border:0;border-radius:14px;background:#f5b400;color:#1d2026;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 .fst{font-weight:700;color:var(--ink)}
+.chip.off:not([aria-pressed=true]){opacity:.4}
 .pdir{display:block;font-size:13px;font-weight:700;color:#00a05a;margin-top:2px}.row .n .pdir{display:inline;font-size:14px;margin-left:4px}
 .dirs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.dirs button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
@@ -637,14 +638,16 @@ function homeView(){
 }
 function stopView(top){
  const i=top.i,fav=favs.includes(i),time=top.mode==='time';
- const lines=[...new Set(byStop[i].map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b);
  const sp=stPlats(i),pf=sp.length>1&&sp.some(o=>o.p===top.pl)?top.pl:null;
- const ls=top.lines||[];
+ // ve výběru jen linky, které z vybraného nástupiště opravdu jezdí; bez odjezdu v příštích 2 h jsou zesvětlené
+ const lines=[...new Set(byStop[i].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b);
+ const soon=new Set(departures(i,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
+ const ls=(top.lines||[]).filter(l=>lines.includes(l));
  const deps=time?departures(i,refMin(),40,ls,pf):[],gs=time?[]:groups(i,ls,pf);
  const row=(d,inner)=>`<button class="row${inner?' grp':''}" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">`;
  return `${backBtn}<div class="hd"><div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div><button class="star" data-a="fav" aria-pressed="${fav}">${fav?'★ Oblíbená':'☆ Uložit'}</button></div>
  ${sp.length>1?`<div class="dirs" role="group" aria-label="Směr"><button data-a="pl" data-i="" aria-pressed="${pf==null}">Oba směry</button>${sp.map(o=>`<button data-a="pl" data-i="${o.p}" aria-pressed="${pf===o.p}">${esc(o.label)}</button>`).join('')}</div>`:''}
- <div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${!ls.length}">Vše</button>${lines.map(l=>`<button class="chip" data-a="filt" data-i="${l}" aria-pressed="${ls.includes(l)}">${esc(D.routes[l][0])}</button>`).join('')}</div>
+ <div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${!ls.length}">Vše</button>${lines.map(l=>`<button class="chip${soon.has(l)?'':' off'}" data-a="filt" data-i="${l}" aria-pressed="${ls.includes(l)}"${soon.has(l)?'':' title="V příštích 2 hodinách odtud nejede"'}>${esc(D.routes[l][0])}</button>`).join('')}</div>
  <div class="seg" role="group" aria-label="Zobrazení"><button data-a="mode" data-i="lines" aria-pressed="${!time}">Podle linek</button><button data-a="mode" data-i="time" aria-pressed="${time}">Podle času</button></div>
  ${!time?(gs.map(g=>{const d=g.deps[0];return `${row(d,1)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">odjezd ${hm(d.e)} ${dlTag(d.dl)}${g.deps.length>1?` · další ${g.deps.slice(1).map(x=>hm(x.e)).join(', ')}`:''}</span></span>${minLabel(d)}</button>`}).join('')||'<p class="empty">V příštích 3 hodinách odtud nic nejede.</p>'):
  (deps.map(d=>`${row(d)}${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>')}`;
