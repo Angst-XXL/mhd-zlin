@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214193833">
+<meta name="build" content="20261214194543">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -967,11 +967,18 @@ function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 }
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
+// okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
+function popPad(){const mr=$('#map').getBoundingClientRect();let top=10,bottom=10;
+ for(const s of ['.brand','#filt','#lf','#ask']){const e=$(s);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom-mr.top+10)}}
+ if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone'))bottom=mr.bottom-p.getBoundingClientRect().top+10;const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.max(bottom,mr.bottom-mi.getBoundingClientRect().top+10)}
+ pop.options.autoPanPaddingTopLeft=L.point(12,top);pop.options.autoPanPaddingBottomRight=L.point(66,bottom)}
 function openPop(ll,fn,btn){
  selVeh=null;
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
- pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
+ pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
  pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
+ // pojistka: když mapa zrovna dojíždí animaci, Leaflet posun přeskočí
+ setTimeout(()=>{if(pop.isOpen()&&pop._adjustPan){popPad();pop._adjustPan()}},450);
 }
 document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
