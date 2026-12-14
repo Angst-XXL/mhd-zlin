@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214200246">
+<meta name="build" content="20261214201957">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -681,7 +681,9 @@ function drawVehicles(){
   if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd));m._sig=sig;m._on=null}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;HOVER?openTrip(i,sh,-1):(openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),()=>`<div class="pbr"><button class="pbtn sec" data-pop="line" data-r="${tr[0]}">${lineFilter()===tr[0]?'Všechny linky':'Jen linka '+esc(D.routes[tr[0]][0])}</button><button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa</button></div>`),selVeh=key,markSel())}).addTo(vehLayer);m._sig=sig;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
+   // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
+   openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  for(const k in vehMarkers)if(!live.has(k)){vehLayer.removeLayer(vehMarkers[k]);delete vehMarkers[k]}
@@ -699,7 +701,9 @@ function freeCenter(){const sz=map.getSize(),mr=$('#map').getBoundingClientRect(
  return L.point((left+right)/2,(top+bottom)/2)}
 function centerFree(ll,z,anim){z=z??map.getZoom();const c=map.project(ll,z).subtract(freeCenter().subtract(map.getSize().divideBy(2)));
  const t=map.unproject(c,z);if(z!==map.getZoom())map.flyTo(t,z,{duration:.6});else map.panTo(t,{animate:anim!==false,duration:.8})}
-function startFollow(key){follow=key;selVeh=null;const m=vehMarkers[key];if(m)centerFree(m.getLatLng(),Math.max(map.getZoom(),16));markSel()}
+function startFollow(key){follow=key;selVeh=null;markSel();
+ // počkat, až se po otevření panelu přepočítá velikost mapy
+ setTimeout(()=>{const m=vehMarkers[key];if(follow===key&&m){map.invalidateSize();centerFree(m.getLatLng(),Math.max(map.getZoom(),16))}},320)}
 function followTick(){if(!follow)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng())}
 function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
@@ -902,7 +906,7 @@ function syncMap(fit){
  if(fit&&b)map.flyToBounds(b,{padding:[40,40],duration:.5,...padOpts()});
 }
 function padOpts(){if(innerWidth>=900)return {};const h=$('#panel').offsetHeight;return {paddingBottomRight:[40,h+20]}}
-function go(view){stack.push(view);showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles();if(innerWidth<900&&sheetH<.4)setSheet(.52)}
+function go(view){if(innerWidth>=900&&$('#app').classList.contains('noside'))$('#side').click();stack.push(view);showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles();if(innerWidth<900&&sheetH<.4)setSheet(.52)}
 const openStop=(i,pf)=>{const top=stack.at(-1),p=pf??(favs.includes(i)?favP(i):null);if(top.v==='stop'&&top.i===i){if(pf!=null&&top.pl!==pf){top.pl=pf;render()}return}go({v:'stop',i,pl:p,lines:favs.includes(i)?favL(i):[],mode:store.get('mhdzl-mode','lines')})};
 const openTrip=(i,s,k,w)=>go({v:'trip',i,s,k,w});
 
