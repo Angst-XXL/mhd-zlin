@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214082115">
+<meta name="build" content="20261214082457">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -57,6 +57,8 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .b.tr{border-radius:6px}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
 .lines button{border:0;background:none;padding:0;height:44px;display:grid;place-items:center}
+.favbtn{display:block;width:100%;margin:10px 0 0;height:48px;border:0;border-radius:14px;background:#f5b400;color:#1d2026;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.fst{font-weight:700;color:var(--ink)}
 .lines .b{min-width:44px;height:36px;font-size:17px}
 .vi{position:relative}
 
@@ -562,6 +564,7 @@ function render(){
  else if(top.v==='stop')v.innerHTML=stopView(top);
  else if(top.v==='trip')v.innerHTML=tripView(top);
  else if(top.v==='line')v.innerHTML=lineView(top);
+ else if(top.v==='favs')v.innerHTML=favsView(top);
  v.scrollTop=sc;
  $('#clock').textContent=hm(nowMin());
 }
@@ -578,6 +581,7 @@ function homeView(){
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
  ${'geolocation' in navigator?`<button class="nearbtn" data-a="near">${stack[0].near?'↻ Obnovit zastávky v okolí':'◎ Zastávky v okolí'}</button>`:''}
  ${stack[0].near?`<h2>V okolí</h2>${stack[0].near.slice(0,6).map(stopRow).join('')}`:''}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}
+ ${favs.length?'<button class="favbtn" data-a="favs">★ Moje odjezdy</button>':''}
  <h2>Oblíbené zastávky</h2>${favs.filter(i=>D.stations[i]).map(stopRow).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
@@ -593,6 +597,16 @@ function stopView(top){
  <div class="seg" role="group" aria-label="Zobrazení"><button data-a="mode" data-i="lines" aria-pressed="${!time}">Podle linek</button><button data-a="mode" data-i="time" aria-pressed="${time}">Podle času</button></div>
  ${!time?(gs.map(g=>{const d=g.deps[0];return `${row(d,1)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">odjezd ${hm(d.e)} ${dlTag(d.dl)}${g.deps.length>1?` · další ${g.deps.slice(1).map(x=>hm(x.e)).join(', ')}`:''}</span></span>${minLabel(d)}</button>`}).join('')||'<p class="empty">V příštích 3 hodinách odtud nic nejede.</p>'):
  (deps.map(d=>`${row(d)}${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>')}`;
+}
+// tabule odjezdů ze všech oblíbených zastávek, seřazená podle času
+function favsView(top){
+ const list=favs.filter(i=>D.stations[i]&&byStop[i].length),from=refMin(),sel=list.includes(top.f)?top.f:null;
+ let deps=[];for(const i of (sel!=null?[sel]:list))for(const d of departures(i,from,30))deps.push({...d,st:i});
+ deps.sort((a,b)=>a.e-b.e);const lim=deps.filter(d=>d.e<=from+60);deps=(lim.length>=12?lim:deps.slice(0,12)).slice(0,60);
+ return `${backBtn}<div class="hd"><div><h1 class="title">★ Moje odjezdy</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živě se zpožděním · příští hodina':'Podle jízdního řádu · příští hodina'}</p></div></div>
+ ${!list.length?'<p class="empty">Zatím nemáte žádnou oblíbenou zastávku. Otevřete zastávku a klepněte na ☆ Uložit.</p>':`
+ ${list.length>1?`<div class="chips"><button class="chip" data-a="favf" data-i="" aria-pressed="${sel==null}">Všechny</button>${list.map(i=>`<button class="chip" data-a="favf" data-i="${i}" aria-pressed="${sel===i}">${esc(stName(i))}</button>`).join('')}</div>`:''}
+ ${deps.map(d=>`<button class="row" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${list.length>1&&sel==null?`<b class="fst">${esc(stName(d.st))}</b> · `:''}${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Z oblíbených zastávek teď nic nejede.</p>'}`}`;
 }
 function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
@@ -677,6 +691,8 @@ $('#view').addEventListener('click',e=>{
  else if(a==='dir'){top.d=+i;render();syncMap(true)}
  else if(a==='mode'){top.mode=i;store.set('mhdzl-mode',i);render()}
  else if(a==='near')locate(true);
+ else if(a==='favs')go({v:'favs',f:null});
+ else if(a==='favf'){top.f=i===''?null:+i;render()}
  else if(a==='fold'){top.open=!top.open;render();if(top.open)$('#view li.cur')?.scrollIntoView({block:'center'})}
  else if(a==='veh'){const m=vehMarkers[i+':'+b.dataset.s],s=D.stations[+b.dataset.st];if(innerWidth<900&&sheetH>.6)setSheet(.52);flyCenter(m?m.getLatLng():L.latLng(s[1],s[2]))}
  else if(a==='filt'){top.line=i===''?null:+i;showAll=false;mapLine=null;render();drawVehicles()}
