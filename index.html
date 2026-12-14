@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214222041">
+<meta name="build" content="20261214225801">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -135,7 +135,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 @keyframes pulse{0%{box-shadow:0 0 0 2px #00a05a,0 0 0 2px #00a05a66}100%{box-shadow:0 0 0 2px #00a05a,0 0 0 10px #00a05a00}}
 /* vůz mezi zastávkami: zelená tečka na čáře nad příští zastávkou podle ujeté vzdálenosti */
 .tl li.cur.mv .dot i{width:12px;height:12px;background:var(--bg);border:3px solid var(--c);box-shadow:none;animation:none}
-.tl .dot b{position:absolute;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite;z-index:1}
+.tl .dot b{transition:top 1s linear;position:absolute;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite;z-index:1}
 @media(prefers-reduced-motion:reduce){.tl li.cur .dot i,.tl .dot b{animation:none}}
 .vp{background:#00a05a;color:#fff;display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:800;white-space:nowrap;margin-right:6px}
 .vp.jr{background:#6b7280}.vp small{font-size:10px;opacity:.8}.vps{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
@@ -200,7 +200,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .vbt{position:relative;height:18px}.vbt s{position:absolute;top:7px;height:4px;background:var(--c);border-radius:2px}
 .vbt i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--c);box-sizing:border-box}
 .vbt i.m{top:1px;width:16px;height:16px;margin-left:-8px}
-.vbt b{position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite}
+.vbt b{transition:left 1s linear;position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite}
 .vbl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:5px;font-size:12px;line-height:1.25;text-align:center;color:var(--mute);font-weight:600}
 .vbl .m{color:var(--ink);font-weight:800;font-size:13.5px}.vbl small{display:block;margin-top:2px;color:#00a05a;font-weight:800;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.vbt b{animation:none}}
@@ -661,10 +661,6 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  const light=n=>{const l=[-.45,-.35,.82];return .5+.42*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
  const poly=(pts,fill,extra='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${fill}" ${extra}/>`;
  const out=[],L2=L/2,W2=W/2,R=3.1,glass='#1b2530',glassHi='#3d5466';
- // stín pod vozem
- const foot=[P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0)];
- for(const [dx,dy,g,op] of [[2.5,4,2.2,'#0000001a'],[2,3.2,1.2,'#00000026'],[1.4,2.4,.3,'#00000033']]){const cx=foot.reduce((a,p)=>a+p[0],0)/4,cy=foot.reduce((a,p)=>a+p[1],0)/4;
-  out.push(poly(foot.map(p=>{const vx=p[0]-cx,vy=p[1]-cy,l=Math.hypot(vx,vy)||1;return [p[0]+vx/l*g*S+dx*S,p[1]+vy/l*g*S+dy*S]}),op))}
  // tmavý režim: kužel světla z předních světel na zem a červená záře za vozem
  const glowPts=[];
  if(dk){const BL=o.beam===0?0:14,g0=P(L2,0,0),g1=P(L2+(BL||1),0,0);
@@ -971,7 +967,7 @@ function liveD(i,v){const tr=D.trips[i],pt=P(tr),tid=D.tids[i];if(pt[1]<0)return
  return st.d}
 function livePos(i,v){const d=liveD(i,v);if(d==null)return null;return atDist(P(D.trips[i])[1],d)}
 function vehPos(i,sh){
- const now=nowMin();if(Math.abs(now-vpCacheT)>1/30){vpCache.clear();vpCacheT=now}
+ const now=nowMin();if(Math.abs(now-vpCacheT)>1/60){vpCache.clear();vpCacheT=now}
  const key=i+':'+sh;if(vpCache.has(key))return vpCache.get(key);
  const tr=D.trips[i],pt=P(tr),p=pt[0],n=p.length,tid=D.tids[i];
  let v=RT.ok&&sh===0?RT.vp.get(tid):null;if(v&&(!v.lat||(v.ts&&Date.now()/1000-v.ts>180)))v=null;
@@ -995,13 +991,24 @@ function vehPos(i,sh){
 // pořadí zastávky, ke které vůz právě jede (nebo na ní stojí); -1 = spoj teď nejede
 function vehStop(i,sh){const w=vehPos(i,sh);if(!w)return -1;const n=P(D.trips[i])[0].length;return w.stop>=0?w.stop:Math.min(n-1,Math.ceil(w.f-1e-6))}
 // pás tří zastávek: předchozí · příští (tučně, „za N min“) · další; zelená tečka = vůz podle ujeté vzdálenosti
-function vehBand(i,sh){const w=vehPos(i,sh);if(!w)return '';
+function vehBand(i,sh){const d=bandData(i,sh);return d?d.html:''}
+function bandData(i,sh){const w=vehPos(i,sh);if(!w)return null;
  const tr=D.trips[i],p=P(tr)[0],n=p.length,st=w.stop>=0,mid=st?w.stop:Math.min(n-1,Math.max(1,Math.ceil(w.f-1e-6))),a=mid-1,b=mid+1;
  const now=nowMin(),dk=sh===0?delayAt(i,mid):null,m=Math.round(tTime(tr,mid)+sh+(dk||0)-now);
  const fr=st?1:Math.min(1,Math.max(0,w.f-a)),x=st?50:16.667+fr*33.333,L0=a>=0?16.667:50,R0=b<n?83.333:50;
  const nm=j=>j>=0&&j<n?esc(stName(stOf(p[j]))):'';
  const sub=st?(mid===0?(m>0?`stojí · odjezd za ${m} min`:'stojí · odjíždí'):mid===n-1?'stojí na konečné':'stojí na zastávce'):m<=0?(fr<.8?'za 1 min':'přijíždí'):`za ${m} min`;
- return `<div class="vband" style="--c:${lcv(tr[0])}"><div class="vbt"><s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:16.667%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:83.333%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span></div></div>`}
+ const sig=mid+'|'+sub+'|'+w.live;
+ return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt"><s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:16.667%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:83.333%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span></div></div>`}}
+// každou sekundu: zelená tečka na osách zastávek (bublina vozu, hlavička trasy) a v seznamu zastávek plynule popojede;
+// když vůz dojede k další zastávce, osa se překreslí
+function bandTick(){
+ for(const el of document.querySelectorAll('.vband[data-i]')){const d=bandData(+el.dataset.i,+el.dataset.s);if(!d){el.remove();continue}
+  if(d.sig!==el.dataset.sig)el.outerHTML=d.html;else{const b=el.querySelector('.vbt b');if(b)b.style.left=d.x.toFixed(1)+'%'}}
+ const top=stack.at(-1);if(top.v!=='trip'||top.w||document.activeElement?.id==='q')return;
+ const cur=vehStop(top.i,top.s),w=vehPos(top.i,top.s),mv=w&&w.stop<0&&cur>0?Math.min(1,Math.max(0,w.f-(cur-1))):null;
+ if(cur!==top._cur||(mv==null)!==(top._mv==null)){render();return}
+ const b=document.querySelector('#view .tl li.mv .dot b');if(b&&mv!=null){top._mv=mv;b.style.top=`calc(50% - ${Math.round((1-mv)*40)}px)`}}
 const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" data-s="${sh}" data-st="${stOf(P(D.trips[i])[0][Math.max(0,vehStop(i,sh))])}" title="Ukázat vůz na mapě"><span class="vp${live?'':' jr'}">${D.routes[ri][1]===11?'Trolejbus':'Bus'}${dl!=null&&Math.round(dl)>=1?` <b>+${Math.round(dl)}</b>`:''}${live?'':' <small>JŘ</small>'}</span></button>`;
 // linky, které mají teď na trase aspoň jeden vůz
 // náhled linky po najetí myší v seznamu linek
@@ -1293,7 +1300,7 @@ async function start(){
   smartAsk();
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
  await loadRT();tick();
- setInterval(tick,5000);setInterval(()=>{if(!document.hidden&&vehLayer)drawVehicles()},1000);setInterval(async()=>{await loadRT();tick()},20000);
+ setInterval(tick,5000);setInterval(()=>{if(document.hidden)return;if(vehLayer)drawVehicles();bandTick()},1000);setInterval(async()=>{await loadRT();tick()},20000);
 }
 start();
 }
