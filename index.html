@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214194707">
+<meta name="build" content="20261214195908">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -521,15 +521,23 @@ function drawStops(){
  });
  map.on('zoomend',applyFilter);map.on('moveend',()=>{if(map.getZoom()>=14)applyFilter()});applyFilter();
 }
-// náhled se otočí tam, kde je na mapě místo (pod zastávku, doleva, doprava)
+// volná viditelná část mapy (souřadnice mapy): bez nadpisu, filtrů, štítků, tlačítek vpravo, spodního panelu a okénka odjezdů
+function freeRect(){const mr=$('#map').getBoundingClientRect(),sz=map.getSize();let top=10,bottom=sz.y-10,left=10,right=sz.x-66;
+ for(const s of ['.brand','#filt','#lf','#ask']){const e=$(s);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom-mr.top+8)}}
+ if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone'))bottom=Math.min(bottom,p.getBoundingClientRect().top-mr.top-8);const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.min(bottom,mi.getBoundingClientRect().top-mr.top-8)}
+ return {top,bottom,left,right}}
+// náhled (bublina po najetí myší) se umístí tam, kde je volné místo; když se nikam celý nevejde, posune se dovnitř
 function placeTip(e){
- const t=e.tooltip,p=map.latLngToContainerPoint(e.target.getLatLng()),sz=map.getSize(),el=t.getElement(),h=el?el.offsetHeight:260,w=el?el.offsetWidth:300;
- let dir='top',off=[0,-8];
- if(p.y-h-70<0)dir='bottom',off=[0,8];
- if(p.y-h-70<0&&p.y+h+20>sz.y)dir=p.x>sz.x/2?'left':'right',off=[dir==='left'?-10:10,0];
- else if(p.x<w/2+10)dir=dir==='top'&&p.y-h/2>70?'right':dir,off=dir==='right'?[10,0]:off;
- else if(p.x>sz.x-w/2-10)dir=dir==='top'&&p.y-h/2>70?'left':dir,off=dir==='left'?[-10,0]:off;
- t.options.direction=dir;t.options.offset=L.point(off);t.update();
+ const t=e.tooltip,p=map.latLngToContainerPoint(e.target.getLatLng()),el=t.getElement(),h=el?el.offsetHeight:260,w=el?el.offsetWidth:300,F=freeRect();
+ const box={top:[p.x-w/2,p.y-10-h],bottom:[p.x-w/2,p.y+10],right:[p.x+12,p.y-h/2],left:[p.x-12-w,p.y-h/2]};
+ const over=([x,y])=>Math.max(0,F.left-x)+Math.max(0,x+w-F.right)+Math.max(0,F.top-y)+Math.max(0,y+h-F.bottom);
+ let dir='top';for(const d of ['top','bottom','right','left'])if(over(box[d])<over(box[dir]))dir=d;
+ // posun dovnitř volné části (bublina pak nemusí být přesně nad bodem)
+ const [x,y]=box[dir];let dx=0,dy=0;
+ if(x<F.left)dx=F.left-x;else if(x+w>F.right)dx=Math.max(F.left-x,F.right-x-w);
+ if(y<F.top)dy=F.top-y;else if(y+h>F.bottom)dy=Math.max(F.top-y,F.bottom-y-h);
+ const base={top:[0,-10],bottom:[0,10],right:[12,0],left:[-12,0]}[dir];
+ t.options.direction=dir;t.options.offset=L.point(base[0]+dx,base[1]+dy);t.update();
 }
 // popisky zastávek: vpravo, vlevo, nad nebo pod tečkou; překrývající se popisek se vynechá
 const lblIcon=(i,side)=>{const tf={r:'translate(10px,-50%)',l:'translate(calc(-100% - 10px),-50%)',t:'translate(-50%,calc(-100% - 9px))',b:'translate(-50%,9px)'}[side];
@@ -969,10 +977,7 @@ function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
-function popPad(){const mr=$('#map').getBoundingClientRect();let top=10,bottom=10;
- for(const s of ['.brand','#filt','#lf','#ask']){const e=$(s);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom-mr.top+10)}}
- if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone'))bottom=mr.bottom-p.getBoundingClientRect().top+10;const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.max(bottom,mr.bottom-mi.getBoundingClientRect().top+10)}
- pop.options.autoPanPaddingTopLeft=L.point(12,top);pop.options.autoPanPaddingBottomRight=L.point(66,bottom)}
+function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
 function openPop(ll,fn,btn){
  selVeh=null;
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
