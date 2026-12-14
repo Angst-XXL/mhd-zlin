@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214211102">
+<meta name="build" content="20261214211328">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -695,7 +695,7 @@ function drawVehicles(){
   if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd));m._sig=sig;m._on=null}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
    openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
@@ -961,6 +961,8 @@ function syncMap(fit){
 function padOpts(){if(innerWidth>=900)return {};const h=$('#panel').offsetHeight;return {paddingBottomRight:[40,h+20]}}
 function go(view){if(innerWidth>=900&&$('#app').classList.contains('noside'))$('#side').click();stack.push(view);showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles();if(innerWidth<900&&sheetH<.4)setSheet(.52)}
 const openStop=(i,pf)=>{const top=stack.at(-1),p=pf??(favs.includes(i)?favP(i):null);if(top.v==='stop'&&top.i===i){if(pf!=null&&top.pl!==pf){top.pl=pf;render()}return}go({v:'stop',i,pl:p,lines:favs.includes(i)?favL(i):[],mode:store.get('mhdzl-mode','lines')})};
+// schovaný panel (lupa, stažení prstem, tlačítko na počítači) se po výběru vozu vždy znovu ukáže
+function showPanel(){if(innerWidth>=900){if($('#app').classList.contains('noside'))$('#side').click()}else if(sheetH<.4)setSheet(.52)}
 const openTrip=(i,s,k,w)=>go({v:'trip',i,s,k,w});
 
 $('#view').addEventListener('click',e=>{
@@ -977,7 +979,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='favf'){top.f=i===''?null:+i;render()}
  else if(a==='more'){const m=top.more||(top.more={});m[i]=!m[i];render()}
  else if(a==='fold'){top.open=!top.open;render();if(top.open)$('#view li.cur')?.scrollIntoView({block:'center'})}
- else if(a==='veh'){const key=i+':'+b.dataset.s,m=vehMarkers[key],s=D.stations[+b.dataset.st];if(innerWidth<900&&sheetH>.6)setSheet(.52);if(top.v==='trip'&&top.i+':'+top.s===key&&m){startFollow(key);return}flyCenter(m?m.getLatLng():L.latLng(s[1],s[2]))}
+ else if(a==='veh'){const key=i+':'+b.dataset.s,m=vehMarkers[key],s=D.stations[+b.dataset.st];if(innerWidth<900&&sheetH>.6)setSheet(.52);if(top.v==='trip'&&top.i+':'+top.s===key&&m){showPanel();startFollow(key);return}flyCenter(m?m.getLatLng():L.latLng(s[1],s[2]))}
  else if(a==='filt'){const l=+i,ls=top.lines||[];top.lines=i===''?[]:ls.includes(l)?ls.filter(x=>x!==l):[...ls,l].sort((a,b)=>a-b);showAll=false;mapLine=null;
   if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
