@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214090249">
+<meta name="build" content="20261214091029">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -572,6 +572,10 @@ let byStop;
 // dvě různé zastávky se stejnou polohou v datech (např. Jižní Svahy, Kocanda a Valachův žleb) by se na mapě překryly:
 // druhou posuneme o pár metrů, aby šly obě vidět a ťuknout
 function fixOverlaps(){const P2=D.plats,MIN=20,k=Math.cos(49.2*Math.PI/180);
+ // ruční opravy podle znalosti místa: Jižní Svahy, Kocanda stojí na točně (u výstupního nástupiště V),
+ // ne na místě nástupiště Valachův žleb směr Otrokovice, kde ji uvádějí data
+ const ko=D.stations.findIndex(x=>x[0]==='Jižní Svahy,Kocanda');
+ if(ko>=0){const v=P2.find(x=>x[0]===ko&&x[3]==='V');if(v){P2.forEach(x=>{if(x[0]===ko){x[1]=v[1];x[2]=v[2]}});D.stations[ko][1]=v[1];D.stations[ko][2]=v[2]}}
  for(let a=0;a<P2.length;a++)for(let b=a+1;b<P2.length;b++){const A=P2[a],B=P2[b];if(A[0]===B[0])continue;
   const dy=(B[1]-A[1])*111000,dx=(B[2]-A[2])*111000*k,dd=Math.hypot(dx,dy);if(dd>=MIN)continue;
   const ux=dd>.5?dx/dd:0,uy=dd>.5?dy/dd:1,s=D.stations[B[0]],moveSt=s[1]===B[1]&&s[2]===B[2];
