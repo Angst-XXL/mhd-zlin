@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214131914">
+<meta name="build" content="20261214132812">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -36,7 +36,12 @@ button{cursor:pointer}
 #panel{position:relative;z-index:500;min-height:0;overflow:hidden;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%;padding-left:env(safe-area-inset-left,0px)}
 #grab{display:none}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(24px + env(safe-area-inset-bottom,0px))}
-header.top{padding:16px 20px 8px;display:flex;align-items:center;gap:10px}header.top .whenbar{flex:1;min-width:0;padding:0}
+header.top{padding:16px 20px 6px;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:38px}
+#whhome:empty{display:none}
+.qbox{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.qbox input{border:0!important;border-radius:0!important;background:none!important}
+.qbox .whenbar{padding:4px 6px;border-top:1px solid var(--line)}.qbox .wbtn{border:0;background:none}.qbox .wform{margin:0 4px 6px;background:var(--bg)}
+.wbtn{display:inline-flex;align-items:center;gap:6px}.wbtn svg{flex:none;opacity:.7}.wbtn .car{color:var(--mute);font-size:12px}
 /* nadpis přímo v mapě: jen text s halo, bez podkladu (aby nepůsobil jako filtr); mapa je vždy světlá */
 .brand{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:640;display:flex;align-items:baseline;gap:10px;color:#1d2026;pointer-events:none;--halo:0 0 2px #fff,0 0 4px #fff,0 0 8px #fffc,0 0 14px #fff9;text-shadow:var(--halo);white-space:nowrap}
 .brand h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
@@ -249,7 +254,8 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
-  <header class="top"><div id="whenbar" class="whenbar"></div><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
+  <header class="top"><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
+  <div id="whhome"><div id="whenbar" class="whenbar"></div></div>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
  </aside>
@@ -649,12 +655,15 @@ function tipHTML(si,pf){
 
 // ---------- pohledy ----------
 function render(){
- const top=stack.at(-1),v=$('#view'),sc=v.scrollTop;
+ const top=stack.at(-1),v=$('#view'),sc=v.scrollTop,wb=$('#whenbar');
+ // řádek Odjezdy: na úvodní obrazovce je v bloku s hledáním, jinde pod hlavičkou
+ if(wb.parentNode.id!=='whhome')$('#whhome').appendChild(wb);
  if(top.v==='home')v.innerHTML=homeView();
  else if(top.v==='stop')v.innerHTML=stopView(top);
  else if(top.v==='trip')v.innerHTML=tripView(top);
  else if(top.v==='line')v.innerHTML=lineView(top);
  else if(top.v==='favs')v.innerHTML=favsView(top);
+ {const sl=v.querySelector('.whslot');if(sl)sl.appendChild(wb)}
  v.scrollTop=sc;
  $('#clock').textContent=hm(nowMin());
 }
@@ -665,14 +674,14 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function homeView(){
  const q=(stack[0].q||'').trim();
  const res=q?D.stations.map((s,i)=>i).filter(i=>byStop[i].length&&norm(D.stations[i][0]).includes(norm(q))).slice(0,30):[];
- const stopRow=(i,fv)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,fv?favL(i):null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}${fv&&favL(i).length?` <span class="pdir">· ${favL(i).map(l=>esc(D.routes[l][0])).join(', ')}</span>`:''}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
+ const stopRow=(i,fv,km)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,fv?favL(i):null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}${fv&&favL(i).length?` <span class="pdir">· ${favL(i).map(l=>esc(D.routes[l][0])).join(', ')}</span>`:''}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}${km!=null?' · '+fmtKm(km):''}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
  const run=when?null:runningLines();
  const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:''}>${badge(i)}</button>`:'').join('');
- return `<div class="search"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"></div>
- ${q?`<h2>Zastávky</h2>${res.map(stopRow).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
+ return `<div class="search"><div class="qbox"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"><div class="whslot"></div></div></div>
+ ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
- <section class="hsec"><h2 class="sh"><span>★ Oblíbené</span></h2>${favs.filter(i=>D.stations[i]).map(i=>stopRow(i,1)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
- ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?stack[0].near.slice(0,6).map(stopRow).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
+ <section class="hsec"><h2 class="sh"><span>★ Oblíbené</span></h2>${favsByPos().map(([i,km])=>stopRow(i,1,km)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
+ ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?stack[0].near.slice(0,6).map(i=>stopRow(i)).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
  <p class="foot">Data: IDZK Data Hub (KOVED, CC BY 4.0), jízdní řád ${esc(D.feed)}${RT.ok?', živá data aktualizována '+hm(nowMin()-(Date.now()-RT.at)/60000):''}. Mapa © OpenStreetMap přes Overture Maps. Dopravce: DSZO.</p>`}`;
@@ -714,6 +723,8 @@ let miniOn=store.get('mhdzl-mini',false);const miniMore={};
 // poloha pro řazení skupin: živá poloha, jinak poslední známá
 function myPos(){if(meMarker){const l=meMarker.getLatLng();return [l.lat,l.lng]}return nearC}
 function favKm(i,pos){const p=favP(i);if(p!=null&&D.plats[p])return Math.hypot((D.plats[p][1]-pos[0])*111,(D.plats[p][2]-pos[1])*72.6);return dist(i,pos[0],pos[1])}
+// oblíbené seřazené podle vzdálenosti od polohy (bez polohy v pořadí uložení)
+function favsByPos(){const pos=myPos(),gs=favs.filter(i=>D.stations[i]).map((i,o)=>[i,pos?favKm(i,pos):null,o]);if(pos)gs.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return gs}
 const fmtKm=k=>k<1?Math.max(10,Math.round(k*100)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
 function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('aria-pressed',miniOn);if(!el)return;el.hidden=!miniOn;if(!miniOn||!D)return;
  const keep=el.querySelector('.ms')?.scrollTop||0,pos=myPos(),from=refMin();
@@ -938,7 +949,7 @@ function whenLabel(){if(!when)return 'teď';const d=when.d,t=new Date(),tm=new D
 let whenOpen=false;
 function renderWhen(){
  const b=$('#whenbar'),t=new Date(),d=when?when.d:t,iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
- b.innerHTML=`<button id="wBtn" class="wbtn${when?' on':''}" aria-expanded="${whenOpen}">Odjezdy: <b>${esc(whenLabel())}</b></button>${when?'<button id="wNow" class="wx" aria-label="Zpět na aktuální čas">Teď</button>':''}
+ b.innerHTML=`<button id="wBtn" class="wbtn${when?' on':''}" aria-expanded="${whenOpen}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Odjezdy: <b>${esc(whenLabel())}</b><span class="car">${whenOpen?'▴':'▾'}</span></button>${when?'<button id="wNow" class="wx" aria-label="Zpět na aktuální čas">Teď</button>':''}
  ${whenOpen?`<form id="wForm" class="wform" novalidate><label>Datum<input id="wD" type="date" value="${iso(d)}" min="${iso(t)}"></label><label>Čas<input id="wT" type="time" value="${hm(when?when.m:nowMin())}" step="60"></label>
  <span class="wq"><button type="button" data-q="0">Dnes</button><button type="button" data-q="1">Zítra</button><button type="button" data-q="7">Za týden</button></span><button class="wgo" type="submit">Zobrazit</button></form>`:''}`;
 }
