@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214115757">
+<meta name="build" content="20261214120609">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -494,9 +494,9 @@ function applyFilter(){
  document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
 }
 function setFilter(f){
- filt=f;store.set('mhdzl-filter',f);hideAsk();
+ filt=f;store.set('mhdzl-filter',f);hideAsk();showAll=false;
  if(f==='near'&&!near){locate(true);return}
- applyFilter();render();
+ applyFilter();render();drawVehicles();
  if(f!=='all'){const set=f==='fav'?favs:near;if(set&&set.length)map.flyToBounds(L.latLngBounds(set.map(i=>[D.stations[i][1],D.stations[i][2]])).pad(.3),{maxZoom:16,duration:.5,...padOpts()})}
 }
 let selStop=-1;
@@ -561,7 +561,14 @@ function lineFilter(){return mapLine??(showAll?null:viewLine())}
 // sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
 function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
 function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();if(pop&&pop.isOpen())pop.setContent(pop._fn())}
-function syncLf(){const r=lineSet(),el=$('#lf');if(r==null)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML='Jen '+r.map(badge).join(' ')}}
+function syncLf(){const r=lineSet(),el=$('#lf'),ar=r==null?areaMode():null;if(r==null&&!ar)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML=r?'Jen '+r.map(badge).join(' '):ar==='fav'?'Jen vozy k oblíbeným':'Jen vozy k zastávkám v okolí'}}
+// vozy podle horního filtru zastávek (Oblíbené / V okolí): jen spoje, které k těm zastávkám teprve jedou
+// platí na úvodní obrazovce a v Moje odjezdy; ručně vybraná linka nebo spoj má přednost, ✕ ukáže všechny
+function areaMode(){if(showAll||mapLine!=null)return null;const v=stack.at(-1).v;if(v!=='home'&&v!=='favs')return null;if(filt==='fav'&&favs.length)return 'fav';if(filt==='near'&&near&&near.length)return 'near';return null}
+function areaTrips(mode){const m=new Map(),add=(i,k)=>{const a=m.get(i);if(a)a.push(k);else m.set(i,[k])};
+ if(mode==='fav'){for(const si of favs){if(!byStop[si])continue;const pf=favP(si),ls=favL(si);for(const [i,k] of byStop[si]){const tr=D.trips[i];if(ls.length&&!ls.includes(tr[0]))continue;if(pf!=null&&P(tr)[0][k]!==pf)continue;add(i,k)}}}
+ else for(const si of near)for(const [i,k] of byStop[si]||[])add(i,k);
+ return m}
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
  // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
@@ -569,9 +576,10 @@ function drawVehicles(){
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
  const now=nowMin(),live=new Set();
- const lf=lineSet();
+ const lf=lineSet(),am=lf?null:areaMode(),at=am?areaTrips(am):null;
  for(const [i,sh] of dayTrips()){
   if(lf&&!lf.includes(D.trips[i][0]))continue;
+  if(at){const ks=at.get(i);if(!ks)continue;const tr=D.trips[i],dl0=sh===0?delayAt(i,0):0;if(!ks.some(k=>tTime(tr,k)+sh+(dl0||0)>=now-1))continue}
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
   let pos=v&&v.lat?[v.lat,v.lon]:schedPos(i,sh,now-(dl||0));
@@ -810,7 +818,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='filt'){const l=+i,ls=top.lines||[];top.lines=i===''?[]:ls.includes(l)?ls.filter(x=>x!==l):[...ls,l].sort((a,b)=>a-b);showAll=false;mapLine=null;
   if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
-  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
+  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();drawVehicles();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
  else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render();applyFilter()}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){stack[0].q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
@@ -852,7 +860,7 @@ document.addEventListener('click',async e=>{
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
-$('#lf').addEventListener('click',()=>setMapLine(null));
+$('#lf').addEventListener('click',()=>{if(lineSet()==null&&areaMode()){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
 L.DomEvent.disableClickPropagation($('#mini'));L.DomEvent.disableScrollPropagation($('#mini'));L.DomEvent.disableClickPropagation($('#lf'));
@@ -872,7 +880,7 @@ function gotPos(la,lo,fly){
  const moved=!nearC||Math.hypot((nearC[0]-la)*111,(nearC[1]-lo)*72.6)>.4;
  if(!near||moved){const first=!near;near=computeNear(la,lo);nearC=[la,lo];store.set('mhdzl-nearc',nearC);stack[0].near=near;
   if(!first&&filt==='near')toast('Jste jinde, zastávky v okolí jsem aktualizoval.');}
- applyFilter();render();renderMini();
+ applyFilter();render();renderMini();drawVehicles();
  if(fly)setFilter(filt==='near'?'near':filt);
  return true;
 }
