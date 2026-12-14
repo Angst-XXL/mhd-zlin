@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214140220">
+<meta name="build" content="20261214150552">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -20,9 +20,9 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0f1114);--ink:light-dark(#101214,#eef0f2);--mute:light-dark(#5d636b,#9aa1a9);--line:light-dark(#e6e7ea,#262a30);
 --card:light-dark(#f4f5f7,#181b20);--red:#e4002b;--warn:light-dark(#fff4d6,#3a3016);--warnink:light-dark(#6b4c00,#f3d27a);
---land:#f5f2e9;--forest:#b7dba0;--park:#c9e8ad;--res:#eee7da;--ind:#ece2ef;
---water:#8fc8f0;--road:#ffffff;--road2:#ffe7a3;--road1:#ffc766;--rail:#a19b90;--net:#5f6773}
-#map{color-scheme:light;color:var(--ink)}
+--land:light-dark(#f5f2e9,#1a1d22);--forest:light-dark(#b7dba0,#1e3124);--park:light-dark(#c9e8ad,#223828);--res:light-dark(#eee7da,#22262c);--ind:light-dark(#ece2ef,#29252f);
+--water:light-dark(#8fc8f0,#1d4566);--road:light-dark(#ffffff,#3b4048);--road2:light-dark(#ffe7a3,#5b5030);--road1:light-dark(#ffc766,#705826);--rail:light-dark(#a19b90,#5b6168);--net:light-dark(#5f6773,#9aa3ae);--halo:light-dark(#fff,#1a1d22)}
+#map{color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -44,11 +44,11 @@ header.top .themeb{width:38px;height:38px;border-radius:10px}
 .qbox input{border:0!important;border-radius:0!important;background:none!important}
 .qbox .whenbar{padding:4px 6px;border-top:1px solid var(--line)}.qbox .wbtn{border:0;background:none}.qbox .wform{margin:0 4px 6px;background:var(--bg)}
 .wbtn{display:inline-flex;align-items:center;gap:6px}.wbtn svg{flex:none;opacity:.7}.wbtn .car{color:var(--mute);font-size:12px}
-/* nadpis přímo v mapě: jen text s halo, bez podkladu (aby nepůsobil jako filtr); mapa je vždy světlá */
-.brand{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:640;display:flex;align-items:baseline;gap:10px;color:#1d2026;pointer-events:none;--halo:0 0 2px #fff,0 0 4px #fff,0 0 8px #fffc,0 0 14px #fff9;text-shadow:var(--halo);white-space:nowrap}
+/* nadpis přímo v mapě: jen text s halo, bez podkladu (aby nepůsobil jako filtr); halo v barvě podkladu mapy */
+.brand{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:640;display:flex;align-items:baseline;gap:10px;color:var(--ink);pointer-events:none;text-shadow:0 0 2px var(--halo),0 0 4px var(--halo),0 0 8px var(--halo),0 0 14px var(--halo);white-space:nowrap}
 .brand h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
 .brand .home{all:unset;cursor:pointer;border-radius:6px;pointer-events:auto}.brand .home:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.brand .live{margin-left:0;color:#00804a}.brand .live i{background:#00a05a}
+.brand .live{margin-left:0;color:light-dark(#00804a,#3ccf8a)}.brand .live i{background:#00a05a}
 .brand .clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;font-stretch:112%}
 .themeb{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.themeb svg{display:block}
 .note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 14px}
@@ -415,7 +415,8 @@ function drawBase(B){
   baseLayers[k]=(poly?L.polygon(ll,{...st[k],renderer:rnd,interactive:false}):L.polyline(ll,{...st[k],renderer:rnd,interactive:false,lineCap:'round'})).addTo(map);
  }
 }
-function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}))}
+function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}));
+ if(hiLayer)hiLayer.eachLayer(l=>{if(l.setStyle){if(l.options._ri!=null)l.setStyle({color:lcv(l.options._ri)});else if(l.options.weight===10)l.setStyle({color:css('--bg')})}})}
 // vzhled: automaticky podle systému, světlý, tmavý
 const THEMES={auto:['Automaticky podle systému','<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>'],
  light:['Světlý','<circle cx="9" cy="9" r="3.6" fill="currentColor"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
@@ -527,7 +528,7 @@ function highlight(pi,ri){
  if(hiLayer)hiLayer.remove();hiLayer=null;if(pi==null)return;
  const pt=D.patterns[pi],sh=pt[1];
  const ll=sh>=0?shapeLL(sh):pt[0].map(p=>[D.plats[p][1],D.plats[p][2]]);
- hiLayer=L.layerGroup([L.polyline(ll,{color:'#fff',weight:10,opacity:.9,interactive:false}),L.polyline(ll,{color:lc(ri),weight:6,interactive:false})]).addTo(map);
+ hiLayer=L.layerGroup([L.polyline(ll,{color:css('--bg'),weight:10,opacity:.9,interactive:false}),L.polyline(ll,{color:lcv(ri),weight:6,interactive:false,_ri:ri})]).addTo(map);
  return L.latLngBounds(ll);
 }
 
