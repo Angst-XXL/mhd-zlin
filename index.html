@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214000823">
+<meta name="build" content="20261214082115">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -36,9 +36,10 @@ button{cursor:pointer}
 #panel{position:relative;z-index:500;min-height:0;overflow:hidden;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%;padding-left:env(safe-area-inset-left,0px)}
 #grab{display:none}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(24px + env(safe-area-inset-bottom,0px))}
-header.top{padding:18px 20px 10px;display:flex;align-items:flex-end;gap:12px;border-top:6px solid var(--red)}
+header.top{padding:18px 20px 10px;display:flex;align-items:flex-end;gap:10px;border-top:6px solid var(--red)}
 header.top .home{all:unset;cursor:pointer;border-radius:6px}header.top .home:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header.top h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+header.top h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em;white-space:nowrap}
+.themeb{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.themeb svg{display:block}
 header.top .clock{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:22px;font-stretch:112%}
 .note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 14px}
 .search{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:2}
@@ -62,6 +63,8 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .vi.selv::before{content:"";position:absolute;left:50%;top:55%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
 @keyframes vpulse{0%{box-shadow:0 0 0 0 #00a05a88}100%{box-shadow:0 0 0 14px #00a05a00}}
 @media(prefers-reduced-motion:reduce){.vi.selv::before{animation:none}}
+#ltip{position:fixed;z-index:1000;max-width:300px;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 24px #0004;padding:10px 12px;font-size:14px;line-height:1.35;pointer-events:none}
+#ltip[hidden]{display:none}#ltip .lt-h{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:4px}#ltip .lt-r{color:var(--mute)}#ltip .lt-s{margin-top:6px;font-weight:700;color:var(--mute)}#ltip .lt-s.on{color:#00a05a}
 .lines button.off .b{opacity:.28;filter:grayscale(.6)}
 .back{display:flex;align-items:center;gap:6px;background:none;border:0;padding:12px 0;color:var(--red);font-weight:700;min-height:44px}
 .title{font-size:30px;line-height:1.08;margin:2px 0 4px;font-weight:800;font-stretch:108%}
@@ -214,7 +217,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 <div id="app">
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
-  <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD Zlín</button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span></header>
+  <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD Zlín</button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
   <div id="whenbar" class="whenbar"></div>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
@@ -321,7 +324,8 @@ function delayAt(i,k){
 // ---------- barvy ----------
 const lc=ri=>D.routes[ri][3],lt=ri=>D.routes[ri][4];
 // barva linky pro čáru v seznamu zastávek; černá linka (N) by v tmavém režimu nebyla vidět
-const lcv=ri=>{const c=lc(ri),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);if(!m||!matchMedia('(prefers-color-scheme: dark)').matches)return c;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const lcv=ri=>{const c=lc(ri),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);if(!m||!isDark())return c;
  const [r,g,b]=m.slice(1).map(x=>parseInt(x,16)/255);return .2126*r+.7152*g+.0722*b<.25?'#9aa0a8':c};
 const badge=ri=>{const [n,t]=D.routes[ri];return `<span class="b${t===11?' tr':''}" data-r="${ri}" style="background:${lc(ri)};color:${lt(ri)}">${esc(n)}</span>`};
 
@@ -349,6 +353,16 @@ function drawBase(B){
  }
 }
 function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}))}
+// vzhled: automaticky podle systému, světlý, tmavý
+const THEMES={auto:['Automaticky podle systému','<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>'],
+ light:['Světlý','<circle cx="9" cy="9" r="3.6" fill="currentColor"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+ dark:['Tmavý','<path d="M14.5 11.2A6.5 6.5 0 0 1 6.8 3.5a6.5 6.5 0 1 0 7.7 7.7z" fill="currentColor"/>']};
+let theme=localStorage.getItem('mhdzl-theme')||'auto';
+function applyTheme(){const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;
+ const b=$('#theme');if(b){b.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${THEMES[theme][1]}</svg>`;b.title='Vzhled: '+THEMES[theme][0]+' (klepnutím změníte)';b.setAttribute('aria-label',b.title)}
+ if(typeof D!=='undefined'&&D)render()}
+$('#theme').addEventListener('click',()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];localStorage.setItem('mhdzl-theme',theme);applyTheme();toast('Vzhled: '+THEMES[theme][0])});
+applyTheme();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
@@ -558,7 +572,7 @@ function homeView(){
  const res=q?D.stations.map((s,i)=>i).filter(i=>byStop[i].length&&norm(D.stations[i][0]).includes(norm(q))).slice(0,30):[];
  const stopRow=i=>{const d=departures(i,refMin(),1)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
  const run=when?null:runningLines();
- const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?' class="off" title="Teď nejede"':''}>${badge(i)}</button>`:'').join('');
+ const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:''}>${badge(i)}</button>`:'').join('');
  return `<div class="search"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"></div>
  ${q?`<h2>Zastávky</h2>${res.map(stopRow).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
@@ -599,6 +613,16 @@ function vehStop(i,sh){
  let k=0;while(k<p.length-1&&tTime(tr,k)+sh+(dl||0)<now)k++;return k}
 const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" data-s="${sh}" data-st="${stOf(P(D.trips[i])[0][Math.max(0,vehStop(i,sh))])}" title="Ukázat vůz na mapě"><span class="vp${live?'':' jr'}">${D.routes[ri][1]===11?'Trolejbus':'Bus'}${dl!=null&&Math.round(dl)>=1?` <b>+${Math.round(dl)}</b>`:''}${live?'':' <small>JŘ</small>'}</span></button>`;
 // linky, které mají teď na trase aspoň jeden vůz
+// náhled linky po najetí myší v seznamu linek
+function lineTip(ri){const r=D.routes[ri],now=nowMin();let n=0,next=null;
+ if(!when)for(const [i,sh] of dayTrips()){const tr=D.trips[i];if(tr[0]!==ri)continue;if(vehStop(i,sh)>=0)n++;else if(tr[3]+sh>now&&(!next||tr[3]+sh<next.t))next={t:tr[3]+sh,i}}
+ const st=when?'':n?`<div class="lt-s on">Teď jede ${n} ${n===1?'vůz':n<5?'vozy':'vozů'}</div>`:`<div class="lt-s">Teď nejede${next?` · další spoj v ${hm(next.t)} směr ${esc(dest(next.i))}`:' · dnes už nepojede'}</div>`;
+ return `<div class="lt-h">${badge(ri)}<b>${r[1]===11?'Trolejbus':'Autobus'} ${esc(r[0])}</b></div><div class="lt-r">${esc(nice(r[2]))}</div>${st}`}
+if(HOVER){const tip=document.createElement('div');tip.id='ltip';tip.hidden=true;document.body.appendChild(tip);
+ $('#view').addEventListener('mouseover',e=>{const b=e.target.closest('.lines button[data-i]');if(!b){tip.hidden=true;return}
+  tip.innerHTML=lineTip(+b.dataset.i);tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'});
+ $('#view').addEventListener('mouseleave',()=>tip.hidden=true);$('#view').addEventListener('scroll',()=>tip.hidden=true)}
 function runningLines(){const r=new Set();for(const [i,sh] of dayTrips()){const ri=D.trips[i][0];if(!r.has(ri)&&vehStop(i,sh)>=0)r.add(ri)}return r}
 function lineDirs(ri){
  const ps=new Map();D.trips.forEach(tr=>{if(tr[0]===ri)ps.set(tr[2],(ps.get(tr[2])||0)+1)});
@@ -674,7 +698,7 @@ function setSheet(f){sheetH=Math.min(maxSheet(),Math.max(minSheet(),f));$('#pane
 {
  const p=$('#panel');let y0=null,h0,moved,src;
  // táhnout jde za úchyt i za celý nadpis panelu
- const down=e=>{if(innerWidth>=900||e.target.closest('#home,.live'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
+ const down=e=>{if(innerWidth>=900||e.target.closest('#home,.live,#theme'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
  const move=e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved)setSheet((h0+dy)/innerHeight)};
  const up=()=>{if(y0==null)return;p.classList.remove('drag');y0=null;const sn=SNAPS();
   if(!moved){if(src.id==='grab')setSheet(sheetH>.7?sn[0]:sheetH<sn[0]+.05?sn[1]:sn[2]);return}
