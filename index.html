@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261213235405">
+<meta name="build" content="20261214000410">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -470,13 +470,14 @@ function vehIcon(ri,live,dl,hd){
  // přední okno je vždy po směru jízdy: na západ se ikona otočí; šipka uvnitř ukazuje přesný směr
  const [n,t]=D.routes[ri],c=lc(ri),tc=lt(ri),w=(n.length>2?46:40)+(hd!=null?9:0),tr=t===11,fr=hd==null||hd<180;
  const X=x=>fr?x:w-x; // zrcadlení vodorovných souřadnic
- const pole=(a,b)=>`M${X(a)} 9 L${X(b)} 1.5`,pd=pole(w*.72,w*.46)+' '+pole(w*.58,w*.32);
- const poles=tr?`<path d="${pd}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="${pd}" stroke="#1d2026" stroke-width="2.4" stroke-linecap="round"/><path d="M${X(w*.24)} 1.5 H${X(w*.5)}" stroke="#1d2026" stroke-width="2" stroke-linecap="round"/>`:'';
+ // sběrače: patka na střeše blíž k oknu řidiče, horní konec dozadu
+ const pole=(a,b)=>`M${X(a)} 8 L${X(b)} 1.5`,pd=pole(w*.68,w*.30)+' '+pole(w*.58,w*.20);
+ const poles=tr?`<path d="${pd}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="${pd}" stroke="#1d2026" stroke-width="2.4" stroke-linecap="round"/><rect x="${Math.min(X(w*.54),X(w*.72))}" y="6.5" width="${w*.18}" height="2.5" rx="1" fill="#1d2026"/>`:'';
  // šipka je vždy mezi předním oknem a číslem linky
- const a0=fr?4:8,a1=fr?w-8:w-4,ax=fr?a1-5:a0+5,tx=hd==null?(a0+a1)/2:fr?(a0+a1-10)/2:(a0+10+a1)/2;
+ const a0=fr?4:9,a1=fr?w-9:w-4,ax=fr?a1-5:a0+5,tx=hd==null?(a0+a1)/2:fr?(a0+a1-10)/2:(a0+10+a1)/2;
  const arrow=hd!=null?`<path d="M0 -5 L4 4 L0 2 L-4 4Z" fill="${tc}" transform="translate(${ax} 18) rotate(${hd})"/>`:'';
  const badge=dl!=null&&dl>=2&&dl<180?`<span class="vd">+${Math.round(dl)}</span>`:'';
- return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}"><svg width="${w}" height="34" viewBox="0 0 ${w} 34" aria-hidden="true">${poles}<rect x="1.5" y="8.5" width="${w-3}" height="19" rx="${tr?5:7}" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="${fr?w-7:3.5}" y="11" width="3.5" height="8" rx="1.5" fill="#fff" opacity=".85"/><circle cx="${X(w*.25)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><circle cx="${X(w*.72)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/>${arrow}<text x="${tx}" y="22.5" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="13" fill="${tc}">${esc(n)}</text></svg>${badge}</div>`,iconSize:[w,34],iconAnchor:[w/2,20]})}
+ return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}"><svg width="${w}" height="34" viewBox="0 0 ${w} 34" aria-hidden="true">${poles}<rect x="1.5" y="8.5" width="${w-3}" height="19" rx="${tr?5:7}" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="${fr?w-8:3}" y="11" width="5" height="11" rx="2" fill="#fff" opacity=".9"/><circle cx="${X(w*.25)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><circle cx="${X(w*.72)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/>${arrow}<text x="${tx}" y="22.5" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="13" fill="${tc}">${esc(n)}</text></svg>${badge}</div>`,iconSize:[w,34],iconAnchor:[w/2,20]})}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  const dl=sh===0?delayAt(i,v&&v.seq?v.seq-1:0):null,r=dl==null?null:Math.round(dl);
