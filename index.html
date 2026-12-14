@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214201957">
+<meta name="build" content="20261214202939">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -191,6 +191,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .vi svg{display:block}
 .vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
+.vwh{font-size:14px;font-weight:600;margin:3px 0 2px;line-height:1.3}.hd .vwh{margin:4px 0 0}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
 @media(max-width:899px){.rs{display:none}.whenbar{padding:0 20px 6px}}
 .tdl2{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 7px;white-space:nowrap}
@@ -373,7 +374,7 @@ function parseFeed(u,onEnt){
   else if(f===4){const x={};v.sub((f,v)=>{
     if(f===1)v.sub((f,v)=>{if(f===1)x.trip=str(u,v)});
     else if(f===2)v.sub((f,v)=>{if(f===1)x.lat=v;else if(f===2)x.lon=v;else if(f===3)x.bear=v});
-    else if(f===3)x.seq=v;else if(f===5)x.ts=v;
+    else if(f===3)x.seq=v;else if(f===4)x.st=v;else if(f===5)x.ts=v;
     else if(f===8)v.sub((f,v)=>{if(f===2||f===1)x.label=str(u,v)})});e.vp=x}
  });onEnt(e)});
 }
@@ -642,12 +643,24 @@ function vehIcon(ri,live,dl,hd){
  const arrow=hd!=null?`<circle cx="${ax}" cy="18" r="6.8" fill="#fff"/><path d="M0 -5 L4.3 4.2 L0 2.2 L-4.3 4.2Z" fill="#1d2026" stroke="#1d2026" stroke-width=".8" stroke-linejoin="round" transform="translate(${ax} 18) rotate(${hd})"/>`:'';
  const badge=dl!=null&&dl>=2&&dl<180?`<span class="vd">+${Math.round(dl)}</span>`:'';
  return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}"><svg width="${w}" height="34" viewBox="0 0 ${w} 34" aria-hidden="true">${poles}<rect x="1.5" y="8.5" width="${w-3}" height="19" rx="${tr?5:7}" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="${fr?w-8:3}" y="11" width="5" height="11" rx="2" fill="#fff" opacity=".9"/><circle cx="${X(w*.25)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><circle cx="${X(w*.72)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/>${arrow}<text x="${tx}" y="22.5" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="13" fill="${tc}">${esc(n)}</text></svg>${badge}</div>`,iconSize:[w,34],iconAnchor:[w/2,20]})}
+// kde vůz právě je: stojí na zastávce / jede z X do Y; ze živých dat (stav vozu), jinak podle JŘ
+function vehWhere(i,sh){
+ const tr=D.trips[i],p=P(tr)[0],now=nowMin(),k=vehStop(i,sh);if(k<0)return '';
+ const v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,nm=j=>esc(stName(stOf(p[j]))),dk=sh===0?delayAt(i,k):null,eta=tTime(tr,k)+sh+(dk||0)-now;
+ let stop;
+ if(v&&v.seq&&v.st!=null)stop=v.st===1;
+ else if(v&&v.lat){const q=D.plats[p[k]],c=Math.cos(q[1]*Math.PI/180),dx=(v.lon-q[2])*c*111320,dy=(v.lat-q[1])*111320;stop=dx*dx+dy*dy<35*35}
+ else stop=k===0?now<tTime(tr,0)+sh+(dk||0):Math.abs(eta)<.4;
+ const m=Math.round(eta),tt=m<=0?'přijíždí':`příjezd za ${m} min`;
+ if(stop)return k===0&&eta>0.5?`Stojí na výchozí zastávce ${nm(0)}, odjezd za ${m} min`:k===p.length-1?`Stojí na konečné ${nm(k)}`:`Stojí na zastávce ${nm(k)}`;
+ if(k===0)return `Přijíždí na výchozí zastávku ${nm(0)}`;
+ return `Jede z ${nm(k-1)} → ${nm(k)}, ${tt}`}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  const dl=sh===0?delayAt(i,v&&v.seq?v.seq-1:0):null,r=dl==null?null:Math.round(dl);
  const st=dl==null?`<span class="vs">${RT.ok?'Bez živých dat, poloha podle jízdního řádu':'Poloha podle jízdního řádu'}</span>`:r>=1?`<span class="vs late">Zpoždění ${r} min</span>`:r<=-1?`<span class="vs early">Napřed o ${-r} min</span>`:'<span class="vs early">Jede včas</span>';
- const nx=v&&v.seq&&p[v.seq-1]!=null?stName(stOf(p[v.seq-1])):null;
- return `<h3>${badge(tr[0])} → ${esc(dest(i))}</h3><div class="vline">${st}</div>${nx?`<div class="h">Další zastávka: ${esc(nx)}${v.label?' · vůz '+esc(v.label):''}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
+ const wh=vehWhere(i,sh);
+ return `<h3>${badge(tr[0])} → ${esc(dest(i))}</h3>${wh?`<div class="vwh">${wh}</div>`:''}<div class="vline">${st}</div>${v&&v.label?`<div class="h">Vůz ${esc(v.label)}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
 }
 // vozy na mapě respektují vybranou linku (filtr v zastávce, detail linky nebo spoje)
 let mapLine=null,showAll=false; // linka vybraná v okénku na mapě; showAll = uživatel chce všechny vozy i v detailu linky/spoje
@@ -839,7 +852,7 @@ function favsView(top){
 function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
  const dl0=!fut&&top.s===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
- return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p></div></div>
+ return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p>${(()=>{const w=fut?'':vehWhere(i,top.s);return w?`<p class="vwh">${w}</p>`:''})()}</div></div>
  ${(()=>{top._cur=fut?-1:vehStop(i,top.s);return ''})()}<ol class="tl" style="--c:${lcv(tr[0])}">${p.map((pl,k)=>{const cur=top._cur,nf=cur-1;
   // projeté zastávky mezi první a aktuální se sbalí do jednoho řádku
   let fold='';if(nf>=2&&k===1)fold=`<li class="fold"><span class="tm"></span><span class="dot"><i></i></span><button data-a="fold">${top.open?'▾ Sbalit projeté zastávky':`▸ ${nf} ${plur(nf,'projetá zastávka','projeté zastávky','projetých zastávek')}`}</button></li>`;
