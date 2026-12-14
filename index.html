@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214090009">
+<meta name="build" content="20261214090249">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -571,10 +571,11 @@ function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
 let byStop;
 // dvě různé zastávky se stejnou polohou v datech (např. Jižní Svahy, Kocanda a Valachův žleb) by se na mapě překryly:
 // druhou posuneme o pár metrů, aby šly obě vidět a ťuknout
-function fixOverlaps(){const seen=new Map();
- D.plats.forEach((x,p)=>{const key=x[1].toFixed(5)+','+x[2].toFixed(5),o=seen.get(key);
-  if(o!=null&&o!==x[0]){const s=D.stations[x[0]],moveSt=s[1]===x[1]&&s[2]===x[2];x[1]+=.00018;if(moveSt){s[1]=x[1];s[2]=x[2]}}
-  else seen.set(key,x[0])})}
+function fixOverlaps(){const P2=D.plats,MIN=20,k=Math.cos(49.2*Math.PI/180);
+ for(let a=0;a<P2.length;a++)for(let b=a+1;b<P2.length;b++){const A=P2[a],B=P2[b];if(A[0]===B[0])continue;
+  const dy=(B[1]-A[1])*111000,dx=(B[2]-A[2])*111000*k,dd=Math.hypot(dx,dy);if(dd>=MIN)continue;
+  const ux=dd>.5?dx/dd:0,uy=dd>.5?dy/dd:1,s=D.stations[B[0]],moveSt=s[1]===B[1]&&s[2]===B[2];
+  B[1]=A[1]+uy*MIN/111000;B[2]=A[2]+ux*MIN/111000/k;if(moveSt){s[1]=B[1];s[2]=B[2]}}}
 function indexStops(){byStop=D.stations.map(()=>[]);D.trips.forEach((tr,i)=>{const p=P(tr)[0];for(let k=0;k<p.length-1;k++)byStop[stOf(p[k])].push([i,k])})}
 function departures(si,from,limit,line,pf){
  const A=new Map();for(const [i,sh] of dayTrips(refDate())){if(!A.has(i))A.set(i,[]);A.get(i).push(sh)}
