@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214123457">
+<meta name="build" content="20261214124637">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -45,6 +45,9 @@ header.top .clock{margin-left:auto;font-weight:700;font-variant-numeric:tabular-
 .search{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:2}
 .search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
+.hsec{margin-top:14px}.hsec+.hsec{margin-top:22px}
+h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border-bottom:2px solid var(--ink);color:var(--ink);font-size:16px;font-weight:800}h2.sh span{flex:1}
+.shb{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700;display:grid;place-items:center;padding:0;line-height:1}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;min-height:52px}
 .row:last-child{border-bottom:0}
 .row .t{flex:1;min-width:0}
@@ -135,7 +138,6 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .tl .tm{display:flex;flex-direction:column;line-height:1.15}.tl .tm small{font-size:12px;font-weight:700}.tl .tm small.late{color:var(--red)}.tl .tm small.early{color:#0a7d4a}
 .tip em{font-style:normal;color:var(--red);font-size:12px}
 .tip .tdl{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:2px 6px;white-space:nowrap}
-.nearbtn{width:100%;height:46px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;margin:2px 0 4px}
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .hitw{display:grid;place-items:center}
 .stopm.off{width:7px;height:7px;border-width:2px;opacity:.45}
@@ -168,7 +170,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
-@media(max-width:899px){.rs{display:none}.whenbar{padding:0 16px 6px}}
+@media(max-width:899px){.rs{display:none}.whenbar{padding:0 20px 6px}}
 .tdl2{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 7px;white-space:nowrap}
 .tpop .leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 6px 24px #0004;background:var(--bg);color:var(--ink)}
 .tpop .leaflet-popup-tip{background:var(--bg)}
@@ -218,8 +220,10 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .foot a{color:inherit}
 .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--mute)}
-.side{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:21px;z-index:900;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
-@media(min-width:900px){header.top{padding-left:62px;gap:8px}header.top h1{font-size:28px;flex:none}header.top .clock{font-size:19px}header.top .live{min-width:0;overflow:hidden;white-space:nowrap}
+.side{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));top:21px;z-index:900;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+@media(min-width:900px){#panel{container-type:inline-size}header.top{padding-left:68px;gap:8px}header.top h1{font-size:28px;flex:none}header.top .clock{font-size:19px;flex:none}header.top .live{flex:none;white-space:nowrap}
+ @container (max-width:370px){header.top .hz{display:none}}
+ @container (max-width:300px){header.top .lt{display:none}}
  #app.noside{grid-template-columns:0 minmax(0,1fr)}#app.noside #panel{visibility:hidden;border:0}#app.noside #rs{display:none}
  #app.noside .side{top:12px;left:12px;width:44px;height:44px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px #0003}
  #app.noside .filt{left:66px}}
@@ -245,7 +249,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
  <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
-  <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD Zlín</button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
+  <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD<span class="hz"> Zlín</span></button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
   <div id="whenbar" class="whenbar"></div>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
@@ -360,7 +364,7 @@ async function loadRT(){
   parseFeed(new Uint8Array(b),e=>{if(e.vp&&e.vp.trip&&e.vp.trip.startsWith(PFX))vp.set(e.vp.trip.slice(PFX.length),e.vp)});
   RT={ok:true,at:Date.now(),tu,vp};
  }catch(e){if(Date.now()-RT.at>180000)RT.ok=false}
- $('#live').innerHTML=RT.ok?'<i></i>Živě':'';
+ $('#live').innerHTML=RT.ok?'<i></i><span class="lt">Živě</span>':'';
  $('#live').title=RT.ok?'Zpoždění a polohy vozů z IDZK':'';
 }
 let tidIdx;
@@ -667,9 +671,8 @@ function homeView(){
  return `<div class="search"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"></div>
  ${q?`<h2>Zastávky</h2>${res.map(stopRow).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
- ${'geolocation' in navigator?`<button class="nearbtn" data-a="near">${stack[0].near?'↻ Obnovit zastávky v okolí':'◎ Zastávky v okolí'}</button>`:''}
- ${stack[0].near?`<h2>V okolí</h2>${stack[0].near.slice(0,6).map(stopRow).join('')}`:''}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}
- <h2>Oblíbené zastávky</h2>${favs.filter(i=>D.stations[i]).map(i=>stopRow(i,1)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}
+ <section class="hsec"><h2 class="sh"><span>★ Oblíbené</span></h2>${favs.filter(i=>D.stations[i]).map(i=>stopRow(i,1)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
+ ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?stack[0].near.slice(0,6).map(stopRow).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
  <p class="foot">Data: IDZK Data Hub (KOVED, CC BY 4.0), jízdní řád ${esc(D.feed)}${RT.ok?', živá data aktualizována '+hm(nowMin()-(Date.now()-RT.at)/60000):''}. Mapa © OpenStreetMap přes Overture Maps. Dopravce: DSZO.</p>`}`;
