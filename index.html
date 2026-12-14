@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214120609">
+<meta name="build" content="20261214121540">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -495,6 +495,9 @@ function applyFilter(){
 }
 function setFilter(f){
  filt=f;store.set('mhdzl-filter',f);hideAsk();showAll=false;
+ // horní filtr ruší ruční výběr vozu i linky: platí jen zvolený filtr
+ mapLine=null;selVeh=null;if(pop&&pop.isOpen())map.closePopup();markSel();
+ {const v=stack.at(-1).v;if(v==='trip'||v==='line'){stack.length=1;$('#view').scrollTop=0;syncMap(false)}}
  if(f==='near'&&!near){locate(true);return}
  applyFilter();render();drawVehicles();
  if(f!=='all'){const set=f==='fav'?favs:near;if(set&&set.length)map.flyToBounds(L.latLngBounds(set.map(i=>[D.stations[i][1],D.stations[i][2]])).pad(.3),{maxZoom:16,duration:.5,...padOpts()})}
