@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214193021">
+<meta name="build" content="20261214193833">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -207,8 +207,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop .h{font-size:13px;color:var(--mute);margin-top:6px}
 .tpop .vline{font-size:15px;font-weight:700;margin:4px 0}
 .tpop a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;top:6px;right:6px;color:var(--mute)}
-.tpop .pref{position:absolute;top:6px;right:40px;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:21px;line-height:30px;padding:0;cursor:pointer}
-.tpop .pref.spin{animation:spin .6s linear}@keyframes spin{to{transform:rotate(360deg)}}
+.tpop .pfresh{position:absolute;top:14px;right:42px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;pointer-events:none}
 .tpop .b[data-r]{cursor:pointer}.tpop .lfon .b[data-r]:not([data-on]){opacity:.35}
 .lf{position:absolute;left:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute)}
@@ -402,6 +401,8 @@ function renderLive(){const el=$('#live'),m=offMode();
  renderOffbar()}
 // mobil: když se pruh offline objeví nebo zmizí, malá poloha panelu se přizpůsobí
 function resnap(){if(innerWidth<900&&sheetH>0&&sheetH<sheetSnaps()[0]+.08&&!stack[0].q)sheetSmall()}
+// stáří živých dat pro okénka na mapě (místo ručního obnovení)
+function freshTxt(){if(when)return 'podle JŘ';if(offMode()||!RT.ok)return 'podle JŘ';const t=Math.max(0,Math.round((Date.now()-RT.at)/1000));return t<60?`živě před ${t} s`:`živě před ${Math.round(t/60)} min`}
 const fmtMB=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
 function feedDate(){const g=String(D&&D.gen||'');return g.length===8?new Date(+g.slice(0,4),+g.slice(4,6)-1,+g.slice(6,8)):null}
 function renderOffbar(){const b=$('#offbar');if(!b)return;const m=offMode();const was=b.hidden;b.hidden=!m;if(!m){if(!was)resnap();return}
@@ -969,14 +970,13 @@ let pop=null;
 function openPop(ll,fn,btn){
  selVeh=null;
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
- pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><button class="pref" data-pop="ref" aria-label="Aktualizovat">↻</button>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
+ pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};pop.options.autoPanPaddingTopLeft=L.point(16,116);pop.options.autoPanPaddingBottomRight=L.point(66,(innerWidth<900?$('#panel').offsetHeight:0)+16);
  pop.setLatLng(ll).setContent(pop._fn()).openOn(map);
 }
 document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
  if(b.dataset.pop==='line'){const r=+b.dataset.r;setMapLine(lineFilter()===r?null:r);return}
- if(b.dataset.pop==='ref'){b.classList.add('spin');if(!when)await loadRT();tick();setTimeout(()=>$('.tpop .pref')?.classList.remove('spin'),400);return}
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
