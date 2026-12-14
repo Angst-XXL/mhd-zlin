@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214093534">
+<meta name="build" content="20261214093745">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -59,7 +59,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .lines button{border:0;background:none;padding:0;height:44px;display:grid;place-items:center}
 .favbtn{display:block;width:100%;margin:10px 0 0;height:48px;border:0;border-radius:14px;background:#f5b400;color:#1d2026;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 .fst{font-weight:700;color:var(--ink)}
-.chip.off:not([aria-pressed=true]){opacity:.4}
+.chip.off:not([aria-pressed=true]){opacity:.4}.boff{display:contents}.boff .b{opacity:.35}
 .pdir{display:block;font-size:13px;font-weight:700;color:#00a05a;margin-top:2px}.row .n .pdir{display:inline;font-size:14px;margin-left:4px}
 .dirs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.dirs button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
@@ -602,8 +602,8 @@ const mins=t=>{if(when)return hm(t);const d=Math.round(t-nowMin());return d<=0?'
 function minLabel(d){if(when)return `<span class="min">${hm(d.e)}</span>`;const m=Math.round(d.e-nowMin()),lv=d.dl!=null?' rt':'';if(m<=0)return `<span class="min now${lv}">teď</span>`;if(m<60)return `<span class="min${lv}">${m}<small>min</small></span>`;return `<span class="min${lv}">${hm(d.e)}</span>`}
 function depTime(d){if(when)return `<b>${hm(d.e)}</b>`;const m=Math.round(d.e-nowMin());return `<b>${hm(d.e)}</b>${m<=0?' <span class="in now">teď</span>':m<60?` <span class="in">za ${m} min</span>`:''}`}
 function tipHTML(si,pf){
- const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si,null,pf).slice(0,6);
- return `<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(badge).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">+${Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
+ const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si,null,pf).slice(0,6),soon=new Set(departures(si,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
+ return `<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">+${Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
