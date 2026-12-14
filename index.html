@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214115138">
+<meta name="build" content="20261214115757">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -312,7 +312,10 @@ function stPlats(si){
  return platCache.get(si)||[]}
 const plLabel=p=>{const x=stPlats(D.plats[p][0]).find(o=>o.p===p);return x?x.label:''};
 let favPl=store.get('mhdzl-favpl',{}),favLines=store.get('mhdzl-favlines',{}); // + vybrané linky oblíbené zastávky
-const favL=i=>(favLines[i]||[]).filter(l=>D.routes[l]); // oblíbená zastávka -> zvolené nástupiště
+// linky, které z dané zastávky (případně nástupiště) opravdu jezdí
+const _srv={};function served(i,pf){const key=i+'|'+pf;return _srv[key]||(_srv[key]=new Set(byStop[i].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0])))}
+// uložené linky oblíbené zastávky; vyřadí ty, které z uloženého směru nejezdí (staré uložení)
+const favL=i=>{const s=served(i,favP(i));return (favLines[i]||[]).filter(l=>D.routes[l]&&s.has(l))}; // oblíbená zastávka -> zvolené nástupiště
 const favP=i=>{const p=favPl[i];return p!=null&&stPlats(i).some(o=>o.p===p)?p:null};
 
 // ---------- real-time (GTFS-RT, IDZK) ----------
@@ -697,7 +700,7 @@ function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('a
  let gs=favs.filter(i=>D.stations[i]&&byStop[i].length).map((i,o)=>({i,o,km:pos?favKm(i,pos):null}));
  if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
  const body=!favs.length?'<div class="e">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</div>':gs.map(g=>{const p=favP(g.i),ls=favL(g.i),all=departures(g.i,from,9999,ls,p),rest=all.slice(5),op=!!miniMore[g.i],deps=op?all:all.slice(0,5);
-  return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${p!=null?` <small>${esc(plLabel(p))}</small>`:''}${ls&&ls.length?` <small>· ${ls.join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${deps.map(d=>`<button class="mr" data-m="stop" data-i="${g.i}">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
+  return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${p!=null?` <small>${esc(plLabel(p))}</small>`:''}${ls&&ls.length?` <small>· ${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${deps.map(d=>`<button class="mr" data-m="stop" data-i="${g.i}">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
  el.innerHTML=`<div class="mh">★<span>Odjezdy z oblíbených</span><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
  el.querySelector('.ms').scrollTop=keep}
 function setMini(on){miniOn=on;store.set('mhdzl-mini',on);renderMini();if(on&&!meMarker)quietPos()}
