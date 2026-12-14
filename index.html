@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214211328">
+<meta name="build" content="20261214212836">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -969,7 +969,9 @@ $('#view').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,top=stack.at(-1);
  if(a==='back'){stack.pop();showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles()}
  else if(a==='stop')openStop(+i);
- else if(a==='trip')openTrip(+i,+b.dataset.s,+b.dataset.k,!!when);
+ else if(a==='trip'){const sh=+b.dataset.s;openTrip(+i,sh,+b.dataset.k,!!when);
+  // spoj, který už jede: mapa vycentruje jeho vůz ve volné části a sleduje ho (stejně jako klepnutí na vůz)
+  if(!when&&vehStop(+i,sh)>=0&&vehMarkers[i+':'+sh])startFollow(i+':'+sh)}
  else if(a==='line')go({v:'line',i:+i,d:0});
  else if(a==='dir'){top.d=+i;render();syncMap(true)}
  else if(a==='mode'){top.mode=i;store.set('mhdzl-mode',i);render()}
