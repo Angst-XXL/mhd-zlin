@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214084810">
+<meta name="build" content="20261214085350">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -536,8 +536,10 @@ function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();if(pop&&pop.isOp
 function syncLf(){const r=lineFilter(),el=$('#lf');if(r==null)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML='Jen '+badge(r)}}
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
- if(!showVeh){vehLayer.remove();$('#lf').hidden=true;return}
- vehLayer.addTo(map);syncLf();
+ // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
+ if(!showVeh){vehLayer.clearLayers();vehLayer.remove();vehMarkers={};$('#lf').hidden=true;return}
+ if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
+ syncLf();
  const now=nowMin(),live=new Set();
  const lf=lineFilter();
  for(const [i,sh] of dayTrips()){
@@ -551,7 +553,7 @@ function drawVehicles(){
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>HOVER?openTrip(i,sh,-1):(openPop(e.target.getLatLng(),()=>vehTip(i,sh).replace('<div class="h">Klepnutím zobrazíte celou trasu</div>',''),()=>`<div class="pbr"><button class="pbtn sec" data-pop="line" data-r="${tr[0]}">${lineFilter()===tr[0]?'Všechny linky':'Jen linka '+esc(D.routes[tr[0]][0])}</button><button class="pbtn" data-pop="trip" data-i="${i}" data-s="${sh}">Celá trasa</button></div>`),selVeh=key,markSel())).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
- for(const k in vehMarkers)if(!live.has(k)){vehMarkers[k].remove();delete vehMarkers[k]}
+ for(const k in vehMarkers)if(!live.has(k)){vehLayer.removeLayer(vehMarkers[k]);delete vehMarkers[k]}
  markSel();
 }
 // vybraný vůz (otevřený spoj nebo okénko) má pulzující zelený kruh a je navrchu
