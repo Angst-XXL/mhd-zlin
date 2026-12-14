@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214231845">
+<meta name="build" content="20261214232619">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -196,12 +196,13 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .leaflet-marker-icon.vm{transition:transform 1s linear}.nozt .leaflet-marker-icon.vm,.leaflet-zoom-anim .leaflet-marker-icon.vm{transition:none}
 .vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
-.vband{margin:10px 0 8px;max-width:440px}.hd .vband{margin:10px 0 2px}
-.vbt{position:relative;height:18px}.vbt s{position:absolute;top:7px;height:4px;background:var(--c);border-radius:2px}
+.vband{margin:10px 0 8px;max-width:460px}.leaflet-tooltip .vband{min-width:330px}.hd .vband{margin:10px 0 2px}
+.vbt{position:relative;height:18px}.vbt s.gap{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}.vbt i.e{width:10px;height:10px;top:4px;margin-left:-5px;border-width:2.5px}
+.vbl>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.vbl>span.m{-webkit-line-clamp:4}.vbl>span.e{display:block;hyphens:none;-webkit-hyphens:none;letter-spacing:-.1px}#view>.vband{margin:6px auto 14px}.vbl .e{font-size:10px;font-style:italic;opacity:.85}.vbt s{position:absolute;top:7px;height:4px;background:var(--c);border-radius:2px}
 .vbt i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--c);box-sizing:border-box}
 .vbt i.m{top:1px;width:16px;height:16px;margin-left:-8px}
 .vbt b{transition:left 1s linear;position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite}
-.vbl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:5px;font-size:12px;line-height:1.25;text-align:center;color:var(--mute);font-weight:600}
+.vbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:5px;font-size:12px;line-height:1.25;text-align:center;color:var(--mute);font-weight:600}
 .vbl .m{color:var(--ink);font-weight:800;font-size:13.5px}.vbl small{display:block;margin-top:2px;color:#00a05a;font-weight:800;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.vbt b{animation:none}}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
@@ -609,11 +610,16 @@ function setFilter(f){
  {const v=stack.at(-1).v;if(v==='trip'||v==='line'){stack.length=1;$('#view').scrollTop=0;syncMap(false)}}
  if(f==='near'&&!near){locate(true);return}
  applyFilter();render();drawVehicles();
- if(f!=='all')fitArea(f);
+ fitArea(f);
 }
 // filtr V okolí / Oblíbené: mapa ukáže zastávky výběru, moji polohu (V okolí) a vozy poblíž,
 // a to ve volné části mapy (mimo panel, nadpis s filtry, tlačítka vpravo a okénko odjezdů)
-function fitArea(f){const set=(f==='fav'?favs:near)||[];if(!set.length)return;
+function fitArea(f){
+ // Všechny: celá síť (Zlín i Otrokovice) ve volné části mapy
+ if(f==='all'){const ll=D.stations.filter((s,i)=>byStop[i]&&byStop[i].length).map(s=>[s[1],s[2]]);if(!ll.length)return;
+  map.invalidateSize();const F=freeRect(),sz=map.getSize();map.options.zoomSnap=.25;map.once('moveend',()=>{map.options.zoomSnap=1});
+  map.flyToBounds(L.latLngBounds(ll),{duration:.6,paddingTopLeft:[F.left+10,F.top+10],paddingBottomRight:[sz.x-F.right+10,sz.y-F.bottom+10]});return}
+ const set=(f==='fav'?favs:near)||[];if(!set.length)return;
  const st=set.filter(i=>D.stations[i]).map(i=>[D.stations[i][1],D.stations[i][2]]),pts=st.slice();
  if(f==='near'){const me=myPos();if(me)pts.push(me)}
  for(const k in vehMarkers){const ll=vehMarkers[k].getLatLng();if(st.some(p=>mDist(p,[ll.lat,ll.lng])<400))pts.push([ll.lat,ll.lng])}
@@ -934,7 +940,7 @@ function favsView(top){
 function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
  const dl0=!fut&&top.s===0?delayAt(i,Math.max(0,vehStop(i,top.s))):null;
- return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p>${fut?'':vehBand(i,top.s)}</div></div>
+ return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p></div></div>${fut?'':vehBand(i,top.s)}
  ${(()=>{top._cur=fut?-1:vehStop(i,top.s);const w=fut?null:vehPos(i,top.s);top._mv=w&&w.stop<0&&top._cur>0?Math.min(1,Math.max(0,w.f-(top._cur-1))):null;return ''})()}<ol class="tl" style="--c:${lcv(tr[0])}">${p.map((pl,k)=>{const cur=top._cur,nf=cur-1;
   // projeté zastávky mezi první a aktuální se sbalí do jednoho řádku
   let fold='';if(nf>=2&&k===1)fold=`<li class="fold"><span class="tm"></span><span class="dot"><i></i></span><button data-a="fold">${top.open?'▾ Sbalit projeté zastávky':`▸ ${nf} ${plur(nf,'projetá zastávka','projeté zastávky','projetých zastávek')}`}</button></li>`;
@@ -1009,11 +1015,12 @@ function vehBand(i,sh){const d=bandData(i,sh);return d?d.html:''}
 function bandData(i,sh){const w=vehPos(i,sh);if(!w)return null;
  const tr=D.trips[i],p=P(tr)[0],n=p.length,st=w.stop>=0,mid=st?w.stop:Math.min(n-1,Math.max(1,Math.ceil(w.f-1e-6))),a=mid-1,b=mid+1;
  const now=nowMin(),dk=sh===0?delayAt(i,mid):null,m=Math.round(tTime(tr,mid)+sh+(dk||0)-now);
- const fr=st?1:Math.min(1,Math.max(0,w.f-a)),x=st?50:16.667+fr*33.333,L0=a>=0?16.667:50,R0=b<n?83.333:50;
+ // pět míst: výchozí ··· předchozí ─ příští ─ další ··· konečná (výchozí a konečná jen když nejsou mezi třemi)
+ const fr=st?1:Math.min(1,Math.max(0,w.f-a)),x=st?50:27.78+fr*22.22,L0=a>=0?27.78:50,R0=b<n?72.22:50,hasO=a>0,hasT=b<n-1;
  const nm=j=>j>=0&&j<n?esc(stName(stOf(p[j]))):'';
  const sub=st?(mid===0?(m>0?`stojí · odjezd za ${m} min`:'stojí · odjíždí'):mid===n-1?'stojí na konečné':'stojí na zastávce'):m<=0?(fr<.8?'za 1 min':'přijíždí'):`za ${m} min`;
  const sig=mid+'|'+sub+'|'+w.live;
- return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt"><s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:16.667%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:83.333%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span></div></div>`}}
+ return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt">${hasO?`<s class="${a>1?'gap':''}" style="left:9.26%;right:72.22%"></s><i class="e" style="left:9.26%"></i>`:''}${hasT?`<s class="${b<n-2?'gap':''}" style="left:72.22%;right:9.26%"></s><i class="e" style="left:90.74%"></i>`:''}<s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:27.78%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:72.22%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span class="e">${hasO?nm(0):''}</span><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span><span class="e">${hasT?nm(n-1):''}</span></div></div>`}}
 // každou sekundu: zelená tečka na osách zastávek (bublina vozu, hlavička trasy) a v seznamu zastávek plynule popojede;
 // když vůz dojede k další zastávce, osa se překreslí
 function bandTick(){
@@ -1299,7 +1306,7 @@ setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=
 $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=false;stack[0].q='';$('#q').value='';$('#view').scrollTop=0;render();syncMap(false);drawVehicles();sheetSmall()});
 function tick(){drawVehicles();renderMini();popRefresh();if(document.activeElement?.id!=='q')render()}
 async function start(){
- map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
+ map=L.map('map',{zoomControl:false,minZoom:10.5,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
