@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214085350">
+<meta name="build" content="20261214085711">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -287,7 +287,11 @@ function stPlats(si){
   D.trips.forEach(tr=>{const p=P(tr)[0],end=D.stations[stOf(p.at(-1))][0].split(',')[0].trim();for(let k=0;k<p.length-1;k++){const m=cnt.get(p[k])||new Map();m.set(end,(m.get(end)||0)+1);cnt.set(p[k],m)}});
   D.plats.forEach((x,p)=>{const m=cnt.get(p);if(!m)return;const own=D.stations[x[0]][0].split(',')[0].trim();
    const top=[...m].filter(([e])=>e!==own).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);
-   if(!platCache.has(x[0]))platCache.set(x[0],[]);platCache.get(x[0]).push({p,label:top.length?'→ '+top.join(', '):'→ '+[...m.keys()][0]})})}
+   if(!platCache.has(x[0]))platCache.set(x[0],[]);platCache.get(x[0]).push({p,label:top.length?'→ '+top.join(', '):'→ '+[...m.keys()][0]})});
+  // stejný popis u obou stran (smyčky): rozliší je další zastávka
+  const nx=new Map();D.trips.forEach(tr=>{const p=P(tr)[0];for(let k=0;k<p.length-1;k++){const m=nx.get(p[k])||new Map(),n=D.stations[stOf(p[k+1])][0];m.set(n,(m.get(n)||0)+1);nx.set(p[k],m)}});
+  for(const arr of platCache.values()){const seen=new Map();arr.forEach(o=>seen.set(o.label,(seen.get(o.label)||0)+1));
+   arr.forEach(o=>{if(seen.get(o.label)>1){const m=nx.get(o.p);const n=m?[...m].sort((a,b)=>b[1]-a[1])[0][0]:'';o.label=o.label+' (přes '+n+')'}})}}
  return platCache.get(si)||[]}
 const plLabel=p=>{const x=stPlats(D.plats[p][0]).find(o=>o.p===p);return x?x.label:''};
 let favPl=store.get('mhdzl-favpl',{}); // oblíbená zastávka -> zvolené nástupiště
@@ -449,7 +453,7 @@ function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.
  if(HOVER){m.bindTooltip(()=>tipHTML(si,o.p),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
  return platMarkers[o.p]=m}
 function applyFilter(){
- const z=map.getZoom(),cand=[],split=z>=17;labelLayer.clearLayers();
+ const z=map.getZoom(),cand=[],split=z>=15;labelLayer.clearLayers();
  if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
   m.setIcon(sel?dot(true):on?dot(false):sicon('stopm off',7));
@@ -460,7 +464,8 @@ function applyFilter(){
   if(!tip&&m.getTooltip())m.unbindTooltip();
   if(on&&(z>=16||(filt!=='all'&&z>=14)))cand.push(i);
   const sp=split&&on?stPlats(i):[];
-  if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');sp.forEach(o=>platLayer.addLayer(platMarker(i,o)))}
+  if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
+   sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?1000:100);platLayer.addLayer(pm)})}
   else{m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
  });
  placeLabels(cand);
@@ -729,7 +734,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='filt'){top.line=i===''?null:+i;showAll=false;mapLine=null;render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
   if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);applyFilter();render();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
- else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render()}
+ else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render();applyFilter()}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){stack[0].q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
 
