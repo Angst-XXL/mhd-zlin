@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214091029">
+<meta name="build" content="20261214091814">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -294,7 +294,8 @@ function stPlats(si){
    arr.forEach(o=>{if(seen.get(o.label)>1){const m=nx.get(o.p);const n=m?[...m].sort((a,b)=>b[1]-a[1])[0][0]:'';o.label=o.label+' (přes '+n+')'}})}}
  return platCache.get(si)||[]}
 const plLabel=p=>{const x=stPlats(D.plats[p][0]).find(o=>o.p===p);return x?x.label:''};
-let favPl=store.get('mhdzl-favpl',{}); // oblíbená zastávka -> zvolené nástupiště
+let favPl=store.get('mhdzl-favpl',{}),favLines=store.get('mhdzl-favlines',{}); // + vybrané linky oblíbené zastávky
+const favL=i=>(favLines[i]||[]).filter(l=>D.routes[l]); // oblíbená zastávka -> zvolené nástupiště
 const favP=i=>{const p=favPl[i];return p!=null&&stPlats(i).some(o=>o.p===p)?p:null};
 
 // ---------- real-time (GTFS-RT, IDZK) ----------
@@ -535,10 +536,12 @@ function vehTip(i,sh){
 }
 // vozy na mapě respektují vybranou linku (filtr v zastávce, detail linky nebo spoje)
 let mapLine=null,showAll=false; // linka vybraná v okénku na mapě; showAll = uživatel chce všechny vozy i v detailu linky/spoje
-function viewLine(){const t=stack.at(-1);if(t.v==='stop')return t.line??null;if(t.v==='line')return t.i;if(t.v==='trip')return D.trips[t.i][0];return null}
+function viewLine(){const t=stack.at(-1);if(t.v==='stop')return t.lines&&t.lines.length===1?t.lines[0]:null;if(t.v==='line')return t.i;if(t.v==='trip')return D.trips[t.i][0];return null}
 function lineFilter(){return mapLine??(showAll?null:viewLine())}
+// sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
+function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
 function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();if(pop&&pop.isOpen())pop.setContent(pop._fn())}
-function syncLf(){const r=lineFilter(),el=$('#lf');if(r==null)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML='Jen '+badge(r)}}
+function syncLf(){const r=lineSet(),el=$('#lf');if(r==null)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML='Jen '+r.map(badge).join(' ')}}
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
  // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
@@ -546,9 +549,9 @@ function drawVehicles(){
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
  const now=nowMin(),live=new Set();
- const lf=lineFilter();
+ const lf=lineSet();
  for(const [i,sh] of dayTrips()){
-  if(lf!=null&&D.trips[i][0]!==lf)continue;
+  if(lf&&!lf.includes(D.trips[i][0]))continue;
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,v&&v.seq?v.seq-1:0):null;
   let pos=v&&v.lat?[v.lat,v.lon]:schedPos(i,sh,now-(dl||0));
@@ -584,7 +587,7 @@ function indexStops(){byStop=D.stations.map(()=>[]);D.trips.forEach((tr,i)=>{con
 function departures(si,from,limit,line,pf){
  const A=new Map();for(const [i,sh] of dayTrips(refDate())){if(!A.has(i))A.set(i,[]);A.get(i).push(sh)}
  const out=[];
- for(const [i,k] of byStop[si]){const sh=A.get(i);if(!sh)continue;const tr=D.trips[i];if(line!=null&&tr[0]!==line)continue;if(pf!=null&&P(tr)[0][k]!==pf)continue;
+ for(const [i,k] of byStop[si]){const sh=A.get(i);if(!sh)continue;const tr=D.trips[i];if(line!=null&&(Array.isArray(line)?line.length&&!line.includes(tr[0]):tr[0]!==line))continue;if(pf!=null&&P(tr)[0][k]!==pf)continue;
   for(const s of sh){const t=tTime(tr,k)+s,dl=s===0&&!when?delayAt(i,k):null,e=t+(dl||0);if(e>=from-0.5)out.push({i,k,s,t,dl,e})}}
  out.sort((a,b)=>a.e-b.e);return out.slice(0,limit);
 }
@@ -618,7 +621,7 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function homeView(){
  const q=(stack[0].q||'').trim();
  const res=q?D.stations.map((s,i)=>i).filter(i=>byStop[i].length&&norm(D.stations[i][0]).includes(norm(q))).slice(0,30):[];
- const stopRow=(i,fv)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
+ const stopRow=(i,fv)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,fv?favL(i):null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}${fv&&favL(i).length?` <span class="pdir">· ${favL(i).map(l=>esc(D.routes[l][0])).join(', ')}</span>`:''}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
  const run=when?null:runningLines();
  const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:''}>${badge(i)}</button>`:'').join('');
  return `<div class="search"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" value="${esc(stack[0].q||'')}" aria-label="Hledat zastávku"></div>
@@ -636,11 +639,12 @@ function stopView(top){
  const i=top.i,fav=favs.includes(i),time=top.mode==='time';
  const lines=[...new Set(byStop[i].map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b);
  const sp=stPlats(i),pf=sp.length>1&&sp.some(o=>o.p===top.pl)?top.pl:null;
- const deps=time?departures(i,refMin(),40,top.line,pf):[],gs=time?[]:groups(i,top.line,pf);
+ const ls=top.lines||[];
+ const deps=time?departures(i,refMin(),40,ls,pf):[],gs=time?[]:groups(i,ls,pf);
  const row=(d,inner)=>`<button class="row${inner?' grp':''}" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">`;
  return `${backBtn}<div class="hd"><div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div><button class="star" data-a="fav" aria-pressed="${fav}">${fav?'★ Oblíbená':'☆ Uložit'}</button></div>
  ${sp.length>1?`<div class="dirs" role="group" aria-label="Směr"><button data-a="pl" data-i="" aria-pressed="${pf==null}">Oba směry</button>${sp.map(o=>`<button data-a="pl" data-i="${o.p}" aria-pressed="${pf===o.p}">${esc(o.label)}</button>`).join('')}</div>`:''}
- <div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${top.line==null}">Vše</button>${lines.map(l=>`<button class="chip" data-a="filt" data-i="${l}" aria-pressed="${top.line===l}">${esc(D.routes[l][0])}</button>`).join('')}</div>
+ <div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${!ls.length}">Vše</button>${lines.map(l=>`<button class="chip" data-a="filt" data-i="${l}" aria-pressed="${ls.includes(l)}">${esc(D.routes[l][0])}</button>`).join('')}</div>
  <div class="seg" role="group" aria-label="Zobrazení"><button data-a="mode" data-i="lines" aria-pressed="${!time}">Podle linek</button><button data-a="mode" data-i="time" aria-pressed="${time}">Podle času</button></div>
  ${!time?(gs.map(g=>{const d=g.deps[0];return `${row(d,1)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">odjezd ${hm(d.e)} ${dlTag(d.dl)}${g.deps.length>1?` · další ${g.deps.slice(1).map(x=>hm(x.e)).join(', ')}`:''}</span></span>${minLabel(d)}</button>`}).join('')||'<p class="empty">V příštích 3 hodinách odtud nic nejede.</p>'):
  (deps.map(d=>`${row(d)}${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>')}`;
@@ -648,10 +652,12 @@ function stopView(top){
 // tabule odjezdů ze všech oblíbených zastávek, seřazená podle času
 function favsView(top){
  const list=favs.filter(i=>D.stations[i]&&byStop[i].length),from=refMin(),sel=list.includes(top.f)?top.f:null;
- let deps=[];for(const i of (sel!=null?[sel]:list))for(const d of departures(i,from,30,null,favP(i)))deps.push({...d,st:i});
+ let deps=[];for(const i of (sel!=null?[sel]:list))for(const d of departures(i,from,30,favL(i),favP(i)))deps.push({...d,st:i});
+ const allL=[...new Set(deps.map(d=>D.trips[d.i][0]))].sort((a,b)=>a-b),bl=(top.lines||[]).filter(l=>allL.includes(l));if(bl.length)deps=deps.filter(d=>bl.includes(D.trips[d.i][0]));
  deps.sort((a,b)=>a.e-b.e);const lim=deps.filter(d=>d.e<=from+60);deps=(lim.length>=12?lim:deps.slice(0,12)).slice(0,60);
  return `${backBtn}<div class="hd"><div><h1 class="title">★ Moje odjezdy</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živě se zpožděním · příští hodina':'Podle jízdního řádu · příští hodina'}</p></div></div>
  ${!list.length?'<p class="empty">Zatím nemáte žádnou oblíbenou zastávku. Otevřete zastávku a klepněte na ☆ Uložit.</p>':`
+ ${allL.length>1?`<div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${!bl.length}">Všechny linky</button>${allL.map(l=>`<button class="chip" data-a="filt" data-i="${l}" aria-pressed="${bl.includes(l)}">${esc(D.routes[l][0])}</button>`).join('')}</div>`:''}
  ${list.length>1?`<div class="chips"><button class="chip" data-a="favf" data-i="" aria-pressed="${sel==null}">Všechny</button>${list.map(i=>`<button class="chip" data-a="favf" data-i="${i}" aria-pressed="${sel===i}">${esc(stName(i))}${favP(i)!=null?' '+esc(plLabel(favP(i))):''}</button>`).join('')}</div>`:''}
  ${deps.map(d=>`<button class="row" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${list.length>1&&sel==null?`<b class="fst">${esc(stName(d.st))}</b> · `:''}${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Z oblíbených zastávek teď nic nejede.</p>'}`}`;
 }
@@ -726,7 +732,7 @@ function syncMap(fit){
 }
 function padOpts(){if(innerWidth>=900)return {};const h=$('#panel').offsetHeight;return {paddingBottomRight:[40,h+20]}}
 function go(view){stack.push(view);showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles();if(innerWidth<900&&sheetH<.4)setSheet(.52)}
-const openStop=(i,pf)=>{const top=stack.at(-1),p=pf??(favs.includes(i)?favP(i):null);if(top.v==='stop'&&top.i===i){if(pf!=null&&top.pl!==pf){top.pl=pf;render()}return}go({v:'stop',i,pl:p,mode:store.get('mhdzl-mode','lines')})};
+const openStop=(i,pf)=>{const top=stack.at(-1),p=pf??(favs.includes(i)?favP(i):null);if(top.v==='stop'&&top.i===i){if(pf!=null&&top.pl!==pf){top.pl=pf;render()}return}go({v:'stop',i,pl:p,lines:favs.includes(i)?favL(i):[],mode:store.get('mhdzl-mode','lines')})};
 const openTrip=(i,s,k,w)=>go({v:'trip',i,s,k,w});
 
 $('#view').addEventListener('click',e=>{
@@ -742,9 +748,10 @@ $('#view').addEventListener('click',e=>{
  else if(a==='favf'){top.f=i===''?null:+i;render()}
  else if(a==='fold'){top.open=!top.open;render();if(top.open)$('#view li.cur')?.scrollIntoView({block:'center'})}
  else if(a==='veh'){const m=vehMarkers[i+':'+b.dataset.s],s=D.stations[+b.dataset.st];if(innerWidth<900&&sheetH>.6)setSheet(.52);flyCenter(m?m.getLatLng():L.latLng(s[1],s[2]))}
- else if(a==='filt'){top.line=i===''?null:+i;showAll=false;mapLine=null;render();drawVehicles()}
+ else if(a==='filt'){const l=+i,ls=top.lines||[];top.lines=i===''?[]:ls.includes(l)?ls.filter(x=>x!==l):[...ls,l].sort((a,b)=>a-b);showAll=false;mapLine=null;
+  if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
-  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);applyFilter();render();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
+  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
  else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render();applyFilter()}
 });
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){stack[0].q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
