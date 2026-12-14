@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214232619">
+<meta name="build" content="20261214234418">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -614,20 +614,23 @@ function setFilter(f){
 }
 // filtr V okolí / Oblíbené: mapa ukáže zastávky výběru, moji polohu (V okolí) a vozy poblíž,
 // a to ve volné části mapy (mimo panel, nadpis s filtry, tlačítka vpravo a okénko odjezdů)
+// nejmenší zoom, při kterém jdou zastávky pohodlně trefit prstem (polovina zastávek má souseda ≥ 40 px)
+const TAPZ=14,ZLIN_C=[49.2245,17.665];
 function fitArea(f){
- // Všechny: celá síť (Zlín i Otrokovice) ve volné části mapy
- if(f==='all'){const ll=D.stations.filter((s,i)=>byStop[i]&&byStop[i].length).map(s=>[s[1],s[2]]);if(!ll.length)return;
-  map.invalidateSize();const F=freeRect(),sz=map.getSize();map.options.zoomSnap=.25;map.once('moveend',()=>{map.options.zoomSnap=1});
-  map.flyToBounds(L.latLngBounds(ll),{duration:.6,paddingTopLeft:[F.left+10,F.top+10],paddingBottomRight:[sz.x-F.right+10,sz.y-F.bottom+10]});return}
+ map.invalidateSize();
+ // Všechny: co nejvíc sítě při klikatelném zoomu, střed na mé poloze (je-li v síti), jinak centrum Zlína
+ if(f==='all'){const me=myPos(),inNet=me&&me[0]>49.17&&me[0]<49.29&&me[1]>17.44&&me[1]<17.80;
+  centerFree(inNet?me:ZLIN_C,TAPZ);return}
  const set=(f==='fav'?favs:near)||[];if(!set.length)return;
  const st=set.filter(i=>D.stations[i]).map(i=>[D.stations[i][1],D.stations[i][2]]),pts=st.slice();
- if(f==='near'){const me=myPos();if(me)pts.push(me)}
+ const me=f==='near'?myPos():null;if(me)pts.push(me);
  for(const k in vehMarkers){const ll=vehMarkers[k].getLatLng();if(st.some(p=>mDist(p,[ll.lat,ll.lng])<400))pts.push([ll.lat,ll.lng])}
- map.invalidateSize();const F=freeRect(),sz=map.getSize();
+ const F=freeRect(),sz=map.getSize();
  const bb=L.latLngBounds(pts),pTL=L.point(F.left+40,F.top+40),pBR=L.point(sz.x-F.right+40,sz.y-F.bottom+40);
- // o půl úrovně méně, než by se výběr právě vešel: kolem je vidět víc mapy
+ // o půl úrovně méně, než by se výběr právě vešel, ale nikdy pod klikatelný zoom
  map.options.zoomSnap=.5;const z=Math.min(16,map.getBoundsZoom(bb,false,pTL.add(pBR))-.5);
  map.once('moveend',()=>{map.options.zoomSnap=1});
+ if(z<TAPZ){const p=myPos(),c=me||(p?st.reduce((a,b)=>mDist(b,p)<mDist(a,p)?b:a):st[0]);centerFree(c,TAPZ);return}
  map.flyToBounds(bb,{maxZoom:z,duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
 let selStop=-1;
 function markStop(i){selStop=i;applyFilter()}
@@ -1306,7 +1309,7 @@ setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=
 $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=false;stack[0].q='';$('#q').value='';$('#view').scrollTop=0;render();syncMap(false);drawVehicles();sheetSmall()});
 function tick(){drawVehicles();renderMini();popRefresh();if(document.activeElement?.id!=='q')render()}
 async function start(){
- map=L.map('map',{zoomControl:false,minZoom:10.5,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
+ map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
