@@ -190,8 +190,10 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .wform input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .wq{grid-column:1/-1;display:flex;gap:6px}.wq button{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:14px;font-weight:600}
 .wgo{grid-column:1/-1;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
-.vi{position:relative}.vi.plan{opacity:.6}
+.vi{position:relative}.vi.plan{filter:saturate(.4) brightness(1.08)}
 .vi svg{display:block}
+/* vozy se mezi sekundovými kroky posouvají plynule; při zoomu bez animace */
+.leaflet-marker-icon.vm{transition:transform 1s linear}.nozt .leaflet-marker-icon.vm,.leaflet-zoom-anim .leaflet-marker-icon.vm{transition:none}
 .vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
 .vband{margin:10px 0 8px;max-width:440px}.hd .vband{margin:10px 0 2px}
@@ -655,18 +657,26 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  const V=[0,-cE,sE],vis=n=>n[0]*V[0]+n[1]*V[1]+n[2]*V[2]>0.02;
  const nF=[f[0],f[1],0],nR=[r[0],r[1],0];
  const hex=(o.body||o.c).replace('#',''),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
- const sh=k=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*k))).join(',')+')';
- const light=n=>{const l=[-.45,-.35,.82];return .62+.5*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
+ const sh=k=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*k))).join(',')+')',tint=w=>'rgb('+rgb.map(v=>Math.round(v+(255-v)*w)).join(',')+')';
+ const light=n=>{const l=[-.45,-.35,.82];return .5+.42*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
  const poly=(pts,fill,extra='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${fill}" ${extra}/>`;
  const out=[],L2=L/2,W2=W/2,R=3.1,glass='#1b2530',glassHi='#3d5466';
  // stín pod vozem
- out.push(poly([P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0)].map(p=>[p[0]+1.5*S,p[1]+2.5*S]),'#0004'));
+ const foot=[P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0)];
+ for(const [dx,dy,g,op] of [[2.5,4,2.2,'#0000001a'],[2,3.2,1.2,'#00000026'],[1.4,2.4,.3,'#00000033']]){const cx=foot.reduce((a,p)=>a+p[0],0)/4,cy=foot.reduce((a,p)=>a+p[1],0)/4;
+  out.push(poly(foot.map(p=>{const vx=p[0]-cx,vy=p[1]-cy,l=Math.hypot(vx,vy)||1;return [p[0]+vx/l*g*S+dx*S,p[1]+vy/l*g*S+dy*S]}),op))}
  // tmavý režim: kužel světla z předních světel na zem a červená záře za vozem
  const glowPts=[];
  if(dk){const BL=o.beam===0?0:14,g0=P(L2,0,0),g1=P(L2+(BL||1),0,0);
   defs.push(`<linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="${g0[0].toFixed(1)}" y1="${g0[1].toFixed(1)}" x2="${g1[0].toFixed(1)}" y2="${g1[1].toFixed(1)}"><stop offset="0" stop-color="#fff3b0" stop-opacity=".45"/><stop offset=".5" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient><radialGradient id="${id}w"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient><radialGradient id="${id}r"><stop offset="0" stop-color="#ff4a3a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>`);
   if(BL){const bm=[P(L2,-W2+.5,0),P(L2+BL,-W2-3,0),P(L2+BL+2,0,0),P(L2+BL,W2+3,0),P(L2,W2-.5,0)];out.push(poly(bm,`url(#${id}b)`));glowPts.push(...bm)}
   const rr=[...Array(16)].map((_,k)=>{const t=k/16*2*Math.PI;return P(-L2-2+2.5*Math.cos(t),5*Math.sin(t),0)});out.push(poly(rr,`url(#${id}r)`));glowPts.push(...rr)}
+ // obrys celého vozu (světlé téma bílý, tmavé tmavý), aby vůz nesplýval s čárou linky stejné barvy
+ if(o.outline){const pts=[];for(const a of [-L2,L2])for(const b of [-W2,W2])for(const c of [1.6,H])pts.push(P(a,b,c));
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  out.push(poly(lo.slice(0,-1).concat(up.slice(0,-1)),o.outline,`stroke="${o.outline}" stroke-width="${3.2*S}" stroke-linejoin="round"`))}
  // boční stěna: s = -1 levá, +1 pravá (dveře vpravo)
  const side=s=>{const b=s*W2,n=[nR[0]*s,nR[1]*s,0];if(!vis(n))return;
   // kola (za stěnou dole)
@@ -696,7 +706,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  if(dk){const fv=vis(nF),bv=vis([-nF[0],-nF[1],0]);
   if(fv)for(const b of [-W2+1.6,W2-1.6]){const c=P(L2+.3,b,2.8);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${4.2*S}" fill="url(#${id}w)"/>`)}
   if(bv)for(const b of [-W2+1.4,W2-1.4]){const c=P(-L2-.3,b,3);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${3.4*S}" fill="url(#${id}r)"/>`)}}
- out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],sh(1.12),'stroke="#fff" stroke-width="'+(.9*S)+'" stroke-linejoin="round"'));
+ out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],tint(.22),'stroke="#ffffff99" stroke-width="'+(.6*S)+'" stroke-linejoin="round"'));
  // obrys boků (bílý, aby vůz byl vidět na tmavé mapě)
  const hull=[...glowPts,P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0),P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)];
  if(tr){// střešní kryt a sběrače
@@ -712,9 +722,9 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  return {svg:`<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${defs.length?'<defs>'+defs.join('')+'</defs>':''}${out.join('')}</svg>`,w:Math.round(w),h:Math.round(h),ax:Math.round(-x0),ay:Math.round(-y0)};
 }
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
-function vehIcon(ri,live,dl,hd){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4});
+function vehIcon(ri,live,dl,hd){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff'});
  const badge=dl!=null&&dl>=2&&dl<180?`<span class="vd">+${Math.round(dl)}</span>`:'';
- return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
+ return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null,r=dl==null?null:Math.round(dl);
@@ -749,11 +759,11 @@ function drawVehicles(){
   if(at){const ks=at.get(i);if(!ks)continue;const tr=D.trips[i],dl0=sh===0?delayAt(i,0):0;if(!ks.some(k=>tTime(tr,k)+sh+(dl0||0)>=now-1))continue}
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null;
-  let pos=v&&v.lat?[v.lat,v.lon]:schedPos(i,sh,now-(dl||0));
+  let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
   if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd+(isDark()?'d':'');
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd));m._sig=sig;m._on=null}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
    openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
@@ -772,13 +782,14 @@ function freeCenter(){const sz=map.getSize(),mr=$('#map').getBoundingClientRect(
  if(bottom-top<80){top=Math.max(10,bottom-80)}if(right-left<80)left=10;
  return L.point((left+right)/2,(top+bottom)/2)}
 function centerFree(ll,z,anim){z=z??map.getZoom();const c=map.project(ll,z).subtract(freeCenter().subtract(map.getSize().divideBy(2)));
- const t=map.unproject(c,z);if(z!==map.getZoom())map.flyTo(t,z,{duration:.6});else map.panTo(t,{animate:anim!==false,duration:.8})}
-function startFollow(key){follow=key;selVeh=null;markSel();
+ const t=map.unproject(c,z);if(z!==map.getZoom())map.flyTo(t,z,{duration:.6});else map.panTo(t,{animate:anim!==false,duration:anim==='lin'?1:.8,easeLinearity:anim==='lin'?1:.25})}
+function startFollow(key){follow=key;followHold=Date.now()+1300;selVeh=null;markSel();
  // počkat, až se po otevření panelu přepočítá velikost mapy
  setTimeout(()=>{if(follow!==key)return;const m=vehMarkers[key];map.invalidateSize();
   // spoj ještě nevyjel a vůz není na mapě: střed na výchozí zastávce; až se vůz objeví, sledování ho převezme samo
-  const pl=D.plats[P(D.trips[+key.split(':')[0]])[0][0]];centerFree(m?m.getLatLng():L.latLng(pl[1],pl[2]),Math.max(map.getZoom(),16))},320)}
-function followTick(){if(!follow)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng())}
+  const pl=D.plats[P(D.trips[+key.split(':')[0]])[0][0]];followHold=Date.now()+900;centerFree(m?m.getLatLng():L.latLng(pl[1],pl[2]),Math.max(map.getZoom(),16))},320)}
+let followHold=0; // během přiblížení (flyTo) sekundové posuny mapy počkají
+function followTick(){if(!follow||Date.now()<followHold)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng(),undefined,'lin')}
 function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
   if(m._on!==on){m._on=on;m.setZIndexOffset(on?3000:500)}}}
@@ -928,22 +939,47 @@ const mDist=(a,b)=>{const c=Math.cos(a[0]*Math.PI/180),dx=(b[1]-a[1])*c*111320,d
 // zlomkový index zastávky podle JŘ (3.4 = 40 % cesty mezi 4. a 5. zastávkou)
 function schedFrac(tr,n,t0,now){if(now<=t0)return 0;
  for(let k=0;k<n-1;k++){const a=t0+(k?tr[3+k]:0),b=t0+tr[4+k];if(now<=b)return b>a?k+Math.max(0,(now-a)/(b-a)):k+1}return n-1}
+// GPS polohu promítne na trasu spoje (vzdálenost od začátku v metrech); dh = očekávaná vzdálenost (kvůli trasám tam a zpět po stejné ulici)
+function projD(S,pos,dh){const c=Math.cos(pos[0]*Math.PI/180),cand=[];let emin=1e9;
+ for(let j=0;j<S.length-1;j++){const a=S[j],b=S[j+1];
+  const ax=(a[1]-pos[1])*c*111320,ay=(a[0]-pos[0])*111320,bx=(b[1]-pos[1])*c*111320,by=(b[0]-pos[0])*111320,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,u=l?Math.min(1,Math.max(0,-(ax*dx+ay*dy)/l)):0;
+  const e=Math.hypot(ax+dx*u,ay+dy*u);if(e<120){cand.push([e,a[2]+(b[2]-a[2])*u]);if(e<emin)emin=e}}
+ const ok=cand.filter(x=>x[0]<=Math.max(40,emin+15));if(!ok.length)return null;
+ let d=ok[0][1];for(const x of ok)if(Math.abs(x[1]-dh)<Math.abs(d-dh))d=x[1];return d}
+// jízdní řád jako profil: vzdálenost po trase v čase t (min) a naopak čas pro vzdálenost d
+function sDistAt(tr,pt,t){const n=pt[0].length,Ds=pt[2],f=schedFrac(tr,n,tr[3],t),k=Math.min(n-2,Math.floor(f));return Ds[k]+(Ds[k+1]-Ds[k])*(f-k)}
+function sTimeAt(tr,pt,d){const n=pt[0].length,Ds=pt[2];let k=0;while(k<n-2&&Ds[k+1]<=d)k++;const a=tTime(tr,k),b=tTime(tr,k+1),u=Math.min(1,Math.max(0,(d-Ds[k])/((Ds[k+1]-Ds[k])||1)));return a+(b-a)*u}
+// plynulý pohyb živého vozu: GPS chodí jen asi jednou za 30 s a bývá stará i minutu.
+// Z poslední polohy se spočítá zpoždění proti JŘ a vůz pak jede po trase podle JŘ posunutého o toto zpoždění.
+// Zobrazená poloha k odhadu plynule dojíždí (nikdy necouvá, jen při velké chybě skočí).
+const anim=new Map();
+function liveD(i,v){const tr=D.trips[i],pt=P(tr),tid=D.tids[i];if(pt[1]<0)return null;
+ const S=D.shapes[pt[1]],Ds=pt[2],end=Ds[Ds.length-1],nowMs=Date.now();let st=anim.get(tid);
+ if(!st||st.ts!==v.ts){const fixT=v.ts?new Date(v.ts*1000):new Date(),tm=fixT.getHours()*60+fixT.getMinutes()+fixT.getSeconds()/60;
+  const dg=projD(S,[v.lat,v.lon],st?st.d:sDistAt(tr,pt,tm-(delayAt(i,0)||0)));
+  if(dg==null){return st?st.d:null}
+  const off=tm-sTimeAt(tr,pt,dg);
+  if(!st)st={d:dg,t:nowMs};
+  Object.assign(st,{ts:v.ts,dg,off,fixMs:fixT.getTime()});anim.set(tid,st)}
+ const now=nowMin(),age=(nowMs-st.fixMs)/1000;
+ // odhad: JŘ posunutý o zpoždění, ale ne dál než 18 m/s od poslední polohy a ne za konec
+ let est=Math.max(st.dg,sDistAt(tr,pt,now-st.off));est=Math.min(est,st.dg+12*Math.max(0,age),end);
+ // vůz stojí (GPS se mezi dvěma polohami nepohnula): prvních 20 s ho necháme stát
+ if(vpStill.get(tid)===true&&age<20)est=st.dg;
+ const dt=Math.min(10,(nowMs-st.t)/1000);st.t=nowMs;
+ if(est>st.d)st.d+=(est-st.d)*Math.min(1,dt/3);else if(est<st.d-300)st.d=est;
+ return st.d}
+function livePos(i,v){const d=liveD(i,v);if(d==null)return null;return atDist(P(D.trips[i])[1],d)}
 function vehPos(i,sh){
- const now=nowMin();if(Math.abs(now-vpCacheT)>1/6){vpCache.clear();vpCacheT=now}
+ const now=nowMin();if(Math.abs(now-vpCacheT)>1/30){vpCache.clear();vpCacheT=now}
  const key=i+':'+sh;if(vpCache.has(key))return vpCache.get(key);
  const tr=D.trips[i],pt=P(tr),p=pt[0],n=p.length,tid=D.tids[i];
  let v=RT.ok&&sh===0?RT.vp.get(tid):null;if(v&&(!v.lat||(v.ts&&Date.now()/1000-v.ts>180)))v=null;
  const dl=sh===0?delayAt(i,0):null,t0=tr[3]+sh+(dl||0),t1=t0+(tr[n+2]||0);
  let r=null;
  if(v||(now>=t0-0.5&&now<=t1+0.5)){let f=schedFrac(tr,n,t0,now),stop=-1;
-  if(v&&pt[1]>=0){const S=D.shapes[pt[1]],Ds=pt[2],pos=[v.lat,v.lon],c=Math.cos(pos[0]*Math.PI/180),fk=Math.floor(f);
-   const dh=Ds[fk]+((Ds[Math.min(n-1,fk+1)])-Ds[fk])*(f-fk);
-   const cand=[];let emin=1e9;
-   for(let j=0;j<S.length-1;j++){const a=S[j],b=S[j+1];
-    const ax=(a[1]-pos[1])*c*111320,ay=(a[0]-pos[0])*111320,bx=(b[1]-pos[1])*c*111320,by=(b[0]-pos[0])*111320,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,u=l?Math.min(1,Math.max(0,-(ax*dx+ay*dy)/l)):0;
-    const e=Math.hypot(ax+dx*u,ay+dy*u);if(e<120){cand.push([e,a[2]+(b[2]-a[2])*u]);if(e<emin)emin=e}}
-   const ok=cand.filter(x=>x[0]<=Math.max(40,emin+15));
-   if(ok.length){let d=ok[0][1];for(const x of ok)if(Math.abs(x[1]-dh)<Math.abs(d-dh))d=x[1];
+  if(v&&pt[1]>=0){const Ds=pt[2],d=liveD(i,v);
+   if(d!=null){
     let k=0;while(k<n-1&&Ds[k+1]<=d)k++;
     f=k>=n-1?n-1:k+Math.min(1,Math.max(0,(d-Ds[k])/((Ds[k+1]-Ds[k])||1)));
     let j=-1,bd=1e9;for(let q=0;q<n;q++){const x=Math.abs(Ds[q]-d);if(x<bd){bd=x;j=q}}
@@ -1243,6 +1279,7 @@ $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=fal
 function tick(){drawVehicles();renderMini();popRefresh();if(document.activeElement?.id!=='q')render()}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:12,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
+ map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
@@ -1256,7 +1293,7 @@ async function start(){
   smartAsk();
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
  await loadRT();tick();
- setInterval(tick,5000);setInterval(async()=>{await loadRT();tick()},20000);
+ setInterval(tick,5000);setInterval(()=>{if(!document.hidden&&vehLayer)drawVehicles()},1000);setInterval(async()=>{await loadRT();tick()},20000);
 }
 start();
 }
