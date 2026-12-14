@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214212836">
+<meta name="build" content="20261214213632">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -717,7 +717,9 @@ function centerFree(ll,z,anim){z=z??map.getZoom();const c=map.project(ll,z).subt
  const t=map.unproject(c,z);if(z!==map.getZoom())map.flyTo(t,z,{duration:.6});else map.panTo(t,{animate:anim!==false,duration:.8})}
 function startFollow(key){follow=key;selVeh=null;markSel();
  // počkat, až se po otevření panelu přepočítá velikost mapy
- setTimeout(()=>{const m=vehMarkers[key];if(follow===key&&m){map.invalidateSize();centerFree(m.getLatLng(),Math.max(map.getZoom(),16))}},320)}
+ setTimeout(()=>{if(follow!==key)return;const m=vehMarkers[key];map.invalidateSize();
+  // spoj ještě nevyjel a vůz není na mapě: střed na výchozí zastávce; až se vůz objeví, sledování ho převezme samo
+  const pl=D.plats[P(D.trips[+key.split(':')[0]])[0][0]];centerFree(m?m.getLatLng():L.latLng(pl[1],pl[2]),Math.max(map.getZoom(),16))},320)}
 function followTick(){if(!follow)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng())}
 function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
@@ -970,8 +972,8 @@ $('#view').addEventListener('click',e=>{
  if(a==='back'){stack.pop();showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles()}
  else if(a==='stop')openStop(+i);
  else if(a==='trip'){const sh=+b.dataset.s;openTrip(+i,sh,+b.dataset.k,!!when);
-  // spoj, který už jede: mapa vycentruje jeho vůz ve volné části a sleduje ho (stejně jako klepnutí na vůz)
-  if(!when&&vehStop(+i,sh)>=0&&vehMarkers[i+':'+sh])startFollow(i+':'+sh)}
+  // spoj, který už jede (nebo jeho vůz stojí na výchozí): mapa vycentruje jeho vůz; jinak výchozí zastávku a vůz převezme, až se objeví. ve volné části a sleduje ho (stejně jako klepnutí na vůz)
+  if(!when)startFollow(i+':'+sh)}
  else if(a==='line')go({v:'line',i:+i,d:0});
  else if(a==='dir'){top.d=+i;render();syncMap(true)}
  else if(a==='mode'){top.mode=i;store.set('mhdzl-mode',i);render()}
