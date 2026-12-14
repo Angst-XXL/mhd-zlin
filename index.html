@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214225801">
+<meta name="build" content="20261214231127">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -609,8 +609,16 @@ function setFilter(f){
  {const v=stack.at(-1).v;if(v==='trip'||v==='line'){stack.length=1;$('#view').scrollTop=0;syncMap(false)}}
  if(f==='near'&&!near){locate(true);return}
  applyFilter();render();drawVehicles();
- if(f!=='all'){const set=f==='fav'?favs:near;if(set&&set.length)map.flyToBounds(L.latLngBounds(set.map(i=>[D.stations[i][1],D.stations[i][2]])).pad(.3),{maxZoom:16,duration:.5,...padOpts()})}
+ if(f!=='all')fitArea(f);
 }
+// filtr V okolí / Oblíbené: mapa ukáže zastávky výběru, moji polohu (V okolí) a vozy poblíž,
+// a to ve volné části mapy (mimo panel, nadpis s filtry, tlačítka vpravo a okénko odjezdů)
+function fitArea(f){const set=(f==='fav'?favs:near)||[];if(!set.length)return;
+ const st=set.filter(i=>D.stations[i]).map(i=>[D.stations[i][1],D.stations[i][2]]),pts=st.slice();
+ if(f==='near'){const me=myPos();if(me)pts.push(me)}
+ for(const k in vehMarkers){const ll=vehMarkers[k].getLatLng();if(st.some(p=>mDist(p,[ll.lat,ll.lng])<400))pts.push([ll.lat,ll.lng])}
+ map.invalidateSize();const F=freeRect(),sz=map.getSize();
+ map.flyToBounds(L.latLngBounds(pts),{maxZoom:17,duration:.6,paddingTopLeft:[F.left+24,F.top+24],paddingBottomRight:[sz.x-F.right+24,sz.y-F.bottom+30]})}
 let selStop=-1;
 function markStop(i){selStop=i;applyFilter()}
 function highlight(pi,ri){
