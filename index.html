@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214150735">
+<meta name="build" content="20261214151218">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -846,7 +846,11 @@ $('#view').addEventListener('click',e=>{
  else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render();applyFilter()}
 });
 // hledání je v liště nahoře; psaní odkudkoli vrátí panel na úvodní obrazovku s výsledky
-$('#q').addEventListener('input',e=>{stack[0].q=e.target.value;if(stack.at(-1).v!=='home'){stack.length=1;mapLine=null;showAll=false;$('#view').scrollTop=0;syncMap(false);drawVehicles()}render()});
+$('#q').addEventListener('input',e=>{stack[0].q=e.target.value;if(stack.at(-1).v!=='home'){stack.length=1;mapLine=null;showAll=false;$('#view').scrollTop=0;syncMap(false);drawVehicles()}render();fitSearch()});
+// mobil: panel se při hledání vysune aspoň po výsledky; s otevřenou klávesnicí celý, aby výsledky nebyly pod ní
+const kbdOpen=()=>window.visualViewport&&visualViewport.height<innerHeight-120;
+function fitSearch(){if(innerWidth>=900)return;if(document.activeElement?.id==='q'&&kbdOpen()){setSheet(maxSheet());return}if(stack[0].q)setSheet(Math.max(sheetH,sheetSnaps()[0]))}
+window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(innerWidth<900&&document.activeElement?.id==='q'&&kbdOpen())setSheet(maxSheet())});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.value){e.target.value='';stack[0].q='';render()}});
 
 // ---------- spodní panel (iPhone) ----------
@@ -858,10 +862,12 @@ const safe=(()=>{const d=document.createElement('div');d.style.cssText='position
 // polohy panelu: 1 malá (hledání a Odjezdy), 2 střední (+ Oblíbené), 3 celá; 0 = úplně schovaný
 const maxSheet=()=>1-(safe().t+8)/innerHeight;
 function sheetSnaps(){const H=innerHeight,p=$('#panel'),pt=p.getBoundingClientRect().top,sb=Math.max(6,safe().b);
- const s1=Math.min(.45,(($('#whhome').getBoundingClientRect().bottom-pt)+8+sb)/H);
+ let s1=Math.min(.45,(($('#whhome').getBoundingClientRect().bottom-pt)+8+sb)/H);
+ // při hledání sahá malá poloha až po výsledky
+ if(stack.at(-1).v==='home'&&stack[0].q){const v=$('#view');s1=Math.min(maxSheet(),(v.getBoundingClientRect().top-pt+v.scrollHeight+sb)/H)}
  let s2=.52;const fs=stack.at(-1).v==='home'&&!stack[0].q&&$('#view .hsec');
  if(fs)s2=(fs.getBoundingClientRect().bottom-pt+$('#view').scrollTop+6+sb)/H;
- s2=Math.min(maxSheet()-.08,Math.max(s1+.12,s2));return [s1,s2,maxSheet()]}
+ s2=Math.min(maxSheet()-.08,Math.max(s1+.12,s2));if(s1>=maxSheet()-.1)s2=(s1+maxSheet())/2;return [s1,s2,maxSheet()]}
 const minSheet=()=>sheetSnaps()[0];
 addEventListener('resize',()=>{if(innerWidth<900&&sheetH>0)setSheet(sheetH)});
 function setSheet(f){const p=$('#panel'),gone=f<=0;
@@ -869,7 +875,8 @@ function setSheet(f){const p=$('#panel'),gone=f<=0;
  const px=gone?0:Math.round(sheetH*innerHeight);
  p.classList.toggle('gone',gone);document.body.classList.toggle('sheetgone',gone);
  if(!gone)p.style.setProperty('--h',px+'px');document.documentElement.style.setProperty('--sh',px+'px');
- p.classList.toggle('mini',!gone&&sheetH<=sheetSnaps()[0]+.01)}
+ // obsah pod hledáním schovat jen, když se do panelu nevejde (malá poloha bez hledání)
+ p.classList.toggle('mini',!gone&&!stack[0].q&&px<=$('#whhome').getBoundingClientRect().bottom-p.getBoundingClientRect().top+Math.max(6,safe().b)+16)}
 function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 {
  const p=$('#panel');let y0=null,h0,moved,src;
