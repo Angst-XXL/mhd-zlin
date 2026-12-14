@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214195908">
+<meta name="build" content="20261214200246">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -216,7 +216,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
 #panel.mini #view{visibility:hidden}
 @media(max-width:899px){#panel.gone{transform:translateY(calc(100% + 20px));box-shadow:none}}
-.fab button#bShow{display:none;place-items:center;color:var(--ink)}@media(max-width:899px){.sheetgone .fab button#bShow{display:grid}}
+.fab button#bShow{display:none;place-items:center;color:var(--ink)}@media(max-width:899px){.fab button#bShow{display:grid}}.fab button#bShow[aria-pressed=true]{background:#f5b400;color:#1d2026}
 @media(max-width:899px){header.top{touch-action:none;cursor:grab}}
 .empty{color:var(--mute);padding:16px 0}
 .row:has(+.more),.row:has(+.times){border-bottom-color:transparent}
@@ -282,7 +282,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
   <div id="toast" class="toast" hidden role="status"></div>
   <div id="mini" class="mini" hidden></div>
-  <div class="fab"><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-label="Zobrazit panel s hledáním" title="Zobrazit panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
+  <div class="fab"><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
  </main>
 </div>
 <script src="leaflet.js"></script>
@@ -957,7 +957,7 @@ addEventListener('resize',()=>{if(innerWidth<900&&sheetH>0)setSheet(sheetH)});
 function setSheet(f){const p=$('#panel'),gone=f<=0;
  if(!gone)sheetH=Math.min(maxSheet(),Math.max(.05,f));else sheetH=0;
  const px=gone?0:Math.round(sheetH*innerHeight);
- p.classList.toggle('gone',gone);document.body.classList.toggle('sheetgone',gone);
+ p.classList.toggle('gone',gone);document.body.classList.toggle('sheetgone',gone);$('#bShow')?.setAttribute('aria-pressed',!gone);
  if(!gone)p.style.setProperty('--h',px+'px');document.documentElement.style.setProperty('--sh',px+'px');
  // obsah pod hledáním schovat jen, když se do panelu nevejde (malá poloha bez hledání)
  p.classList.toggle('mini',!gone&&!stack[0].q&&px<=topBottom()-p.getBoundingClientRect().top+Math.max(6,safe().b)+16)}
@@ -996,7 +996,8 @@ document.addEventListener('click',async e=>{
 $('#lf').addEventListener('click',()=>{if(lineSet()==null&&areaMode()){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
-$('#bShow').addEventListener('click',sheetSmall);
+// lupa: zapíná a vypíná spodní panel (mobil)
+$('#bShow').addEventListener('click',()=>{if(sheetH>0)setSheet(0);else sheetSmall()});
 L.DomEvent.disableClickPropagation($('#mini'));L.DomEvent.disableScrollPropagation($('#mini'));L.DomEvent.disableClickPropagation($('#lf'));
 $('#bVeh').addEventListener('click',()=>{showVeh=!showVeh;store.set('mhdzl-veh',showVeh);$('#bVeh').setAttribute('aria-pressed',showVeh);drawVehicles()});
 // vycentruje mapu na polohu; na iPhonu bere ohled na spodní panel
@@ -1114,7 +1115,7 @@ async function start(){
  try{
   const [B,T]=await Promise.all([getJSON('base.json?v='+BUILD,'Mapa'),getJSON('tt.json?v='+BUILD+'-'+ymd(new Date()),'Jízdní řády')]);
   D=T;fixOverlaps();indexStops();drawBase(B);drawLines();drawStops();
-  $('#load').remove();renderWhen();render();drawVehicles();renderMini();sheetSmall();offStart();
+  $('#load').remove();renderWhen();render();drawVehicles();renderMini();if(innerWidth<900)setSheet(0);offStart();
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
   smartAsk();
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
