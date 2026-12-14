@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214121540">
+<meta name="build" content="20261214123457">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -218,8 +218,14 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .foot a{color:inherit}
 .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--mute)}
+.side{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:21px;z-index:900;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+@media(min-width:900px){header.top{padding-left:62px;gap:8px}header.top h1{font-size:28px;flex:none}header.top .clock{font-size:19px}header.top .live{min-width:0;overflow:hidden;white-space:nowrap}
+ #app.noside{grid-template-columns:0 minmax(0,1fr)}#app.noside #panel{visibility:hidden;border:0}#app.noside #rs{display:none}
+ #app.noside .side{top:12px;left:12px;width:44px;height:44px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px #0003}
+ #app.noside .filt{left:66px}}
 .leaflet-control-zoom{display:none}
 @media(max-width:899px){
+ .side{display:none}
  #app{display:block}
  #map{position:absolute;inset:0}
  #panel{position:absolute;left:0;right:0;bottom:0;height:var(--h,52%);border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003;padding-right:env(safe-area-inset-right,0px);transition:height .25s ease}
@@ -236,6 +242,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 </head>
 <body>
 <div id="app">
+ <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
   <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD Zlín</button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
@@ -662,7 +669,6 @@ function homeView(){
  ${RT.ok?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
  ${'geolocation' in navigator?`<button class="nearbtn" data-a="near">${stack[0].near?'↻ Obnovit zastávky v okolí':'◎ Zastávky v okolí'}</button>`:''}
  ${stack[0].near?`<h2>V okolí</h2>${stack[0].near.slice(0,6).map(stopRow).join('')}`:''}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}
- ${favs.length?'<button class="favbtn" data-a="favs">★ Moje odjezdy</button>':''}
  <h2>Oblíbené zastávky</h2>${favs.filter(i=>D.stations[i]).map(i=>stopRow(i,1)).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
@@ -812,7 +818,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='dir'){top.d=+i;render();syncMap(true)}
  else if(a==='mode'){top.mode=i;store.set('mhdzl-mode',i);render()}
  else if(a==='near')locate(true);
- else if(a==='favs')go({v:'favs',f:null});
+
  
  else if(a==='favf'){top.f=i===''?null:+i;render()}
  else if(a==='more'){const m=top.more||(top.more={});m[i]=!m[i];render()}
@@ -940,6 +946,15 @@ $('#whenbar').addEventListener('click',e=>{
 });
 $('#whenbar').addEventListener('submit',e=>{e.preventDefault();const [y,mo,da]=$('#wD').value.split('-').map(Number),[h,mi]=($('#wT').value||'0:0').split(':').map(Number);
  if(!y)return;const d=new Date(y,mo-1,da);when={d,m:h*60+mi};if(ymd(d)===ymd(new Date())&&Math.abs(when.m-nowMin())<2)when=null;whenOpen=false;renderWhen();render()});
+// schování panelu na počítači (ikona jako v Safari), stav se pamatuje
+{
+ const app=$('#app'),b=$('#side');
+ const setSide=open=>{app.classList.toggle('noside',!open);const t=open?'Skrýt panel':'Zobrazit panel';b.setAttribute('aria-label',t);b.title=t+' (/ zobrazí panel a hledání)';b.setAttribute('aria-expanded',open);store.set('mhdzl-side',open);map&&setTimeout(()=>map.invalidateSize(),0)};
+ setSide(store.get('mhdzl-side',true));
+ b.addEventListener('click',()=>setSide(app.classList.contains('noside')));
+ addEventListener('keydown',e=>{if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||innerWidth<900)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  e.preventDefault();if(app.classList.contains('noside'))setSide(true);if(!$('#q')){stack.length=1;mapLine=null;showAll=false;render();syncMap(false);drawVehicles()}const q=$('#q');if(q){q.focus();q.select()}});
+}
 // šířka panelu
 {
  const rs=$('#rs'),app=$('#app');let x0=null,w0;
