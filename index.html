@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214213632">
+<meta name="build" content="20261214222041">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -102,7 +102,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .lines .b{min-width:44px;height:36px;font-size:17px}
 .vi{position:relative}
 
-.vi.selv::before{content:"";position:absolute;left:50%;top:55%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
+.vi.selv::before{content:"";position:absolute;left:var(--ax,50%);top:var(--ay,55%);width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
 @keyframes vpulse{0%{box-shadow:0 0 0 0 #00a05a88}100%{box-shadow:0 0 0 14px #00a05a00}}
 @media(prefers-reduced-motion:reduce){.vi.selv::before{animation:none}}
 #ltip{position:fixed;z-index:1000;max-width:300px;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 24px #0004;padding:10px 12px;font-size:14px;line-height:1.35;pointer-events:none}
@@ -190,7 +190,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .wform input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .wq{grid-column:1/-1;display:flex;gap:6px}.wq button{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:14px;font-weight:600}
 .wgo{grid-column:1/-1;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
-.vi{position:relative;filter:drop-shadow(0 1px 2px #0005)}.vi.plan{opacity:.6}
+.vi{position:relative}.vi.plan{opacity:.6}
 .vi svg{display:block}
 .vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
@@ -494,7 +494,7 @@ function drawBase(B){
   baseLayers[k]=(poly?L.polygon(ll,{...st[k],renderer:rnd,interactive:false}):L.polyline(ll,{...st[k],renderer:rnd,interactive:false,lineCap:'round'})).addTo(map);
  }
 }
-function restyle(){const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}));
+function restyle(){if(typeof drawVehicles==='function'&&vehLayer)drawVehicles();const st=baseStyle();for(const k in baseLayers)baseLayers[k].setStyle(st[k]);if(lineLayer)lineLayer.eachLayer(l=>l.setStyle({color:css('--net')}));
  if(hiLayer)hiLayer.eachLayer(l=>{if(l.setStyle){if(l.options._ri!=null)l.setStyle({color:lcv(l.options._ri)});else if(l.options.weight===10)l.setStyle({color:css('--bg')})}})}
 // vzhled: automaticky podle systému, světlý, tmavý
 const THEMES={auto:['Automaticky podle systému','<circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>'],
@@ -645,18 +645,76 @@ function headingAt(i,sh,pos){
   const ex=ax+dx*f,ey=ay+dy*f,e=ex*ex+ey*ey;if(e<best){best=e;bd=a[2]+(b[2]-a[2])*f}}
  if(bd==null)return null;const end=S.at(-1)[2],d0=Math.min(bd,end-30);return brg(atDist(pt[1],Math.max(0,d0)),atDist(pt[1],Math.max(0,d0)+30));
 }
-function vehIcon(ri,live,dl,hd){
- // přední okno je vždy po směru jízdy: na západ se ikona otočí; šipka uvnitř ukazuje přesný směr
- const [n,t]=D.routes[ri],c=lc(ri),tc=lt(ri),w=(n.length>2?46:40)+(hd!=null?14:0),tr=t===11,fr=hd==null||hd<180;
- const X=x=>fr?x:w-x; // zrcadlení vodorovných souřadnic
- // sběrače: patka na střeše blíž k oknu řidiče, horní konec dozadu
- const pole=(a,b)=>`M${X(a)} 8 L${X(b)} 1.5`,pd=pole(w*.68,w*.30)+' '+pole(w*.58,w*.20);
- const poles=tr?`<path d="${pd}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="${pd}" stroke="#1d2026" stroke-width="2.4" stroke-linecap="round"/><rect x="${Math.min(X(w*.54),X(w*.72))}" y="6.5" width="${w*.18}" height="2.5" rx="1" fill="#1d2026"/>`:'';
- // šipka je vždy mezi předním oknem a číslem linky
- const a0=fr?4:9,a1=fr?w-9:w-4,ax=fr?a1-7:a0+7,tx=hd==null?(a0+a1)/2:fr?(a0+a1-14)/2:(a0+14+a1)/2;
- const arrow=hd!=null?`<circle cx="${ax}" cy="18" r="6.8" fill="#fff"/><path d="M0 -5 L4.3 4.2 L0 2.2 L-4.3 4.2Z" fill="#1d2026" stroke="#1d2026" stroke-width=".8" stroke-linejoin="round" transform="translate(${ax} 18) rotate(${hd})"/>`:'';
+// 3D ikona vozu ve třetinovém pohledu (shora a z boku); model se otáčí podle směru jízdy hd (stupně, 0 = sever)
+let v3id=0;
+function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
+ const tr=o.tr,hd=(o.hd??90)*Math.PI/180,E=33*Math.PI/180,sE=Math.sin(E),cE=Math.cos(E);
+ const L=tr?34:30,W=11,H=12.5,S=o.scale||1;
+ const f=[Math.sin(hd),Math.cos(hd)],r=[Math.cos(hd),-Math.sin(hd)];
+ const P=(a,b,c)=>{const x=a*f[0]+b*r[0],y=a*f[1]+b*r[1];return [x*S,(-y*sE-c*cE)*S]};
+ const V=[0,-cE,sE],vis=n=>n[0]*V[0]+n[1]*V[1]+n[2]*V[2]>0.02;
+ const nF=[f[0],f[1],0],nR=[r[0],r[1],0];
+ const hex=(o.body||o.c).replace('#',''),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+ const sh=k=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*k))).join(',')+')';
+ const light=n=>{const l=[-.45,-.35,.82];return .62+.5*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
+ const poly=(pts,fill,extra='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${fill}" ${extra}/>`;
+ const out=[],L2=L/2,W2=W/2,R=3.1,glass='#1b2530',glassHi='#3d5466';
+ // stín pod vozem
+ out.push(poly([P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0)].map(p=>[p[0]+1.5*S,p[1]+2.5*S]),'#0004'));
+ // tmavý režim: kužel světla z předních světel na zem a červená záře za vozem
+ const glowPts=[];
+ if(dk){const BL=o.beam===0?0:14,g0=P(L2,0,0),g1=P(L2+(BL||1),0,0);
+  defs.push(`<linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="${g0[0].toFixed(1)}" y1="${g0[1].toFixed(1)}" x2="${g1[0].toFixed(1)}" y2="${g1[1].toFixed(1)}"><stop offset="0" stop-color="#fff3b0" stop-opacity=".45"/><stop offset=".5" stop-color="#ffe680" stop-opacity=".18"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></linearGradient><radialGradient id="${id}w"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient><radialGradient id="${id}r"><stop offset="0" stop-color="#ff4a3a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>`);
+  if(BL){const bm=[P(L2,-W2+.5,0),P(L2+BL,-W2-3,0),P(L2+BL+2,0,0),P(L2+BL,W2+3,0),P(L2,W2-.5,0)];out.push(poly(bm,`url(#${id}b)`));glowPts.push(...bm)}
+  const rr=[...Array(16)].map((_,k)=>{const t=k/16*2*Math.PI;return P(-L2-2+2.5*Math.cos(t),5*Math.sin(t),0)});out.push(poly(rr,`url(#${id}r)`));glowPts.push(...rr)}
+ // boční stěna: s = -1 levá, +1 pravá (dveře vpravo)
+ const side=s=>{const b=s*W2,n=[nR[0]*s,nR[1]*s,0];if(!vis(n))return;
+  // kola (za stěnou dole)
+  for(const a of [-(L2-6.5),L2-6.5].concat(tr?[]:[]))out.push(poly([...Array(12)].map((_,k)=>{const t=k/12*2*Math.PI;return P(a+R*Math.cos(t),b,R*.9+R*Math.sin(t))}),'#22262c'));
+  out.push(poly([P(-L2,b,1.6),P(L2,b,1.6),P(L2,b,H),P(-L2,b,H)],sh(light(n))));
+  out.push(poly([P(-L2,b,1.6),P(L2,b,1.6),P(L2,b,3),P(-L2,b,3)],'#2b2f36aa'));
+  // okna
+  const w0=-L2+2.2,w1=L2-5.5,n0=tr?6:5,seg=(w1-w0)/n0;
+  for(let k=0;k<n0;k++){const a=w0+k*seg+.5,a1=a+seg-1;out.push(poly([P(a,b,6.3),P(a1,b,6.3),P(a1,b,11.3),P(a,b,11.3)],glass));out.push(poly([P(a,b,10.1),P(a1,b,10.1),P(a1,b,11.3),P(a,b,11.3)],glassHi))}
+  // okno řidiče
+  out.push(poly([P(L2-4.6,b,5.6),P(L2-.6,b,5.6),P(L2-.6,b,11.3),P(L2-4.6,b,11.3)],glass));
+  // dveře (pravý bok)
+  if(s>0)for(const a of (tr?[L2-7.5,-1.5,-L2+7.5]:[L2-7.5,-1,-L2+6.5]))out.push(poly([P(a-1.6,b,2.2),P(a+1.6,b,2.2),P(a+1.6,b,11.3),P(a-1.6,b,11.3)],'#20272e')),out.push(poly([P(a-.15,b,2.2),P(a+.15,b,2.2),P(a+.15,b,11.3),P(a-.15,b,11.3)],sh(light(n))));
+  // kola před stěnou (podběh)
+  for(const a of [-(L2-6.5),L2-6.5]){out.push(poly([...Array(12)].map((_,k)=>{const t=k/12*2*Math.PI;return P(a+R*Math.cos(t),b+s*.2,R*.9+R*Math.sin(t))}),'#22262c'));out.push(poly([...Array(8)].map((_,k)=>{const t=k/8*2*Math.PI;return P(a+1.3*Math.cos(t),b+s*.25,R*.9+1.3*Math.sin(t))}),'#9aa0a8'))}};
+ // čelo a záď
+ const end=s=>{const a=s*L2,n=[nF[0]*s,nF[1]*s,0];if(!vis(n))return;
+  out.push(poly([P(a,-W2,1.6),P(a,W2,1.6),P(a,W2,H),P(a,-W2,H)],sh(light(n))));
+  if(s>0){out.push(poly([P(a,-W2+.8,5.2),P(a,W2-.8,5.2),P(a,W2-.8,11.4),P(a,-W2+.8,11.4)],glass));
+   out.push(poly([P(a,-W2+1.5,10.3),P(a,W2-1.5,10.3),P(a,W2-1.5,11.2),P(a,-W2+1.5,11.2)],'#ffb000'));// cílová tabule
+   for(const b of [-W2+1.6,W2-1.6])out.push(poly([P(a,b-.9,2.3),P(a,b+.9,2.3),P(a,b+.9,3.3),P(a,b-.9,3.3)],'#fff8d0'))}
+  else if(dk)for(const b of [-W2+1.4,W2-1.4])out.push(poly([P(a,b-.8,2.4),P(a,b+.8,2.4),P(a,b+.8,3.6),P(a,b-.8,3.6)],'#ff3030'))
+  else{out.push(poly([P(a,-W2+1.8,7.8),P(a,W2-1.8,7.8),P(a,W2-1.8,11.2),P(a,-W2+1.8,11.2)],glass));
+   for(const b of [-W2+1.4,W2-1.4])out.push(poly([P(a,b-.8,2.4),P(a,b+.8,2.4),P(a,b+.8,3.6),P(a,b-.8,3.6)],'#d0263a'))}};
+ // pořadí: odvrácené plochy se nekreslí; konvexní tvar, stačí boky a čela, pak střecha
+ side(-1);side(1);end(-1);end(1);
+ if(dk){const fv=vis(nF),bv=vis([-nF[0],-nF[1],0]);
+  if(fv)for(const b of [-W2+1.6,W2-1.6]){const c=P(L2+.3,b,2.8);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${4.2*S}" fill="url(#${id}w)"/>`)}
+  if(bv)for(const b of [-W2+1.4,W2-1.4]){const c=P(-L2-.3,b,3);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${3.4*S}" fill="url(#${id}r)"/>`)}}
+ out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],sh(1.12),'stroke="#fff" stroke-width="'+(.9*S)+'" stroke-linejoin="round"'));
+ // obrys boků (bílý, aby vůz byl vidět na tmavé mapě)
+ const hull=[...glowPts,P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0),P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)];
+ if(tr){// střešní kryt a sběrače
+  out.push(poly([P(-2,-W2+2,H),P(8,-W2+2,H),P(8,W2-2,H),P(-2,W2-2,H)].map((p,k)=>p),'#2b2f36','opacity=".55"'));
+  for(const b of [-1.6,1.6]){const p0=P(-1,b,H+.6),p1=P(-L2-6,b,H+10.5);out.push(`<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#fff" stroke-width="${2.6*S}" stroke-linecap="round"/><path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#1d2026" stroke-width="${1.2*S}" stroke-linecap="round"/>`);hull.push(p1)}}
+ else{// klimatizace na střeše autobusu
+  out.push(poly([P(-4,-W2+2.2,H),P(5,-W2+2.2,H),P(5,W2-2.2,H),P(-4,W2-2.2,H)],sh(.85)))}
+ // číslo linky na střeše (nepootočené, kvůli čitelnosti)
+ const c=P(tr?L2*.38:L2*.1,0,H),n=String(o.n),bw=(n.length>2?18:n.length>1?13.5:10)*S;
+ out.push(`<rect x="${(c[0]-bw/2).toFixed(1)}" y="${(c[1]-5.5*S).toFixed(1)}" width="${bw.toFixed(1)}" height="${11*S}" rx="${2.6*S}" fill="${o.c}" stroke="#fff" stroke-width="${1.4*S}"/><text x="${c[0].toFixed(1)}" y="${(c[1]+3.6*S).toFixed(1)}" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="${10*S}" fill="${o.tc}">${n}</text>`);
+ hull.push([c[0]-bw/2,c[1]-7*S],[c[0]+bw/2,c[1]+7*S]);
+ const xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]),pad=3*S,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)+pad-x0,h=Math.max(...ys)+pad+3*S-y0;
+ return {svg:`<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${defs.length?'<defs>'+defs.join('')+'</defs>':''}${out.join('')}</svg>`,w:Math.round(w),h:Math.round(h),ax:Math.round(-x0),ay:Math.round(-y0)};
+}
+// ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
+function vehIcon(ri,live,dl,hd){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4});
  const badge=dl!=null&&dl>=2&&dl<180?`<span class="vd">+${Math.round(dl)}</span>`:'';
- return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}"><svg width="${w}" height="34" viewBox="0 0 ${w} 34" aria-hidden="true">${poles}<rect x="1.5" y="8.5" width="${w-3}" height="19" rx="${tr?5:7}" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="${fr?w-8:3}" y="11" width="5" height="11" rx="2" fill="#fff" opacity=".9"/><circle cx="${X(w*.25)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><circle cx="${X(w*.72)}" cy="28.5" r="3.6" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/>${arrow}<text x="${tx}" y="22.5" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="13" fill="${tc}">${esc(n)}</text></svg>${badge}</div>`,iconSize:[w,34],iconAnchor:[w/2,20]})}
+ return L.divIcon({className:'',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null,r=dl==null?null:Math.round(dl);
@@ -692,7 +750,7 @@ function drawVehicles(){
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null;
   let pos=v&&v.lat?[v.lat,v.lon]:schedPos(i,sh,now-(dl||0));
-  if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd;
+  if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd+(isDark()?'d':'');
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
