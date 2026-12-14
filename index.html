@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214085711">
+<meta name="build" content="20261214090009">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -569,6 +569,12 @@ function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
 
 // ---------- odjezdy ----------
 let byStop;
+// dvě různé zastávky se stejnou polohou v datech (např. Jižní Svahy, Kocanda a Valachův žleb) by se na mapě překryly:
+// druhou posuneme o pár metrů, aby šly obě vidět a ťuknout
+function fixOverlaps(){const seen=new Map();
+ D.plats.forEach((x,p)=>{const key=x[1].toFixed(5)+','+x[2].toFixed(5),o=seen.get(key);
+  if(o!=null&&o!==x[0]){const s=D.stations[x[0]],moveSt=s[1]===x[1]&&s[2]===x[2];x[1]+=.00018;if(moveSt){s[1]=x[1];s[2]=x[2]}}
+  else seen.set(key,x[0])})}
 function indexStops(){byStop=D.stations.map(()=>[]);D.trips.forEach((tr,i)=>{const p=P(tr)[0];for(let k=0;k<p.length-1;k++)byStop[stOf(p[k])].push([i,k])})}
 function departures(si,from,limit,line,pf){
  const A=new Map();for(const [i,sh] of dayTrips(refDate())){if(!A.has(i))A.set(i,[]);A.get(i).push(sh)}
@@ -874,7 +880,7 @@ async function start(){
  $('#bVeh').setAttribute('aria-pressed',showVeh);
  try{
   const [B,T]=await Promise.all([getJSON('base.json?v='+BUILD,'Mapa'),getJSON('tt.json?v='+BUILD+'-'+ymd(new Date()),'Jízdní řády')]);
-  D=T;indexStops();drawBase(B);drawLines();drawStops();
+  D=T;fixOverlaps();indexStops();drawBase(B);drawLines();drawStops();
   $('#load').remove();renderWhen();render();drawVehicles();
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
   smartAsk();
