@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261214124637">
+<meta name="build" content="20261214125543">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -36,11 +36,14 @@ button{cursor:pointer}
 #panel{position:relative;z-index:500;min-height:0;overflow:hidden;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%;padding-left:env(safe-area-inset-left,0px)}
 #grab{display:none}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(24px + env(safe-area-inset-bottom,0px))}
-header.top{padding:18px 20px 10px;display:flex;align-items:flex-end;gap:10px;border-top:6px solid var(--red)}
-header.top .home{all:unset;cursor:pointer;border-radius:6px}header.top .home:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header.top h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.01em;white-space:nowrap}
+header.top{padding:16px 20px 8px;display:flex;align-items:center;gap:10px}header.top .whenbar{flex:1;min-width:0;padding:0}
+/* nadpis přímo v mapě: jen text s halo, bez podkladu (aby nepůsobil jako filtr); mapa je vždy světlá */
+.brand{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:640;display:flex;align-items:baseline;gap:10px;color:#1d2026;pointer-events:none;--halo:0 0 2px #fff,0 0 4px #fff,0 0 8px #fffc,0 0 14px #fff9;text-shadow:var(--halo);white-space:nowrap}
+.brand h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+.brand .home{all:unset;cursor:pointer;border-radius:6px;pointer-events:auto}.brand .home:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.brand .live{margin-left:0;color:#00804a}.brand .live i{background:#00a05a}
+.brand .clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;font-stretch:112%}
 .themeb{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.themeb svg{display:block}
-header.top .clock{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:22px;font-stretch:112%}
 .note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 14px}
 .search{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:2}
 .search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
@@ -76,7 +79,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .mini .mr .t{flex:1;min-width:0}.mini .mr .n{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .mr .s{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .mm{display:block;width:100%;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;text-align:left;padding:4px 2px 4px 40px;cursor:pointer}
 .mini .b{min-width:30px;height:24px;font-size:13px}.mini .min{font-size:18px}.mini .e{color:var(--mute);padding:6px 2px}
-@media(max-width:899px){.mini{bottom:calc(var(--sh,52%) + 10px);width:auto;right:68px;transition:bottom .25s ease;max-height:min(50vh,calc(100% - var(--sh,52%) - 70px - env(safe-area-inset-top,0px)))}}
+@media(max-width:899px){.mini{bottom:calc(var(--sh,52%) + 10px);width:auto;right:68px;transition:bottom .25s ease;max-height:min(50vh,calc(100% - var(--sh,52%) - 110px - env(safe-area-inset-top,0px)))}}
 .lines .b{min-width:44px;height:36px;font-size:17px}
 .vi{position:relative}
 
@@ -129,7 +132,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .fab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .live{display:none;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#00a05a;margin-left:auto}
 .live:not(:empty){display:inline-flex}.live i{width:8px;height:8px;border-radius:50%;background:#00a05a;box-shadow:0 0 0 3px #00a05a33}
-.live:not(:empty)+.clock{margin-left:12px}
+.brand .live:not(:empty)+.clock::before{content:"·";margin:0 6px 0 -4px;font-weight:700}
 .dl{font-weight:700;font-size:13px;margin-left:4px}.dl.late{color:var(--red)}.dl.early{color:#0a7d4a}.dl.ok{color:#0a7d4a}
 .min.rt{color:#0a7d4a}.min.rt.now{color:var(--red)}
 .veh.plan{opacity:.55;border-style:dashed}
@@ -141,16 +144,16 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .hitw{display:grid;place-items:center}
 .stopm.off{width:7px;height:7px;border-width:2px;opacity:.45}
-.filt{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:600;display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;padding:3px}
+.filt{position:absolute;left:12px;top:calc(52px + env(safe-area-inset-top,0px));z-index:600;display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;padding:3px}
 .filt button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:650;font-size:14px}
 .filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.ask{position:absolute;left:12px;right:68px;top:calc(64px + env(safe-area-inset-top,0px));z-index:650;max-width:440px;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.ask{position:absolute;left:12px;right:68px;top:calc(104px + env(safe-area-inset-top,0px));z-index:650;max-width:440px;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600;font-size:15px}
 .ask[hidden],.toast[hidden],.lf[hidden]{display:none}
 .askb{display:flex;gap:8px;margin-left:auto}
 .ask button{height:40px;border-radius:10px;border:0;padding:0 14px;font-weight:700;background:var(--card)}
 .ask #askY{background:var(--red);color:#fff}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:700;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90%}
-@media(max-width:899px){.toast{bottom:auto;top:calc(110px + env(safe-area-inset-top,0px))}}
+@media(max-width:899px){.toast{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}}
 .tip .in{color:var(--mute);font-weight:600;font-size:13px}.tip .in.now{color:var(--red)}
 .rs{position:absolute;top:0;bottom:0;right:0;width:10px;cursor:col-resize;z-index:5;touch-action:none}
 .rs::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line)}
@@ -189,7 +192,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop .pref{position:absolute;top:6px;right:40px;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:21px;line-height:30px;padding:0;cursor:pointer}
 .tpop .pref.spin{animation:spin .6s linear}@keyframes spin{to{transform:rotate(360deg)}}
 .tpop .b[data-r]{cursor:pointer}.tpop .lfon .b[data-r]:not([data-on]){opacity:.35}
-.lf{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
+.lf{position:absolute;left:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute)}
 .pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
@@ -220,13 +223,11 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .foot a{color:inherit}
 .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--mute)}
-.side{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));top:21px;z-index:900;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
-@media(min-width:900px){#panel{container-type:inline-size}header.top{padding-left:68px;gap:8px}header.top h1{font-size:28px;flex:none}header.top .clock{font-size:19px;flex:none}header.top .live{flex:none;white-space:nowrap}
- @container (max-width:370px){header.top .hz{display:none}}
- @container (max-width:300px){header.top .lt{display:none}}
+.side{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));top:16px;z-index:900;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+@media(min-width:900px){header.top{padding-left:68px;gap:8px}
  #app.noside{grid-template-columns:0 minmax(0,1fr)}#app.noside #panel{visibility:hidden;border:0}#app.noside #rs{display:none}
  #app.noside .side{top:12px;left:12px;width:44px;height:44px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px #0003}
- #app.noside .filt{left:66px}}
+ #app.noside .brand{left:66px;top:14px}}
 .leaflet-control-zoom{display:none}
 @media(max-width:899px){
  .side{display:none}
@@ -238,8 +239,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  .leaflet-bottom{bottom:var(--sh,52%);transition:bottom .25s ease}
  #grab{display:block;flex:none;height:30px;touch-action:none;background:none;border:0;width:100%;cursor:grab}
  #grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0}
- header.top{border-top:0;padding-top:0}
- header.top h1{font-size:28px}
+ header.top{padding-top:0}
 }
 @media(prefers-reduced-motion:reduce){#panel{transition:none}}
 </style>
@@ -249,12 +249,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
-  <header class="top"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD<span class="hz"> Zlín</span></button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
-  <div id="whenbar" class="whenbar"></div>
+  <header class="top"><div id="whenbar" class="whenbar"></div><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
  </aside>
  <main id="map"><div id="load">Načítám mapu…</div>
+  <div class="brand"><h1><button id="home" class="home" title="Úvodní obrazovka">MHD Zlín</button></h1><span class="live" id="live"></span><span class="clock" id="clock"></span></div>
   <div id="filt" class="filt" role="group" aria-label="Zastávky na mapě"><button data-f="near" aria-pressed="false">V okolí</button><button data-f="fav" aria-pressed="false">Oblíbené</button><button data-f="all" aria-pressed="true">Všechny</button></div>
   <button id="lf" class="lf" hidden aria-label="Zobrazit vozy všech linek"><span id="lfT"></span><span class="x">✕</span></button>
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
@@ -364,7 +364,7 @@ async function loadRT(){
   parseFeed(new Uint8Array(b),e=>{if(e.vp&&e.vp.trip&&e.vp.trip.startsWith(PFX))vp.set(e.vp.trip.slice(PFX.length),e.vp)});
   RT={ok:true,at:Date.now(),tu,vp};
  }catch(e){if(Date.now()-RT.at>180000)RT.ok=false}
- $('#live').innerHTML=RT.ok?'<i></i><span class="lt">Živě</span>':'';
+ $('#live').innerHTML=RT.ok?'<i></i>Živě':'';
  $('#live').title=RT.ok?'Zpoždění a polohy vozů z IDZK':'';
 }
 let tidIdx;
@@ -849,7 +849,7 @@ function setSheet(f){sheetH=Math.min(maxSheet(),Math.max(minSheet(),f));$('#pane
 {
  const p=$('#panel');let y0=null,h0,moved,src;
  // táhnout jde za úchyt i za celý nadpis panelu
- const down=e=>{if(innerWidth>=900||e.target.closest('#home,.live,#theme'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
+ const down=e=>{if(innerWidth>=900||e.target.closest('button,input,select,form,a'))return;y0=e.clientY;h0=p.offsetHeight;moved=false;src=e.currentTarget;p.classList.add('drag');src.setPointerCapture(e.pointerId)};
  const move=e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved)setSheet((h0+dy)/innerHeight)};
  const up=()=>{if(y0==null)return;p.classList.remove('drag');y0=null;const sn=SNAPS();
   if(!moved){if(src.id==='grab')setSheet(sheetH>.7?sn[0]:sheetH<sn[0]+.05?sn[1]:sn[2]);return}
