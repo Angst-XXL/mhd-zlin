@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215212619">
+<meta name="build" content="20261215214717">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -624,7 +624,7 @@ function walkMin(i){const me=myPos();if(!me||!WG)return null;const F=walkFromMe(
 // V okolí: štítek s minutami chůze po ulicích a chodnících (dokud se síť načítá, odhad vzdušnou čarou se „~“); chodec stojí přesně na zastávce
 // ikonka chodce bez minut
 const BIGZ=()=>false; // uživatel (15. 12. večer): zastávky se nikdy nerozbalují do pilulek – jen kolečko s chodcem / zlatá hvězdička
-const nrDot=()=>L.divIcon({className:'hitw',iconSize:TOUCH?[32,32]:[18,18],html:'<div style="display:grid;place-items:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 1px 2px #0006;border:1.5px solid var(--bg)"><svg width="10" height="10" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg></div>'});
+const nrDot=()=>stopBadge(false);
 function nrIcon(i){if(!BIGZ())return nrDot();const s=D.stations[i],me=myPos();let min=walkMin(i),est='';
  if(min==null){if(!WG)loadWalk();est='~';min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.3/WALK_V)):null}
  return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min==null?'':est+min+' min')+'</div>'})}
@@ -637,7 +637,9 @@ function favNearIcon(i){if(!BIGZ())return null;const min=walkMin(i);if(min==null
 // Druh značky zastávky pro všechny filtry: sel, gold (oblíbená do 20 min pěšky), star, walk (štítek s minutami), dot, off (tlumená).
 // Štítky s minutami jsou obecné: u zastávek do 5 min pěšky, po přiblížení do 10 a 15 min, jen kolik se jich vejde bez překrývání
 // (nejbližší mají přednost). Ve V okolí je mají vždy všechny okolní zastávky.
-const STARI=()=>L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[32,32]:[18,18]});
+// značky oblíbených/okolních zastávek (styl 4 zvolený uživatelem): zlatý čtvereček s hvězdičkou / černé kolečko s chodcem, velikost 16 px, aby je vůz při přejetí celé zakryl
+const stopBadge=fav=>L.divIcon({className:'hitw',iconSize:TOUCH?[32,32]:[18,18],html:`<div style="width:16px;height:16px;border-radius:${fav?'4px':'50%'};background:${fav?'#ffb800':'#1a1a1a'};border:1.5px solid #fff;box-sizing:border-box;display:grid;place-items:center;box-shadow:0 1px 2px #0006">${fav?'<svg width="10" height="10" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#fff" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/></svg>':'<svg width="10" height="10" viewBox="2 2 18 20">'+WALK+'</svg>'}</div>`});
+const STARI=()=>stopBadge(true);
 let KIND=new Map();
 function stopKinds(){const z=map.getZoom(),K=new Map(),lim=z<14.5?5:z<15.5?10:15,sz=map.getSize(),boxes=[];
  if(!WG&&myPos())loadWalk();const wm=i=>WG?walkMin(i):null;
