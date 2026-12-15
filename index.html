@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215144214">
+<meta name="build" content="20261215145328">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -197,7 +197,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .wform input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .wq{grid-column:1/-1;display:flex;gap:6px}.wq button{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:14px;font-weight:600}
 .wgo{grid-column:1/-1;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
-.vi{position:relative}.vi.plan>svg{filter:saturate(.4) brightness(1.08)}
+.vi{position:relative}.vi.plan>svg{filter:none}
 .vi svg{display:block}
 /* vozy se mezi sekundovými kroky posouvají plynule; při zoomu bez animace */
 .leaflet-marker-icon.vm{transition:transform 1s linear}.nozt .leaflet-marker-icon.vm,.leaflet-zoom-anim .leaflet-marker-icon.vm{transition:none}
@@ -814,7 +814,8 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  const nF=[f[0],f[1],0],nR=[r[0],r[1],0];
  const hex=(o.body||o.c).replace('#',''),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
  const sh=k=>'rgb('+rgb.map(v=>Math.round(Math.min(255,v*k))).join(',')+')',tint=w=>'rgb('+rgb.map(v=>Math.round(v+(255-v)*w)).join(',')+')';
- const light=n=>{const l=[-.45,-.35,.82];return .5+.42*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
+ // boky jen mírně stínované, aby vůz měl barvu linky (dříve oranžová vypadala hnědě / krémově)
+ const light=n=>{const l=[-.45,-.35,.82];return .76+.24*Math.max(0,n[0]*l[0]+n[1]*l[1]+n[2]*l[2])};
  const poly=(pts,fill,extra='')=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${fill}" ${extra}/>`;
  const out=[],L2=L/2,W2=W/2,R=3.1,glass='#1b2530',glassHi='#3d5466';
  // tmavý režim: kužel světla z předních světel na zem a červená záře za vozem
@@ -830,7 +831,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
   pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
   for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
   for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
-  out.push(poly(lo.slice(0,-1).concat(up.slice(0,-1)),o.outline,`stroke="${o.outline}" stroke-width="${3.2*S}" stroke-linejoin="round"`))}
+  out.push(poly(lo.slice(0,-1).concat(up.slice(0,-1)),o.dash?'none':o.outline,o.dash?`stroke="${o.dash}" stroke-width="${1.6*S}" stroke-dasharray="${2.6*S} ${1.8*S}" stroke-linejoin="round"`:`stroke="${o.outline}" stroke-width="${3.2*S}" stroke-linejoin="round"`))}
  // boční stěna: s = -1 levá, +1 pravá (dveře vpravo)
  const side=s=>{const b=s*W2,n=[nR[0]*s,nR[1]*s,0];if(!vis(n))return;
   // kola (za stěnou dole)
@@ -860,7 +861,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  {const fv=vis(nF),bv=vis([-nF[0],-nF[1],0]),gk=dk?1:.62;
   if(fv)for(const b of [-W2+1.6,W2-1.6]){const c=P(L2+.3,b,2.8);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${4.2*S*gk}" fill="url(#${id}w)"/>`)}
   if(bv)for(const b of [-W2+1.4,W2-1.4]){const c=P(-L2-.3,b,3);out.push(`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${3.4*S*gk}" fill="url(#${id}r)"/>`)}}
- out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],tint(.22),'stroke="#ffffff99" stroke-width="'+(.6*S)+'" stroke-linejoin="round"'));
+ out.push(poly([P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)],tint(.05),'stroke="#ffffff99" stroke-width="'+(.6*S)+'" stroke-linejoin="round"'));
  // obrys boků (bílý, aby vůz byl vidět na tmavé mapě)
  const hull=[...glowPts,P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0),P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)];
  if(tr){// střešní kryt a sběrače
@@ -879,7 +880,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
 const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 // štítek vozu stojícího na konečné: barevné číslo linky dalšího spoje + čas odjezdu
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff'});
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048')});
  // zpoždění: červený štítek s přesýpacími hodinami u rohu vozu; velikost podle přiblížení, „min“ až od z15
  const zt=dlTier(),badge=dl!=null&&Math.round(dl)>=1&&dl<180?`<span class="vd z${zt}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/><path d="M9.5 19.8 12 17.6l2.5 2.2z" fill="currentColor"/></svg></i><b>+${Math.round(dl)}</b>${zt>0?'<small>min</small>':''}</span>`:'';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
