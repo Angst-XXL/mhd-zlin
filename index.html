@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215141028">
+<meta name="build" content="20261215143424">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -898,7 +898,7 @@ let mapLine=null,showAll=false; // linka vybraná v okénku na mapě; showAll = 
 function viewLine(){const t=stack.at(-1);if(t.v==='stop')return t.lines&&t.lines.length===1?t.lines[0]:null;if(t.v==='line')return t.i;if(t.v==='trip')return D.trips[t.i][0];return null}
 function lineFilter(){return mapLine??(showAll?null:viewLine())}
 // sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
-function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
+function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&miniOn&&favs.includes(t.i))return null;if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
 function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();popRefresh()}
 function syncLf(){const fs=favStopMode(),r=fs?null:lineSet(),el=$('#lf'),mm=!fs&&r==null&&miniMode();if(!fs&&r==null&&!mm)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML=fs?lfStop(fs):r?'Jen '+r.map(badge).join(' '):'Oblíbené zastávky · moje linky'}}
 function lfDests(fs){const m=new Map();if(fs.pl==null)return m;for(const [i,k] of byStop[fs.i]||[]){const tr=D.trips[i];if(fs.lines&&fs.lines.length&&!fs.lines.includes(tr[0]))continue;const pl=P(tr)[0];if(pl[k]!==fs.pl||k===pl.length-1)continue;if(!m.has(tr[0]))m.set(tr[0],new Map());const c=m.get(tr[0]),d=dest(i);c.set(d,(c.get(d)||0)+1)}for(const [l,c] of m)m.set(l,[...c].sort((x,y)=>y[1]-x[1])[0][0]);return m}
@@ -920,7 +920,8 @@ function atEndFor(at,i,sh,v){const tr=D.trips[i];if(!at.starts||!at.starts.has(t
  if(v&&v.park)return true;const w=v?vehPos(i,sh):null;return !!w&&w.stop===pl.length-1}
 function favTrips(){const m=new Map();for(const si of favs)stopTrips(si,favL(si),favP(si),m);return m}
 // otevřená oblíbená zastávka z panelu: vozy jejích uložených linek a směru
-function favStopMode(){const t=stack.at(-1);return t.v==='stop'&&favs.includes(t.i)&&mapLine==null&&!showAll?t:null}
+// okénko Odjezdy z oblíbených má přednost: když je otevřené, platí jeho směry (oblíbená zastávka z panelu ho nepřebije)
+function favStopMode(){const t=stack.at(-1);return t.v==='stop'&&favs.includes(t.i)&&mapLine==null&&!showAll&&!miniOn?t:null}
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
  // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
@@ -1295,7 +1296,7 @@ $('#view').addEventListener('click',e=>{
   if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
   if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();drawVehicles();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
- else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl)}render();applyFilter()}
+ else if(a==='pl'){top.pl=i===''?null:+i;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl);renderMini()}render();applyFilter();drawVehicles()}
 });
 // hledání je v liště nahoře; psaní odkudkoli vrátí panel na úvodní obrazovku s výsledky
 $('#q').addEventListener('input',e=>{stack[0].q=e.target.value;if(stack.at(-1).v!=='home'){stack.length=1;mapLine=null;showAll=false;$('#view').scrollTop=0;syncMap(false);drawVehicles()}render();fitSearch()});
