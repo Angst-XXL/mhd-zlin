@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215125559">
+<meta name="build" content="20261215130008">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -854,6 +854,7 @@ function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null,r=dl==null?null:Math.round(dl);
  const st=dl==null?`<span class="vs">${RT.ok?'Bez živých dat, poloha podle jízdního řádu':'Poloha podle jízdního řádu'}</span>`:r>=1?`<span class="vs late">Zpoždění ${r} min</span>`:r<=-1?`<span class="vs early">Napřed o ${-r} min</span>`:'<span class="vs early">Jede včas</span>';
+ if(v&&v.park)return `<h3>${badge(tr[0])} stojí na konečné</h3><div class="vline"><span class="vs">Další spoj zatím neznámý</span></div><div class="h">Přijel jako spoj → ${esc(dest(i))}</div>${v.label?`<div class="h">Vůz ${esc(v.label)}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
  return `<h3>${badge(tr[0])} → ${esc(dest(i))}</h3>${vehBand(i,sh)}<div class="vline">${st}</div>${v&&v.label?`<div class="h">Vůz ${esc(v.label)}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
 }
 // vozy na mapě respektují vybranou linku (filtr v zastávce, detail linky nebo spoje)
@@ -1063,7 +1064,7 @@ function favsView(top){
 }
 function tripView(top){
  const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
- const dl0=!fut&&top.s===0?delayAt(i,Math.max(0,vehStop(i,top.s))):null;
+ const dl0=!fut&&top.s===0&&!(v&&v.park)?delayAt(i,Math.max(0,vehStop(i,top.s))):null;
  return `${backBtn}<div class="hd">${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd ${hm(tr[3]+top.s)} z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0)}</p></div></div>${fut?'':vehBand(i,top.s)}
  ${(()=>{top._cur=fut?-1:vehStop(i,top.s);const w=fut?null:vehPos(i,top.s);top._mv=w&&w.stop<0&&top._cur>0?Math.min(1,Math.max(0,w.f-(top._cur-1))):null;return ''})()}<ol class="tl" style="--c:${lcv(tr[0])}">${p.map((pl,k)=>{const cur=top._cur,nf=cur-1;
   // projeté zastávky mezi první a aktuální se sbalí do jednoho řádku
@@ -1142,7 +1143,7 @@ function bandData(i,sh){const w=vehPos(i,sh);if(!w)return null;
  // pět míst: výchozí ··· předchozí ─ příští ─ další ··· konečná (výchozí a konečná jen když nejsou mezi třemi)
  const fr=st?1:Math.min(1,Math.max(0,w.f-a)),x=st?50:27.78+fr*22.22,L0=a>=0?27.78:50,R0=b<n?72.22:50,hasO=a>0,hasT=b<n-1;
  const nm=j=>j>=0&&j<n?esc(stName(stOf(p[j]))):'';
- const sub=st?(mid===0?(m>0?`stojí · odjezd za ${m} min`:'stojí · odjíždí'):mid===n-1?'stojí na konečné':'stojí na zastávce'):m<=0?(fr<.8?'za 1 min':'přijíždí'):`za ${m} min`;
+ const sub=st?(mid===0?(m>0?`stojí · odjezd za ${m} min`:'stojí · odjíždí'):mid===n-1?(RT.ok&&sh===0&&RT.vp.get(D.tids[i])?.park?'na konečné · další spoj zatím neznámý':'stojí na konečné'):'stojí na zastávce'):m<=0?(fr<.8?'za 1 min':'přijíždí'):`za ${m} min`;
  const sig=mid+'|'+sub+'|'+w.live;
  return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt">${hasO?`<s class="${a>1?'gap':''}" style="left:9.26%;right:72.22%"></s><i class="e" style="left:9.26%"></i>`:''}${hasT?`<s class="${b<n-2?'gap':''}" style="left:72.22%;right:9.26%"></s><i class="e" style="left:90.74%"></i>`:''}<s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:27.78%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:72.22%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span class="e">${hasO?nm(0):''}</span><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span><span class="e">${hasT?nm(n-1):''}</span></div></div>`}}
 // každou sekundu: zelená tečka na osách zastávek (bublina vozu, hlavička trasy) a v seznamu zastávek plynule popojede;
