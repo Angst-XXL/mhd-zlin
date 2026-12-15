@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215101841">
+<meta name="build" content="20261215103529">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -195,11 +195,15 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .wform input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .wq{grid-column:1/-1;display:flex;gap:6px}.wq button{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:14px;font-weight:600}
 .wgo{grid-column:1/-1;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
-.vi{position:relative}.vi.plan{filter:saturate(.4) brightness(1.08)}
+.vi{position:relative}.vi.plan>svg{filter:saturate(.4) brightness(1.08)}
 .vi svg{display:block}
 /* vozy se mezi sekundovými kroky posouvají plynule; při zoomu bez animace */
 .leaflet-marker-icon.vm{transition:transform 1s linear}.nozt .leaflet-marker-icon.vm,.leaflet-zoom-anim .leaflet-marker-icon.vm{transition:none}
-.vd{position:absolute;top:-6px;right:-10px;background:var(--red);color:#fff;font:800 11px/1 Archivo,sans-serif;border-radius:8px;padding:2px 4px;border:1.5px solid #fff}
+.vd{position:absolute;top:-8px;right:-14px;display:flex;align-items:center;gap:1px;height:18px;padding:0 5px 0 0;border-radius:5px;background:#e30613;color:#fff;font:800 11px/1 Archivo,sans-serif;border:2px solid var(--bg);box-shadow:0 1px 3px #0005;white-space:nowrap}
+.vd i{display:grid;place-items:center;width:18px;height:18px;margin:-2px 2px -2px -2px;border-radius:50%;background:#fff;color:#e30613;border:2px solid #e30613;box-sizing:border-box}.vd i svg{width:10px;height:10px}
+.vd small{font-size:9px;font-weight:700;margin-left:1px}
+.vd.z1{height:20px;font-size:12px;right:-22px}.vd.z1 i{width:20px;height:20px}.vd.z1 i svg{width:11px;height:11px}
+.vd.z2{height:22px;font-size:13.5px;right:-26px;top:-10px;border-radius:6px}.vd.z2 i{width:22px;height:22px}.vd.z2 i svg{width:12px;height:12px}.vd.z2 small{font-size:10px}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
 .vband{margin:10px 0 8px;max-width:460px}.leaflet-tooltip .vband{min-width:330px}.hd .vband{margin:10px 0 2px}
 .vbt{position:relative;height:18px}.vbt s.gap{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}.vbt i.e{width:10px;height:10px;top:4px;margin-left:-5px;border-width:2.5px}
@@ -609,7 +613,7 @@ function drawStops(){
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:TOUCH,keyboard:false});m._side='r';if(TOUCH)m._lbl.on('click',()=>m.fire('click'));
  });
- map.on('zoomend',applyFilter);map.on('moveend',()=>{if(map.getZoom()>=14)applyFilter()});applyFilter();
+ map.on('zoomend',applyFilter);map.on('zoomend',()=>{if(vehLayer)drawVehicles()});map.on('moveend',()=>{if(map.getZoom()>=14)applyFilter()});applyFilter();
 }
 // volná viditelná část mapy (souřadnice mapy): bez nadpisu, filtrů, štítků, tlačítek vpravo, spodního panelu a okénka odjezdů
 function freeRect(){const mr=$('#map').getBoundingClientRect(),sz=map.getSize();let top=10,bottom=sz.y-10,left=10,right=sz.x-66;
@@ -819,8 +823,10 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  return {svg:`<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${defs.length?'<defs>'+defs.join('')+'</defs>':''}${out.join('')}</svg>`,w:Math.round(w),h:Math.round(h),ax:Math.round(-x0),ay:Math.round(-y0)};
 }
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
+const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function vehIcon(ri,live,dl,hd){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff'});
- const badge=dl!=null&&dl>=2&&dl<180?`<span class="vd">+${Math.round(dl)}</span>`:'';
+ // zpoždění: červený štítek s hodinami u rohu vozu; velikost podle přiblížení, „min“ až od z15
+ const zt=dlTier(),badge=dl!=null&&dl>=2&&dl<180?`<span class="vd z${zt}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>+${Math.round(dl)}</b>${zt>0?'<small>min</small>':''}</span>`:'';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
@@ -849,7 +855,7 @@ function drawVehicles(){
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null;
   let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
-  if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd+(isDark()?'d':'');
+  if(!pos)continue;const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&dl>=2?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier();
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd),zIndexOffset:v?600:500,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
