@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215211908">
+<meta name="build" content="20261215212619">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -873,8 +873,9 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
   for(const b of [-1.6,1.6]){const p0=P(-1,b,H+.6),p1=P(-L2+1,b,H+6.5);out.push(`<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#fff" stroke-width="${2.6*S}" stroke-linecap="round"/><path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#1d2026" stroke-width="${1.2*S}" stroke-linecap="round"/>`);hull.push(p1)}}
  else{// klimatizace na střeše autobusu
   out.push(poly([P(-4,-W2+2.2,H),P(5,-W2+2.2,H),P(5,W2-2.2,H),P(-4,W2-2.2,H)],sh(.85)))}
- // číslo linky na střeše (nepootočené, kvůli čitelnosti)
- const c=P(tr?L2*.38:L2*.1,0,H),n=String(o.n),bw=(n.length>2?18:n.length>1?13.5:10)*S;
+ // číslo linky nad vozem se „stopkou“ ke středu střechy (volba uživatele 15. 12.), nepootočené kvůli čitelnosti
+ const r0=P(0,0,H),c=[r0[0],r0[1]-19*S],n=String(o.n),bw=(n.length>2?18:n.length>1?13.5:10)*S;
+ out.push(`<path d="M${r0[0].toFixed(1)} ${r0[1].toFixed(1)}L${c[0].toFixed(1)} ${(c[1]+5.5*S).toFixed(1)}" stroke="${o.outline||'#fff'}" stroke-width="${3*S}" stroke-linecap="round"/><path d="M${r0[0].toFixed(1)} ${r0[1].toFixed(1)}L${c[0].toFixed(1)} ${(c[1]+5.5*S).toFixed(1)}" stroke="${o.c}" stroke-width="${1.4*S}" stroke-linecap="round"/><circle cx="${r0[0].toFixed(1)}" cy="${r0[1].toFixed(1)}" r="${1.8*S}" fill="${o.c}" stroke="${o.outline||'#fff'}" stroke-width="${.8*S}"/>`);
  out.push(`<rect x="${(c[0]-bw/2).toFixed(1)}" y="${(c[1]-5.5*S).toFixed(1)}" width="${bw.toFixed(1)}" height="${11*S}" rx="${2.6*S}" fill="${o.blk?(dk?'#fff':'#111'):o.c}" stroke="${o.blk&&dk?'#111':'#fff'}" stroke-width="${1.4*S}"/><text x="${c[0].toFixed(1)}" y="${(c[1]+3.6*S).toFixed(1)}" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="900" font-size="${10*S}" fill="${o.blk?(dk?'#111':'#fff'):o.tc}">${n}</text>`);
 
  // zpoždění: barevná čárka pod číslem linky (o.dc), škála zvolená uživatelem
