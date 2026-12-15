@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215211543">
+<meta name="build" content="20261215211908">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -893,7 +893,7 @@ function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
 const HGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/></svg>';
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dd:dl!=null&&Math.round(dl)>=1&&dl<180&&dlTier()<2}); // číslo linky v barvě linky; zpoždění = červená tečka u čísla, minuty v okénku vozu
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),}); // číslo linky v barvě linky; zpoždění jen ve štítku vozu od z16 (tečku uživatel nechce)
  const badge='';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 // vůz stojí na konečné: stejná informace jako v okénku na PC, na mobilu po klepnutí na vůz v panelu
