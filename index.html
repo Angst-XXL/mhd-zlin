@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215133132">
+<meta name="build" content="20261215134109">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -788,8 +788,9 @@ function schedPos(i,shift,now){
 }
 let vehMarkers={};
 // směr jízdy (stupně, 0 = sever) podle trasy spoje v místě, kde vůz je
-function headingAt(i,sh,pos){
+function headingAt(i,sh,pos,dk){
  const tr=D.trips[i],pt=P(tr),k=Math.max(1,vehStop(i,sh));
+ if(dk!=null&&pt[1]>=0){const end=D.shapes[pt[1]].at(-1)[2],d0=Math.max(0,Math.min(dk,end-30));const a=atDist(pt[1],d0),b=atDist(pt[1],d0+30),dx=(b[1]-a[1])*Math.cos(a[0]*Math.PI/180),dy=b[0]-a[0];return dx||dy?(Math.atan2(dx,dy)*180/Math.PI+360)%360:null}
  const brg=(a,b)=>{const dx=(b[1]-a[1])*Math.cos(a[0]*Math.PI/180),dy=b[0]-a[0];return dx||dy?(Math.atan2(dx,dy)*180/Math.PI+360)%360:null};
  if(pt[1]<0){const p=D.plats[pt[0][Math.min(k,pt[0].length-1)]];return brg(pos,[p[1],p[2]])}
  const S=D.shapes[pt[1]],lo=pt[2][k-1]-80,hi=(pt[2][k]??S.at(-1)[2])+80,c=Math.cos(pos[0]*Math.PI/180);let best=1e18,bd=null;
@@ -922,7 +923,7 @@ function drawVehicles(){
  if(!showVeh||offMode()){vehLayer.clearLayers();vehLayer.remove();vehMarkers={};$('#lf').hidden=true;return}
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
- const now=nowMin(),live=new Set();
+ const now=nowMin(),live=new Set(),pq=parkQueue();
  const fs=favStopMode(),lf=fs?null:lineSet(),at=fs?stopTrips(fs.i,fs.lines,fs.pl):!lf&&miniMode()?favTrips():null;
  for(const [i,sh] of dayTrips()){
   if(lf&&!lf.includes(D.trips[i][0]))continue;
@@ -934,7 +935,8 @@ function drawVehicles(){
   const nxp=v&&v.park?parkNext(i):null,dw=nxp!=null?nowMin()-D.trips[nxp][3]:0;
   const dl=v&&v.park?(dw>=1?dw:null):sh!==0||wst===nn-1?null:wst===0?(nowMin()-tr[3]>=1?nowMin()-tr[3]:null):delayAt(i,Math.max(0,vehStop(i,sh)));
   let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
-  if(!pos)continue;const pk=v&&v.park?parkTag(i):'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
+  if(pq.has(i)&&v&&v.park)pos=atDist(P(tr)[1],pq.get(i));
+  if(!pos)continue;const pk=v&&v.park?parkTag(i):'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk),zIndexOffset:v?600:500,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
@@ -943,16 +945,15 @@ function drawVehicles(){
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  for(const k in vehMarkers)if(!live.has(k)){vehLayer.removeLayer(vehMarkers[k]);delete vehMarkers[k]}
- spreadVehicles();
  markSel();followTick();
 }
-// vozy na stejném místě (např. několik na točně) se rozestoupí vedle sebe, aby byl vidět každý
-function spreadVehicles(){const z=map.getZoom(),R=Math.max(24,...Object.values(vehMarkers).slice(0,1).map(m=>{const e=m.getElement();const v=e&&e.querySelector('svg');return v?v.getBoundingClientRect().width*.9:24})),ks=Object.keys(vehMarkers).sort(),pts=ks.map(k=>map.project(vehMarkers[k].getLatLng(),z)),used=new Set();
- for(let a=0;a<ks.length;a++){if(used.has(a))continue;const g=[a];
-  for(let b=a+1;b<ks.length;b++)if(!used.has(b)&&g.some(j=>pts[j].distanceTo(pts[b])<R))g.push(b);
-  if(g.length<2)continue;g.forEach(j=>used.add(j));
-  const c=g.reduce((s,j)=>s.add(pts[j]),L.point(0,0)).divideBy(g.length);
-  g.forEach((j,n)=>{const off=(n-(g.length-1)/2)*(R+4);vehMarkers[ks[j]].setLatLng(map.unproject(L.point(c.x+off,c.y),z))})}}
+// více vozů stojících na téže konečné: zůstanou na trase, seřadí se za sebou po své trase (i po oblouku kulaté točny,
+// natočené podle ní; první přijetý vpředu), nikdy ne bokem. Vrací Map: spoj -> vzdálenost na trase
+function parkQueue(){const out=new Map();if(!RT.ok)return out;const groups=new Map();
+ for(const [t,v] of RT.vp){if(!v.park)continue;const i=tidIx(t);if(i==null)continue;const st=stOf(P(D.trips[i])[0].at(-1));if(!groups.has(st))groups.set(st,[]);groups.get(st).push([i,(parked[t]||{}).since||0])}
+ const z=map.getZoom(),c=map.getCenter(),mpp=40075016*Math.cos(c.lat*Math.PI/180)/(256*2**z),e=Object.values(vehMarkers)[0]?.getElement(),sv=e&&e.querySelector('svg'),gap=(sv?sv.getBoundingClientRect().width:30)*.85*mpp;
+ for(const g of groups.values()){if(g.length<2)continue;g.sort((a,b)=>a[1]-b[1]);g.forEach(([i],n)=>{const pt=P(D.trips[i]);if(n&&pt[1]>=0)out.set(i,Math.max(0,pt[2][pt[2].length-1]-n*gap))})}
+ return out}
 // vybraný vůz (otevřený spoj nebo okénko) má pulzující zelený kruh a je navrchu
 let selVeh=null;
 // sledování vozu: mapa se posouvá s vybraným vozem; ruční posun mapy sledování vypne
