@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215215850">
+<meta name="build" content="20261215221345">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -265,6 +265,8 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .leaflet-tooltip.tip::before{display:none}
 .leaflet-tooltip-pane{z-index:700}
 .leaflet-tooltip.tip{z-index:700}
+.sband{display:flex;align-items:center;gap:8px;margin:-12px -14px 8px;padding:8px 14px;border-radius:14px 14px 0 0;background:#1a1a1a;color:#fff;font:800 13px/1 system-ui,sans-serif}.sband.fav{background:#ffb800;color:#1a1a1a}.sband{flex-wrap:wrap;row-gap:5px}.sband>span{white-space:nowrap}.sband .st{font-size:15px}.sband i{font-style:normal;opacity:.5}.sband .wk{display:inline-flex;align-items:center;gap:3px}.sband svg{width:14px;height:14px}
+.tpop .leaflet-popup-content:has(.sband){margin:0;padding:0 16px 14px}.tpop .sband{margin:0 -16px 10px;padding:11px 40px 11px 16px;border-radius:16px 16px 0 0}.tpop:has(.sband:not(.fav)) .leaflet-popup-close-button{color:#fff}.tpop:has(.sband) .pfresh{top:50px;right:16px}
 .tip h3{margin:0 0 2px;font-size:17px;line-height:1.2;font-weight:800}
 .tip .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
 .tip .b{min-width:30px;height:24px;font-size:13px}
@@ -1039,7 +1041,10 @@ function minLabel(d){if(when)return `<span class="min">${hm(d.e)}</span>`;const 
 function depTime(d){if(when)return `<b>${hm(d.e)}</b>`;const m=Math.round(d.e-nowMin());return `<b>${hm(d.e)}</b>${m<=0?' <span class="in now">teď</span>':m<60?` <span class="in">za ${m} min</span>`:''}`}
 function tipHTML(si,pf){
  const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si,null,pf).slice(0,6),soon=new Set(departures(si,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
- return `<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">+${Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
+ // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
+ const fv=favs.includes(si),wm=walkMin(si),wk=wm!=null&&wm<=NEAR_MIN?wm:null;
+ const band=fv||wk!=null?`<div class="sband${fv?' fav':''}">${fv?'<span class="st">★</span> Oblíbená zastávka':''}${fv&&wk!=null?'<i>·</i>':''}${wk!=null?`<span class="wk">${WALKI}${wk} min pěšky</span>`:''}</div>`:'';
+ return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">+${Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas odjezdu včetně zpoždění':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
