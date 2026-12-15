@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215091431">
+<meta name="build" content="20261215092240">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -572,11 +572,25 @@ const pillH=(lead,txt,bg,fg)=>'<div style="display:flex;align-items:center;gap:3
 // oblíbená zastávka do 20 min pěšky: zlatý štítek s hvězdičkou a minutami (ve V okolí i v Oblíbených)
 function favNearIcon(i){const min=walkMin(i);if(min==null){if(!WG)loadWalk();return null}if(min>20)return null;const t=min+' min';
  return L.divIcon({className:'',iconSize:[60,24],iconAnchor:[10,12],html:pillH(STARP.replace('#ffb800','#fff'),t,'#ffb800','#1a1a1a')})}
-// Všechny: střídmě – hvězdička u oblíbených (zlatý štítek do 20 min pěšky), tmavý štítek s minutami jen u zastávek do 5 min pěšky
+// Druh značky zastávky pro všechny filtry: sel, gold (oblíbená do 20 min pěšky), star, walk (štítek s minutami), dot, off (tlumená).
+// Štítky s minutami jsou obecné: u zastávek do 5 min pěšky, po přiblížení do 10 a 15 min, jen kolik se jich vejde bez překrývání
+// (nejbližší mají přednost). Ve V okolí je mají vždy všechny okolní zastávky.
 const STARI=()=>L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]});
-function allKind(i){if(favs.includes(i)){const m=WG?walkMin(i):null;return m!=null&&m<=20?'gold':'star'}const m=WG?walkMin(i):null;return m!=null&&m<=5?'walk':null}
-function allIcon(i){if(!WG&&myPos())loadWalk();const k=allKind(i);return k==='gold'?favNearIcon(i):k==='star'?STARI():k==='walk'?nrIcon(i):dot(false)}
-const dotHi=i=>(favs.includes(i)&&favNearIcon(i))||(filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i)),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
+let KIND=new Map();
+function stopKinds(){const z=map.getZoom(),K=new Map(),lim=z<14.5?5:z<15.5?10:15,sz=map.getSize(),boxes=[];
+ if(!WG&&myPos())loadWalk();const wm=i=>WG?walkMin(i):null;
+ const box=i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);return [p.x-12,p.y-13,p.x+58,p.y+13]},hit=a=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+ stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i);let k;
+  if(i===selStop)k='sel';
+  else if(on&&favs.includes(i)){const w=wm(i);k=w!=null&&w<=20?'gold':filt==='near'?'walk':'star'}
+  else if(on&&filt==='near')k='walk';
+  else k=on?'dot':'off';
+  K.set(i,k);if(k==='gold'||k==='walk')boxes.push(box(i))});
+ if(WG&&myPos()){const c=[];K.forEach((k,i)=>{if(k!=='dot'&&k!=='off')return;const w=wm(i);if(w!=null&&w<=lim)c.push([w,i])});
+  c.sort((a,b)=>a[0]-b[0]);for(const [,i] of c){const b=box(i);if(b[2]<-50||b[0]>sz.x+50||b[3]<-50||b[1]>sz.y+50||hit(b))continue;boxes.push(b);K.set(i,'walk')}}
+ return KIND=K}
+function kindIcon(i,k){return k==='sel'?dot(true):k==='gold'?(favNearIcon(i)||STARI()):k==='star'?STARI():k==='walk'?nrIcon(i):k==='dot'?dot(false):dotOff()}
+const dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
@@ -614,21 +628,24 @@ function placeTip(e){
  t.options.direction=dir;t.options.offset=L.point(base[0]+dx,base[1]+dy);t.update();
 }
 // popisky zastávek: vpravo, vlevo, nad nebo pod tečkou; překrývající se popisek se vynechá
-const lblIcon=(i,side)=>{const tf={r:'translate(10px,-50%)',l:'translate(calc(-100% - 10px),-50%)',t:'translate(-50%,calc(-100% - 9px))',b:'translate(-50%,9px)'}[side];
+const lblIcon=(i,side)=>{const tf={r:'translate(10px,-50%)',l:'translate(calc(-100% - 10px),-50%)',t:'translate(-50%,calc(-100% - 9px))',b:'translate(-50%,9px)',pt:'translate(-12px,calc(-100% - 15px))',pb:'translate(-12px,15px)',pl:'translate(calc(-100% - 14px),-50%)'}[side];
  return L.divIcon({className:'',html:`<div class="lbl" style="transform:${tf}">${esc(stName(i))}</div>`,iconSize:[0,0]})};
 const lblMeasure=document.createElement('canvas').getContext('2d');
 function placeLabels(cand){
  lblMeasure.font='700 12px Archivo,sans-serif';
- const boxes=[],sz=map.getSize(),hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+ const boxes=[],sz=map.getSize(),hit=(a,me)=>boxes.some(b=>b.o!==me&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  // tečky zastávek jsou překážky
  // u V okolí je překážkou celý štítek s minutami (vede od zastávky doprava)
- cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]),pill=(filt==='near'||(filt==='fav'&&WG&&walkMin(i)!=null&&walkMin(i)<=20)||(filt==='all'&&/gold|walk/.test(allKind(i)||'')))&&i!==selStop&&inFilter(i);boxes.push(pill?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-6,p.y-6,p.x+6,p.y+6])});
+ cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]),pill=/gold|walk/.test(KIND.get(i)||'');const bx=pill?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-6,p.y-6,p.x+6,p.y+6];bx.o=i;boxes.push(bx)});
  const order=[...cand].sort((a,b)=>(b===selStop)-(a===selStop)||byStop[b].length-byStop[a].length);
  for(const i of order){
   const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);if(p.x<-50||p.y<-50||p.x>sz.x+50||p.y>sz.y+50)continue;
   const w=lblMeasure.measureText(stName(i)).width+4,h=15;
-  const opts={r:[p.x+9,p.y-h/2,p.x+9+w,p.y+h/2],l:[p.x-9-w,p.y-h/2,p.x-9,p.y+h/2],t:[p.x-w/2,p.y-9-h,p.x+w/2,p.y-9],b:[p.x-w/2,p.y+9,p.x+w/2,p.y+9+h]};
-  const side=['r','l','t','b'].find(k=>!hit(opts[k]));if(!side)continue;
+  // zastávka se štítkem s minutami: název nad štítkem, pod ním nebo vlevo (vlastní štítek nepřekáží)
+  const pill=/gold|walk/.test(KIND.get(i)||'');
+  const opts=pill?{pt:[p.x-12,p.y-15-h,p.x-12+w,p.y-15],pb:[p.x-12,p.y+15,p.x-12+w,p.y+15+h],pl:[p.x-14-w,p.y-h/2,p.x-14,p.y+h/2]}
+   :{r:[p.x+9,p.y-h/2,p.x+9+w,p.y+h/2],l:[p.x-9-w,p.y-h/2,p.x-9,p.y+h/2],t:[p.x-w/2,p.y-9-h,p.x+w/2,p.y-9],b:[p.x-w/2,p.y+9,p.x+w/2,p.y+9+h]};
+  const side=Object.keys(opts).find(k=>!hit(opts[k],i));if(!side)continue;
   boxes.push(opts[side]);const m=stopMarkers[i];
   if(m._side!==side){m._lbl.setIcon(lblIcon(i,side));m._side=side}
   labelLayer.addLayer(m._lbl);
@@ -643,16 +660,17 @@ function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.
 function applyFilter(){
  const z=map.getZoom(),cand=[],split=z>=15;labelLayer.clearLayers();
  if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
- stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
-  m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?allIcon(i):dotHi(i));
+ const K=stopKinds();
+ stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop,k=K.get(i),hl=k==='gold'||k==='star'||k==='walk';
+  m.setIcon(kindIcon(i,k));
   // zvýrazněné zastávky (hvězdička, minuty pěšky) nad vozy, aby je vozy nezakryly
-  m.setZIndexOffset(sel?1000:on?(filt==='all'&&!allKind(i)?100:700):0);
+  m.setZIndexOffset(sel?1000:hl?700:on?100:0);
   // náhled odjezdů po najetí myší u všech zastávek
   const tip=HOVER;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
   if(!tip&&m.getTooltip())m.unbindTooltip();
-  if(z>=16||(on&&(filt!=='all'||allKind(i))&&z>=14))cand.push(i);
-  const sp=split&&on&&((filt==='all'&&!allKind(i))||sel)?stPlats(i):[];
+  if(z>=16||(hl&&z>=14))cand.push(i);
+  const sp=split&&(k==='dot'||sel)?stPlats(i):[];
   if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
    sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?1000:100);platLayer.addLayer(pm)})}
   else{m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
