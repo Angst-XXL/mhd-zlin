@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215152104">
+<meta name="build" content="20261215152540">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1386,7 +1386,7 @@ document.addEventListener('click',async e=>{
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(lineSet()==null&&miniMode()&&mFoc()!=null&&!favStopMode()){setFocus(null);renderMini();drawVehicles()}else if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
- else if(b.dataset.m==='dir'){const i=+b.dataset.i;setFocus(i);showAll=false;if(b.dataset.p==='')delete favPl[i];else favPl[i]=+b.dataset.p;store.set('mhdzl-favpl',favPl);const t=stack.at(-1);if(t.v==='stop'&&t.i===i){t.pl=favP(i);t.lines=favL(i)}renderMini();render();applyFilter();drawVehicles()}else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
+ else if(b.dataset.m==='dir'){const i=+b.dataset.i;setFocus(i);showAll=false;if(b.dataset.p==='')delete favPl[i];else favPl[i]=+b.dataset.p;store.set('mhdzl-favpl',favPl);const t=stack.at(-1);if(t.v==='stop'&&t.i===i){t.pl=favP(i);t.lines=favL(i)}renderMini();render();applyFilter();drawVehicles()}else if(b.dataset.m==='trip'){const gh=b.closest('.mg')?.querySelector('.gh');if(gh){setFocus(+gh.dataset.i);showAll=false;renderMini()}openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
 // lupa: zapíná a vypíná spodní panel (mobil)
 $('#bShow').addEventListener('click',()=>{if(sheetH>0)setSheet(0);else sheetSmall()});
