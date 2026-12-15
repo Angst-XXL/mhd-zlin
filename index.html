@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215200415">
+<meta name="build" content="20261215201325">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -725,8 +725,8 @@ function applyFilter(){
  const K=stopKinds();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop,k=K.get(i),hl=k==='gold'||k==='star'||k==='walk';
   m.setIcon(kindIcon(i,k));
-  // zvýrazněné zastávky (hvězdička, minuty pěšky) nad vozy, aby je vozy nezakryly
-  m.setZIndexOffset(sel?1000:hl?700:on?100:0);
+  // vozy jsou vždy nad zastávkami (uživatel: vozy se všemi informacemi jsou důležitější)
+  m.setZIndexOffset(sel?400:hl?300:on?100:0);
   // náhled odjezdů po najetí myší u všech zastávek
   const tip=HOVER;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
@@ -734,7 +734,7 @@ function applyFilter(){
   if(z>=16||(hl&&z>=14))cand.push(i);
   const sp=split&&(k==='dot'||sel)?stPlats(i):[];
   if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
-   sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?1000:100);platLayer.addLayer(pm)})}
+   sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?400:100);platLayer.addLayer(pm)})}
   else{m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
  });
  placeLabels(cand);
@@ -957,7 +957,7 @@ function drawVehicles(){
   if(!pos)continue;const pk=v&&v.park?parkTag(i,dlTier()===2?v.label:null):(dlTier()===2&&v&&v.label?`<span class="vnm"><em>vůz</em>${esc(v.label)}</span>`:'');const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk));m._sig=sig;m._on=null}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk),zIndexOffset:v?600:500,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
    openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
@@ -993,7 +993,7 @@ let followHold=0; // během přiblížení (flyTo) sekundové posuny mapy počka
 function followTick(){if(!follow||Date.now()<followHold)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng(),undefined,'lin')}
 function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
-  if(m._on!==on){m._on=on;m.setZIndexOffset(on?3000:500)}}}
+  if(m._on!==on){m._on=on;m.setZIndexOffset(on?9000:5000)}}}
 
 // ---------- odjezdy ----------
 let byStop;
