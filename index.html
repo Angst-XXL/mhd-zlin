@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215095031">
+<meta name="build" content="20261215101841">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -702,11 +702,11 @@ function fitArea(f){
  const set=(f==='fav'?favs:near)||[];if(!set.length)return;
  const st=set.filter(i=>D.stations[i]).map(i=>[D.stations[i][1],D.stations[i][2]]),pts=st.slice();
  const me=f==='near'?myPos():null;if(me)pts.push(me);
- for(const k in vehMarkers){const ll=vehMarkers[k].getLatLng();if(st.some(p=>mDist(p,[ll.lat,ll.lng])<400))pts.push([ll.lat,ll.lng])}
  const F=freeRect(),sz=map.getSize();
  const bb=L.latLngBounds(pts),pTL=L.point(F.left+40,F.top+40),pBR=L.point(sz.x-F.right+40,sz.y-F.bottom+40);
- // o půl úrovně méně, než by se výběr právě vešel, ale nikdy pod klikatelný zoom
- map.options.zoomSnap=.5;const z=Math.min(16,map.getBoundsZoom(bb,false,pTL.add(pBR))-.5);
+ // o půl úrovně méně, než by se výběr právě vešel (víc okolní mapy); když by tím zoom klesl k úrovni filtru Všechny,
+ // ubere se okolí, aby výběr byl přiblížený víc než Všechny (aspoň o půl úrovně, pokud se vejde); nikdy pod klikatelný zoom
+ map.options.zoomSnap=.5;const fz=map.getBoundsZoom(bb,false,pTL.add(pBR)),z=Math.min(16,Math.max(fz-.5,Math.min(fz,TAPZ+.5)));
  map.once('moveend',()=>{map.options.zoomSnap=1});
  if(z<TAPZ){const p=myPos(),c=me||(p?st.reduce((a,b)=>mDist(b,p)<mDist(a,p)?b:a):st[0]);centerFree(c,TAPZ);return}
  map.flyToBounds(bb,{maxZoom:z,duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
