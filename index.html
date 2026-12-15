@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215222743">
+<meta name="build" content="20261215224816">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -90,7 +90,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .pdir{display:block;font-size:13px;font-weight:700;color:#00a05a;margin-top:2px}.row .n .pdir{display:inline;font-size:14px;margin-left:4px}
 /* směrové filtry vždy na jednom řádku (uživatel): krátké názvy, při nedostatku místa výpustka */
 .dirs{display:flex;flex-wrap:nowrap;gap:4px;margin:10px 0 4px;min-width:0}.dirs button{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 7px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
-.dirs button.oba{flex:none}.dirs.fit button{flex:none}.dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
+.dirs button.oba{flex:none}.dirs.s1{gap:3px}.dirs.s1 button{font-size:12px;padding:6px 5px}.dirs.s2 button{font-size:11px;padding:6px 4px}.dirs.fit button{flex:none}.dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
 .mini{position:absolute;left:12px;bottom:28px;z-index:650;width:max-content;min-width:min(320px,calc(100% - 24px));max-width:calc(100% - 80px);max-height:50vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:8px 10px 6px;font-size:14px}
 .mini .ms{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
 .mini .mg{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}.mini .mg+.mg{border-top:2px solid var(--line);margin-top:8px}.mini .mg.focus{padding-left:6px;padding-right:4px;background:rgba(42,125,225,.08);border-radius:8px}
@@ -1087,7 +1087,7 @@ function stopView(top){
  const deps=time?departures(i,refMin(),9999,ls,pf):[],gs=time?[]:groups(i,ls,pf),mo=top.more||(top.more={});
  const row=(d,inner)=>`<button class="row${inner?' grp':''}" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">`;
  return `${backBtn}<div class="hd"><div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div><button class="star" data-a="fav" aria-pressed="${fav}">${fav?'★ Oblíbená':'☆ Uložit'}</button></div>
- ${sp.length>1?`<div class="dirs" role="group" aria-label="Směr"><button data-a="pl" data-i="" aria-pressed="${pf==null}" class="oba">⇄ Oba</button>${sp.map(o=>`<button data-a="pl" data-i="${o.p}" aria-pressed="${pf===o.p}" title="${esc(o.label)}" data-v="${esc(JSON.stringify(dirVars(o,sp)))}">${esc(dirBtn(o,sp))}</button>`).join('')}</div>`:''}
+ ${sp.length>1?`<div class="dirs" role="group" aria-label="Směr"><button data-a="pl" data-i="" aria-pressed="${pf==null}" class="oba">⇄ Oba</button>${sp.map(o=>`<button data-a="pl" data-i="${o.p}" aria-pressed="${pf===o.p}" title="${esc(o.label)}" data-v="${esc(JSON.stringify(dirFull(o,sp)))}">${esc(dirFull(o,sp).join(' '))}</button>`).join('')}</div>`:''}
  <div class="chips"><button class="chip" data-a="filt" data-i="" aria-pressed="${!ls.length}">Vše</button>${lines.map(l=>`<button class="chip${soon.has(l)?'':' off'}" data-a="filt" data-i="${l}" aria-pressed="${ls.includes(l)}"${soon.has(l)?'':' title="V příštích 2 hodinách odtud nejede"'}>${esc(D.routes[l][0])}</button>`).join('')}</div>
  <div class="seg" role="group" aria-label="Zobrazení"><button data-a="mode" data-i="lines" aria-pressed="${!time}">Podle linek</button><button data-a="mode" data-i="time" aria-pressed="${time}">Podle času</button></div>
  ${!time?(gs.map(g=>lineGroup(g,row,mo)).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>'):(timeList(deps,row,mo)||'<p class="empty">Dnes už odtud nic nejede.</p>')}`;
@@ -1118,15 +1118,17 @@ function favKm(i,pos){const p=favP(i);if(p!=null&&D.plats[p])return Math.hypot((
 function favsByPos(){const pos=myPos(),gs=favs.filter(i=>D.stations[i]).map((i,o)=>[i,pos?favKm(i,pos):null,o]);if(pos)gs.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return gs}
 const fmtKm=k=>k<1?Math.max(10,Math.round(k*100)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
 // směr přímo v okénku: krátké názvy (první cíl, jen první slovo, je-li dlouhý), všechna tlačítka se vejdou na šířku
-// text směrového tlačítka v panelu: zkrácený první cíl (jako v okénku); když mají dva směry stejný cíl („X (přes A)“, „X (přes B)“), ukáže se jen „přes A“
-function dirBtn(o,sp){const n=o.label.replace(/^→\s*/,'').split(', ')[0],base=n.replace(/\s*\(.*\)$/,''),via=(n.match(/\(přes ([^)]*)\)/)||[])[1];
- const dup=sp.filter(x=>x.label.replace(/^→\s*/,'').split(', ')[0].replace(/\s*\(.*\)$/,'')===base).length>1;
- return dup&&via?'přes '+via:'→ '+dirShort(n)}
-// varianty popisku od nejdelší po nejkratší; fitDirs vybere nejdelší, při které se všechny směry vejdou na jeden řádek
-function dirVars(o,sp){const v=dirBtn(o,sp),b=v.replace(/^(→|přes)\s*/,''),w=b.split(/\s+/),ab=w.map((x,j)=>j===0&&x.length>6?x.slice(0,4)+'.':x).join(' ');return [...new Set([v,b,ab,w[0].length>6?w[0].slice(0,4)+'.':w[0]])]}
+// celý název cíle pro tlačítko v panelu: [předpona, název]; zkratky z dat („Baťova nem.“) se rozepíší
+const FULLX=[[/\bnem\.$/,'nemocnice']];
+function dirFull(o,sp){const n=o.label.replace(/^→\s*/,'').split(', ')[0],base=n.replace(/\s*\(.*\)$/,''),via=(n.match(/\(přes ([^)]*)\)/)||[])[1];
+ const dup=sp.filter(x=>x.label.replace(/^→\s*/,'').split(', ')[0].replace(/\s*\(.*\)$/,'')===base).length>1;let t=dup&&via?via:base;FULLX.forEach(([a,b])=>t=t.replace(a,b));return [dup&&via?'přes':'→',t]}
+// jen srozumitelné zkratky (přání uživatele): nikdy neusekávat slova ani nezkracovat na iniciály
+const ABBR=[[/\bnemocnice\b/,'nem.'],[/^Sportovní\b/,'Sport.'],[/^Náměstí\b/,'nám.'],[/^Filmové\b/,'Film.'],[/^Zlínské\b/,'Zlín.'],[/^Bartošova\b/,'Bartoš.']];
+const dirAbbr=t=>{ABBR.forEach(([a,b])=>t=t.replace(a,b));return t};
+// postupně: celý název se šipkou → bez šipky → běžné zkratky → menší písmo → (nouzově) „…“
 function fitDirs(){document.querySelectorAll('.dirs').forEach(d=>{const bs=[...d.querySelectorAll('button[data-v]')].map(b=>[b,JSON.parse(b.dataset.v)]);if(!bs.length||!d.clientWidth)return;
- d.classList.add('fit');let lv=0;const max=Math.max(...bs.map(x=>x[1].length))-1;
- for(;;){bs.forEach(([b,v])=>b.textContent=v[Math.min(lv,v.length-1)]);if(d.scrollWidth<=d.clientWidth+1||lv>=max)break;lv++}
+ for(const [ar,ab,cl] of [[1,0,''],[0,0,''],[0,1,''],[0,1,'s1'],[0,1,'s2'],[0,1,'s2 el']]){d.className='dirs fit '+cl;
+  bs.forEach(([b,[p,t]])=>{t=ab?dirAbbr(t):t;b.textContent=ar?p+' '+t:t});if(cl.includes('el')||d.scrollWidth<=d.clientWidth+1)break}
  d.classList.remove('fit')})}
 new ResizeObserver(()=>fitDirs()).observe(document.getElementById("view")||document.documentElement);
 function dirShort(l){let w=l.replace(/^→\s*/,'').split(',')[0].trim().split(/\s+/).filter(x=>!/\.$/.test(x)||x.length>4);if(!w.length)w=[l];const t=w.join(' ');return t.length<=8?t:w.length>1&&w.at(-1).length<=4?w[0]:w.length>1?w.slice(0,-1).map(x=>x[0]+'.').join('')+' '+w.at(-1):t}
