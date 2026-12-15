@@ -38,7 +38,10 @@ button{cursor:pointer}
 #view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(24px + env(safe-area-inset-bottom,0px))}
 header.top{padding:16px 20px 8px;display:flex;align-items:center;gap:10px}
 header.top #q{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
-header.top .themeb{width:38px;height:38px;border-radius:10px}
+header.top{flex-wrap:wrap}header.top #q{min-width:96px}header.top .wbtn{padding:0 10px;white-space:nowrap}@media(min-width:900px){header.top .wbtn .wl{display:none}}
+/* Odjezdy: teď v řádku s hledáním (místo tlačítka vzhledu); formulář pro jiný čas se zalomí pod něj */
+header.top #whhome,header.top .whenbar{display:contents}header.top .wform{flex-basis:100%}
+.fab button#theme{display:grid;place-items:center;color:var(--ink)}.fab button#theme svg{width:22px;height:22px}
 #whhome:empty{display:none}
 .qbox{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .qbox input{border:0!important;border-radius:0!important;background:none!important}
@@ -287,8 +290,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
   <button id="grab" aria-label="Zvětšit nebo zmenšit panel"></button>
-  <header class="top"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" aria-label="Hledat zastávku"><button id="theme" class="themeb" aria-label="Vzhled"></button></header>
-  <div id="whhome"><div id="whenbar" class="whenbar"></div></div>
+  <header class="top"><input id="q" type="search" placeholder="Hledat zastávku" autocomplete="off" aria-label="Hledat zastávku"><div id="whhome"><div id="whenbar" class="whenbar"></div></div></header>
   <div id="offbar" class="offbar" hidden></div>
   <div id="rs" class="rs" role="separator" aria-orientation="vertical" aria-label="Šířka panelu" tabindex="0" title="Táhnutím změníte šířku panelu, dvojklikem vrátíte původní"></div>
   <div id="view"><p class="empty">Načítám jízdní řády…</p></div>
@@ -300,7 +302,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
   <div id="toast" class="toast" hidden role="status"></div>
   <div id="mini" class="mini" hidden></div>
-  <div class="fab"><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
+  <div class="fab"><button id="theme" aria-label="Vzhled"></button><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
  </main>
 </div>
 <script src="leaflet.js"></script>
@@ -1199,7 +1201,7 @@ const safe=(()=>{const d=document.createElement('div');d.style.cssText='position
 // nejnižší poloha: vidět jen úchyt; nejvyšší: až pod stavový řádek
 // polohy panelu: 1 malá (hledání a Odjezdy), 2 střední (+ Oblíbené), 3 celá; 0 = úplně schovaný
 // spodní hrana horní části panelu (hledání, Odjezdy a případně pruh offline)
-const topBottom=()=>{const o=$('#offbar');return (o&&!o.hidden?o:$('#whhome')).getBoundingClientRect().bottom};
+const topBottom=()=>{const o=$('#offbar');return (o&&!o.hidden?o:$('header.top')).getBoundingClientRect().bottom};
 const maxSheet=()=>1-(safe().t+8)/innerHeight;
 function sheetSnaps(){const H=innerHeight,p=$('#panel'),pt=p.getBoundingClientRect().top,sb=Math.max(6,safe().b);
  let s1=Math.min(.45,((topBottom()-pt)+8+sb)/H);
@@ -1332,7 +1334,7 @@ function whenLabel(){if(!when)return 'teď';const d=when.d,t=new Date(),tm=new D
 let whenOpen=false;
 function renderWhen(){
  const b=$('#whenbar'),t=new Date(),d=when?when.d:t,iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
- b.innerHTML=`<button id="wBtn" class="wbtn${when?' on':''}" aria-expanded="${whenOpen}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Odjezdy: <b>${esc(whenLabel())}</b><span class="car">${whenOpen?'▴':'▾'}</span></button>${when?'<button id="wNow" class="wx" aria-label="Zpět na aktuální čas">Teď</button>':''}
+ b.innerHTML=`<button id="wBtn" class="wbtn${when?' on':''}" aria-expanded="${whenOpen}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="wl">Odjezdy: </span><b>${esc(whenLabel())}</b><span class="car">${whenOpen?'▴':'▾'}</span></button>${when?'<button id="wNow" class="wx" aria-label="Zpět na aktuální čas">Teď</button>':''}
  ${whenOpen?`<form id="wForm" class="wform" novalidate><label>Datum<input id="wD" type="date" value="${iso(d)}" min="${iso(t)}"></label><label>Čas<input id="wT" type="time" value="${hm(when?when.m:nowMin())}" step="60"></label>
  <span class="wq"><button type="button" data-q="0">Dnes</button><button type="button" data-q="1">Zítra</button><button type="button" data-q="7">Za týden</button></span><button class="wgo" type="submit">Zobrazit</button></form>`:''}`;
 }
