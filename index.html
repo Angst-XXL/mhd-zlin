@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215092240">
+<meta name="build" content="20261215095031">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -41,7 +41,7 @@ header.top #q{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid
 header.top{flex-wrap:wrap}header.top #q{min-width:96px}header.top .wbtn{padding:0 10px;white-space:nowrap}@media(min-width:900px){header.top .wbtn .wl{display:none}}
 /* Odjezdy: teď v řádku s hledáním (místo tlačítka vzhledu); formulář pro jiný čas se zalomí pod něj */
 header.top #whhome,header.top .whenbar{display:contents}header.top .wform{flex-basis:100%}
-.fab button#theme{display:grid;place-items:center;color:var(--ink)}.fab button#theme svg{width:22px;height:22px}
+.fab button#theme,.fab button#bVeh{display:grid;place-items:center;color:var(--ink)}.fab button#bVeh[aria-pressed=true]{color:var(--bg)}.fab button#theme svg{width:22px;height:22px}
 #whhome:empty{display:none}
 .qbox{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .qbox input{border:0!important;border-radius:0!important;background:none!important}
@@ -302,7 +302,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
   <div id="toast" class="toast" hidden role="status"></div>
   <div id="mini" class="mini" hidden></div>
-  <div class="fab"><button id="theme" aria-label="Vzhled"></button><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě">●</button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
+  <div class="fab"><button id="theme" aria-label="Vzhled"></button><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/><path d="M6.5 21v1.5M17.5 21v1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
  </main>
 </div>
 <script src="leaflet.js"></script>
