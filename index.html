@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215205457">
+<meta name="build" content="20261215211543">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -205,7 +205,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .pkt.z1{height:22px;font-size:12px}.pkt.z1 .b{min-width:24px;height:17px;font-size:11px}.pkt.z1 em{font-size:10.5px}
 .pkt.z2{height:24px;font-size:13px;padding:0 7px 0 3px;border-radius:8px}.pkt.z2 .b{min-width:26px;height:18px;font-size:12px;border-radius:5px}.pkt.z2 em{font-size:11px}
 .vno{color:var(--mute);font-weight:600;white-space:nowrap}.vno:before{content:'· '}
-.vnm{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:2px;height:17px;padding:0 5px;border-radius:5px;background:var(--bg);color:var(--ink);font:800 11px/17px Archivo,sans-serif;box-shadow:0 1px 3px #0005;white-space:nowrap;z-index:2;pointer-events:none}.vnm em{font-style:normal;font-weight:600;font-size:9px;color:var(--mute)}
+.vnm{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:2px;height:17px;padding:0 5px;border-radius:5px;background:var(--bg);color:var(--ink);font:800 11px/17px Archivo,sans-serif;box-shadow:0 1px 3px #0005;white-space:nowrap;z-index:2;pointer-events:none}.vnm em{font-style:normal;font-weight:600;font-size:9px;color:var(--mute)}.vnm{align-items:center}.vnm .vdl{display:inline-flex;align-items:center;gap:2px;color:#e30613;font-weight:800}.vnm .vdl svg{width:11px;height:11px}.vnm .vdl small{font-size:9px;font-weight:700}.vnm i{font-style:normal;color:var(--mute);margin:0 1px}
 .vd{position:absolute;top:-8px;right:-14px;display:flex;align-items:center;gap:1px;height:18px;padding:0 5px 0 0;border-radius:5px;background:#e30613;color:#fff;font:800 11px/1 Archivo,sans-serif;border:2px solid var(--bg);box-shadow:0 1px 3px #0005;white-space:nowrap}
 .vd{padding-left:3px}.vd i{display:grid;place-items:center;color:#fff;margin-right:1px}.vd i svg{width:12px;height:12px}
 .vd small{font-size:9px;font-weight:700;margin-left:1px}
@@ -870,7 +870,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  const hull=[...glowPts,P(-L2,-W2,0),P(L2,-W2,0),P(L2,W2,0),P(-L2,W2,0),P(-L2,-W2,H),P(L2,-W2,H),P(L2,W2,H),P(-L2,W2,H)];
  if(tr){// střešní kryt a sběrače
   out.push(poly([P(-2,-W2+2,H),P(8,-W2+2,H),P(8,W2-2,H),P(-2,W2-2,H)].map((p,k)=>p),'#2b2f36','opacity=".55"'));
-  for(const b of [-1.6,1.6]){const p0=P(-1,b,H+.6),p1=P(-L2-6,b,H+10.5);out.push(`<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#fff" stroke-width="${2.6*S}" stroke-linecap="round"/><path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#1d2026" stroke-width="${1.2*S}" stroke-linecap="round"/>`);hull.push(p1)}}
+  for(const b of [-1.6,1.6]){const p0=P(-1,b,H+.6),p1=P(-L2+1,b,H+6.5);out.push(`<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#fff" stroke-width="${2.6*S}" stroke-linecap="round"/><path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}L${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#1d2026" stroke-width="${1.2*S}" stroke-linecap="round"/>`);hull.push(p1)}}
  else{// klimatizace na střeše autobusu
   out.push(poly([P(-4,-W2+2.2,H),P(5,-W2+2.2,H),P(5,W2-2.2,H),P(-4,W2-2.2,H)],sh(.85)))}
  // číslo linky na střeše (nepootočené, kvůli čitelnosti)
@@ -892,7 +892,8 @@ const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dd:dl!=null&&Math.round(dl)>=1&&dl<180}); // číslo linky v barvě linky; zpoždění = červená tečka u čísla, minuty v okénku vozu
+const HGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/></svg>';
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dd:dl!=null&&Math.round(dl)>=1&&dl<180&&dlTier()<2}); // číslo linky v barvě linky; zpoždění = červená tečka u čísla, minuty v okénku vozu
  const badge='';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 // vůz stojí na konečné: stejná informace jako v okénku na PC, na mobilu po klepnutí na vůz v panelu
@@ -957,7 +958,7 @@ function drawVehicles(){
   const dl=v&&v.park?(dw>=1?dw:null):sh!==0||wst===nn-1?null:wst===0?(nowMin()-tr[3]>=1?nowMin()-tr[3]:null):delayAt(i,Math.max(0,vehStop(i,sh)));
   let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
   if(pq.has(i)&&v&&v.park)pos=atDist(P(tr)[1],pq.get(i));
-  if(!pos)continue;const pk=(dlTier()===2&&v&&v.label?`<span class="vnm"><em>vůz</em>${esc(v.label)}</span>`:'');const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
+  if(!pos)continue;const dlm=dl!=null&&dl<180?Math.round(dl):0,pk=(dlTier()===2&&((v&&v.label)||dlm>=1)?`<span class="vnm">${dlm>=1?`<b class="vdl">${HGI}+${dlm}<small>min</small></b>${v&&v.label?'<i>·</i>':''}`:''}${v&&v.label?`<em>vůz</em>${esc(v.label)}`:''}</span>`:'');const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
