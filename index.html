@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215195548">
+<meta name="build" content="20261215200415">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -622,8 +622,8 @@ function walkMin(i){const me=myPos();if(!me||!WG)return null;const F=walkFromMe(
    m+=t.d+F.s.d;v=isFinite(m)?Math.max(1,Math.round(m/WALK_V)):null}F.st.set(i,v)}
  return v}
 // V okolí: štítek s minutami chůze po ulicích a chodnících (dokud se síť načítá, odhad vzdušnou čarou se „~“); chodec stojí přesně na zastávce
-// pod velkým zoomem (z<16) jen kulatá ikonka chodce bez minut, od z16 štítek s minutami (přání uživatele)
-const BIGZ=()=>map.getZoom()>=16;
+// ikonka chodce bez minut
+const BIGZ=()=>false; // uživatel (15. 12. večer): zastávky se nikdy nerozbalují do pilulek – jen kolečko s chodcem / zlatá hvězdička
 const nrDot=()=>L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],html:'<div style="display:grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 1px 3px #0006;border:2px solid var(--bg)"><svg width="13" height="13" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg></div>'});
 function nrIcon(i){if(!BIGZ())return nrDot();const s=D.stations[i],me=myPos();let min=walkMin(i),est='';
  if(min==null){if(!WG)loadWalk();est='~';min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.3/WALK_V)):null}
@@ -641,7 +641,7 @@ const STARI=()=>L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26
 let KIND=new Map();
 function stopKinds(){const z=map.getZoom(),K=new Map(),lim=z<14.5?5:z<15.5?10:15,sz=map.getSize(),boxes=[];
  if(!WG&&myPos())loadWalk();const wm=i=>WG?walkMin(i):null;
- const big=z>=16,box=i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);return big?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-13,p.y-13,p.x+13,p.y+13]},hit=a=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+ const big=BIGZ(),box=i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);return big?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-13,p.y-13,p.x+13,p.y+13]},hit=a=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i);let k;
   if(i===selStop)k='sel';
   else if(on&&favs.includes(i)){const w=wm(i);k=w!=null&&w<=20?'gold':filt==='near'?'walk':'star'}
@@ -889,7 +889,7 @@ const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dc:dlCol(dl),blk:!!live}); // živé vozy: číslo linky černě s bílým rámečkem (uživatel)
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dc:dlCol(dl),blk:!!live&&RT.ok}); // živé vozy: číslo linky černě s bílým rámečkem (uživatel)
  const badge='';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 // vůz stojí na konečné: stejná informace jako v okénku na PC, na mobilu po klepnutí na vůz v panelu
