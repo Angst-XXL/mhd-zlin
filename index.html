@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215083400">
+<meta name="build" content="20261215085105">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -166,6 +166,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .hitw{display:grid;place-items:center}
 .stopm.off{width:9px;height:9px;border-width:2px;opacity:.55}
+.stfav{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 1.5px #0006)}
 .stopm.hi{width:16px;height:16px;border-width:4px;box-shadow:0 0 0 2px var(--bg)}
 .filt{position:absolute;left:12px;top:calc(52px + env(safe-area-inset-top,0px));z-index:600;display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;padding:3px}
 .filt button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:650;font-size:14px}
@@ -523,7 +524,12 @@ const TOUCH=!matchMedia('(hover:hover)').matches;
 const sicon=(cls,px)=>L.divIcon({className:TOUCH?'hitw':'',html:`<div class="${cls}"></div>`,iconSize:TOUCH?[40,40]:[px,px]});
 const dot=(sel)=>sicon('stopm'+(sel?' sel':''),sel?20:12);
 // V okolí / Oblíbené jen zvýrazňují: vybrané větší, ostatní menší a tlumené, ale dál klikatelné (na počítači větší plocha pro myš)
-const dotHi=()=>sicon('stopm hi',16),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
+const STAR='<svg class="stfav" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z" fill="#fff"/>';
+// V okolí: štítek s odhadem minut chůze (vzdušná čára × 1,25, 80 m/min); chodec stojí přesně na zastávce
+function nrIcon(i){const s=D.stations[i],me=myPos(),min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.25/80)):null;
+ return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min??'')+' min</div>'})}
+const dotHi=i=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
@@ -568,7 +574,8 @@ function placeLabels(cand){
  lblMeasure.font='700 12px Archivo,sans-serif';
  const boxes=[],sz=map.getSize(),hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  // tečky zastávek jsou překážky
- cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);boxes.push([p.x-6,p.y-6,p.x+6,p.y+6])});
+ // u V okolí je překážkou celý štítek s minutami (vede od zastávky doprava)
+ cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]),pill=filt==='near'&&i!==selStop&&inFilter(i);boxes.push(pill?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-6,p.y-6,p.x+6,p.y+6])});
  const order=[...cand].sort((a,b)=>(b===selStop)-(a===selStop)||byStop[b].length-byStop[a].length);
  for(const i of order){
   const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);if(p.x<-50||p.y<-50||p.x>sz.x+50||p.y>sz.y+50)continue;
@@ -590,14 +597,15 @@ function applyFilter(){
  const z=map.getZoom(),cand=[],split=z>=15;labelLayer.clearLayers();
  if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
-  m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?dot(false):dotHi());
-  m.setZIndexOffset(sel?1000:on?100:0);
+  m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?dot(false):dotHi(i));
+  // zvýrazněné zastávky (hvězdička, minuty pěšky) nad vozy, aby je vozy nezakryly
+  m.setZIndexOffset(sel?1000:on?(filt==='all'?100:700):0);
   // náhled odjezdů po najetí myší u všech zastávek
   const tip=HOVER;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
   if(!tip&&m.getTooltip())m.unbindTooltip();
   if(z>=16||(on&&filt!=='all'&&z>=14))cand.push(i);
-  const sp=split&&on?stPlats(i):[];
+  const sp=split&&on&&(filt==='all'||sel)?stPlats(i):[];
   if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
    sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?1000:100);platLayer.addLayer(pm)})}
   else{m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
