@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215193812">
+<meta name="build" content="20261215195548">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -875,7 +875,7 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
   out.push(poly([P(-4,-W2+2.2,H),P(5,-W2+2.2,H),P(5,W2-2.2,H),P(-4,W2-2.2,H)],sh(.85)))}
  // číslo linky na střeše (nepootočené, kvůli čitelnosti)
  const c=P(tr?L2*.38:L2*.1,0,H),n=String(o.n),bw=(n.length>2?18:n.length>1?13.5:10)*S;
- out.push(`<rect x="${(c[0]-bw/2).toFixed(1)}" y="${(c[1]-5.5*S).toFixed(1)}" width="${bw.toFixed(1)}" height="${11*S}" rx="${2.6*S}" fill="${o.c}" stroke="#fff" stroke-width="${1.4*S}"/><text x="${c[0].toFixed(1)}" y="${(c[1]+3.6*S).toFixed(1)}" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="${10*S}" fill="${o.tc}">${n}</text>`);
+ out.push(`<rect x="${(c[0]-bw/2).toFixed(1)}" y="${(c[1]-5.5*S).toFixed(1)}" width="${bw.toFixed(1)}" height="${11*S}" rx="${2.6*S}" fill="${o.blk?'#111':o.c}" stroke="#fff" stroke-width="${1.4*S}"/><text x="${c[0].toFixed(1)}" y="${(c[1]+3.6*S).toFixed(1)}" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="900" font-size="${10*S}" fill="${o.blk?'#fff':o.tc}">${n}</text>`);
 
  // zpoždění: barevná čárka pod číslem linky (o.dc), škála zvolená uživatelem
  if(o.dc)out.push(`<rect x="${(c[0]-bw/2-.5*S).toFixed(1)}" y="${(c[1]+5.8*S).toFixed(1)}" width="${(bw+1*S).toFixed(1)}" height="${3.4*S}" rx="${1.5*S}" fill="${o.dc}" stroke="#fff" stroke-width="${.9*S}"/>`);
@@ -889,7 +889,7 @@ const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dc:dlCol(dl)});
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dc:dlCol(dl),blk:!!live}); // živé vozy: číslo linky černě s bílým rámečkem (uživatel)
  const badge='';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 // vůz stojí na konečné: stejná informace jako v okénku na PC, na mobilu po klepnutí na vůz v panelu
