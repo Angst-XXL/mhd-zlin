@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215103529">
+<meta name="build" content="20261215104047">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -200,10 +200,10 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 /* vozy se mezi sekundovými kroky posouvají plynule; při zoomu bez animace */
 .leaflet-marker-icon.vm{transition:transform 1s linear}.nozt .leaflet-marker-icon.vm,.leaflet-zoom-anim .leaflet-marker-icon.vm{transition:none}
 .vd{position:absolute;top:-8px;right:-14px;display:flex;align-items:center;gap:1px;height:18px;padding:0 5px 0 0;border-radius:5px;background:#e30613;color:#fff;font:800 11px/1 Archivo,sans-serif;border:2px solid var(--bg);box-shadow:0 1px 3px #0005;white-space:nowrap}
-.vd i{display:grid;place-items:center;width:18px;height:18px;margin:-2px 2px -2px -2px;border-radius:50%;background:#fff;color:#e30613;border:2px solid #e30613;box-sizing:border-box}.vd i svg{width:10px;height:10px}
+.vd{padding-left:3px}.vd i{display:grid;place-items:center;color:#fff;margin-right:1px}.vd i svg{width:12px;height:12px}
 .vd small{font-size:9px;font-weight:700;margin-left:1px}
-.vd.z1{height:20px;font-size:12px;right:-22px}.vd.z1 i{width:20px;height:20px}.vd.z1 i svg{width:11px;height:11px}
-.vd.z2{height:22px;font-size:13.5px;right:-26px;top:-10px;border-radius:6px}.vd.z2 i{width:22px;height:22px}.vd.z2 i svg{width:12px;height:12px}.vd.z2 small{font-size:10px}
+.vd.z1{height:20px;font-size:12px;right:-22px}.vd.z1 i svg{width:13px;height:13px}
+.vd.z2{height:22px;font-size:13.5px;right:-26px;top:-10px;border-radius:6px}.vd.z2 i svg{width:15px;height:15px}.vd.z2 small{font-size:10px}
 .tip h3 .b{vertical-align:middle;margin-right:2px}
 .vband{margin:10px 0 8px;max-width:460px}.leaflet-tooltip .vband{min-width:330px}.hd .vband{margin:10px 0 2px}
 .vbt{position:relative;height:18px}.vbt s.gap{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}.vbt i.e{width:10px;height:10px;top:4px;margin-left:-5px;border-width:2.5px}
@@ -825,8 +825,8 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
 const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function vehIcon(ri,live,dl,hd){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff'});
- // zpoždění: červený štítek s hodinami u rohu vozu; velikost podle přiblížení, „min“ až od z15
- const zt=dlTier(),badge=dl!=null&&dl>=2&&dl<180?`<span class="vd z${zt}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>+${Math.round(dl)}</b>${zt>0?'<small>min</small>':''}</span>`:'';
+ // zpoždění: červený štítek s přesýpacími hodinami u rohu vozu; velikost podle přiblížení, „min“ až od z15
+ const zt=dlTier(),badge=dl!=null&&dl>=2&&dl<180?`<span class="vd z${zt}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/><path d="M9.5 19.8 12 17.6l2.5 2.2z" fill="currentColor"/></svg></i><b>+${Math.round(dl)}</b>${zt>0?'<small>min</small>':''}</span>`:'';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
