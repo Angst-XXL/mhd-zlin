@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215143424">
+<meta name="build" content="20261215143622">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -918,7 +918,11 @@ function stopTrips(si,ls,pf,m=new Map()){if(!byStop[si])return m;
 // vůz uložené linky stojící na kterékoli konečné (zaparkovaný nebo na poslední zastávce) se ukáže vždy – je připravený na další cestu (přání uživatele)
 function atEndFor(at,i,sh,v){const tr=D.trips[i];if(!at.starts||!at.starts.has(tr[0]))return false;const pl=P(tr)[0];
  if(v&&v.park)return true;const w=v?vehPos(i,sh):null;return !!w&&w.stop===pl.length-1}
-function favTrips(){const m=new Map();for(const si of favs)stopTrips(si,favL(si),favP(si),m);return m}
+// okénko má vlastní volbu směru (nezávislou na směru uloženém u oblíbené zastávky v panelu); linky přebírá z panelu
+let miniPl=store.get('mhdzl-minipl',{});
+const miniP=i=>{const p=miniPl[i];if(p==='all')return null;if(p!=null&&stPlats(i).some(o=>o.p===p))return p;return favP(i)};
+const miniL=i=>{const s=served(i,miniP(i));return (favLines[i]||[]).filter(l=>D.routes[l]&&s.has(l))};
+function favTrips(){const m=new Map();for(const si of favs)stopTrips(si,miniL(si),miniP(si),m);return m}
 // otevřená oblíbená zastávka z panelu: vozy jejích uložených linek a směru
 // okénko Odjezdy z oblíbených má přednost: když je otevřené, platí jeho směry (oblíbená zastávka z panelu ho nepřebije)
 function favStopMode(){const t=stack.at(-1);return t.v==='stop'&&favs.includes(t.i)&&mapLine==null&&!showAll&&!miniOn?t:null}
@@ -1102,7 +1106,7 @@ function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('a
  const keep=el.querySelector('.ms')?.scrollTop||0,pos=myPos(),from=refMin();
  let gs=favs.filter(i=>D.stations[i]&&byStop[i].length).map((i,o)=>({i,o,km:pos?favKm(i,pos):null}));
  if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
- const body=!favs.length?'<div class="e">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</div>':gs.map(g=>{const p=favP(g.i),ls=favL(g.i),all=departures(g.i,from,9999,ls,p),rest=all.slice(5),op=!!miniMore[g.i],deps=op?all:all.slice(0,5);
+ const body=!favs.length?'<div class="e">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</div>':gs.map(g=>{const p=miniP(g.i),ls=miniL(g.i),all=departures(g.i,from,9999,ls,p),rest=all.slice(5),op=!!miniMore[g.i],deps=op?all:all.slice(0,5);
   return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${ls&&ls.length?` <small>${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${dirChips(g.i,p)}${deps.map(d=>`<button class="mr" data-m="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" title="Trasa spoje a sledování vozu">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
  el.innerHTML=`<div class="mh" title="Okénko přesunete tažením"><i class="mgrip"></i>★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
  el.querySelector('.ms').scrollTop=keep;placeMini()}
@@ -1381,7 +1385,7 @@ document.addEventListener('click',async e=>{
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
- else if(b.dataset.m==='dir'){const i=+b.dataset.i;if(b.dataset.p==='')delete favPl[i];else favPl[i]=+b.dataset.p;store.set('mhdzl-favpl',favPl);const t=stack.at(-1);if(t.v==='stop'&&t.i===i){t.pl=favP(i);t.lines=favL(i)}renderMini();render();applyFilter();drawVehicles()}else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
+ else if(b.dataset.m==='dir'){const i=+b.dataset.i;miniPl[i]=b.dataset.p===''?'all':+b.dataset.p;store.set('mhdzl-minipl',miniPl);renderMini();drawVehicles()}else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
 // lupa: zapíná a vypíná spodní panel (mobil)
 $('#bShow').addEventListener('click',()=>{if(sheetH>0)setSheet(0);else sheetSmall()});
