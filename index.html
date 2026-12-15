@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215134109">
+<meta name="build" content="20261215135431">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -94,6 +94,8 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .mini .ms{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
 .mini .mg{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}.mini .mg+.mg{border-top:2px solid var(--line);margin-top:8px}
 .mini .gh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 2px;cursor:pointer}.mini .gh .gn{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .gh .gn small{font-weight:600;color:var(--mute)}.mini .gh .gd{flex:none;font-size:12px;font-weight:700;color:var(--mute)}
+.mini .dc{display:flex;gap:5px;padding:2px 2px 8px}.mini .dch{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 9px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.1;white-space:nowrap;cursor:pointer}.mini .dch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#mini .mh{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;padding-top:10px}.mini.drag{transition:none!important;opacity:.95}.mini.drag .mh{cursor:grabbing}.mini .mgrip{position:absolute;left:50%;top:0;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
 .mini[hidden]{display:none}.mini .mh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:2px 2px 4px}.mini .mh span{flex:1}
 .mini .mf{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
 .mini .mx{border:0;background:none;color:var(--mute);font-size:20px;width:30px;height:30px;padding:0;cursor:pointer}
@@ -1081,14 +1083,24 @@ function favKm(i,pos){const p=favP(i);if(p!=null&&D.plats[p])return Math.hypot((
 // oblíbené seřazené podle vzdálenosti od polohy (bez polohy v pořadí uložení)
 function favsByPos(){const pos=myPos(),gs=favs.filter(i=>D.stations[i]).map((i,o)=>[i,pos?favKm(i,pos):null,o]);if(pos)gs.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return gs}
 const fmtKm=k=>k<1?Math.max(10,Math.round(k*100)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
+// směr přímo v okénku: krátké názvy (první cíl, jen první slovo, je-li dlouhý), všechna tlačítka se vejdou na šířku
+function dirShort(l){let w=l.replace(/^→\s*/,'').split(',')[0].trim().split(/\s+/).filter(x=>!/\.$/.test(x)||x.length>4);if(!w.length)w=[l];const t=w.join(' ');return t.length<=8?t:w.length>1&&w.at(-1).length<=4?w[0]:w.length>1?w.slice(0,-1).map(x=>x[0]+'.').join('')+' '+w.at(-1):t}
+function dirChips(i,p){const ps=stPlats(i);if(ps.length<2)return '';return `<div class="dc"><button class="dch${p==null?' on':''}" data-m="dir" data-i="${i}" data-p="" title="Oba směry">⇄ Oba</button>${ps.map(o=>`<button class="dch${p===o.p?' on':''}" data-m="dir" data-i="${i}" data-p="${o.p}" title="${esc(o.label)}">→ ${esc(dirShort(o.label))}</button>`).join('')}</div>`}
+// okénko jde přesunout tažením za záhlaví (myš i prst); posun se pamatuje zvlášť pro mobil a PC a drží se v mapě
+let miniOff=store.get('mhdzl-minioff',{});
+function miniKey(){return innerWidth<900?'m':'d'}
+function placeMini(){const el=$('#mini');if(!el||el.hidden)return;const o=miniOff[miniKey()]||[0,0];el.style.transform='';
+ const r=el.getBoundingClientRect(),mr=$('#map').getBoundingClientRect();
+ const dx=Math.min(mr.right-66-r.right,Math.max(mr.left+6-r.left,o[0])),dy=Math.min(mr.bottom-6-r.bottom,Math.max(mr.top+6-r.top,o[1]));
+ el.style.transform=dx||dy?`translate(${dx}px,${dy}px)`:''}
 function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('aria-pressed',miniOn);if(!el)return;el.hidden=!miniOn;if(!miniOn||!D)return;
  const keep=el.querySelector('.ms')?.scrollTop||0,pos=myPos(),from=refMin();
  let gs=favs.filter(i=>D.stations[i]&&byStop[i].length).map((i,o)=>({i,o,km:pos?favKm(i,pos):null}));
  if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
  const body=!favs.length?'<div class="e">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</div>':gs.map(g=>{const p=favP(g.i),ls=favL(g.i),all=departures(g.i,from,9999,ls,p),rest=all.slice(5),op=!!miniMore[g.i],deps=op?all:all.slice(0,5);
-  return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${p!=null?` <small>${esc(plLabel(p))}</small>`:''}${ls&&ls.length?` <small>· ${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${deps.map(d=>`<button class="mr" data-m="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" title="Trasa spoje a sledování vozu">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
- el.innerHTML=`<div class="mh">★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
- el.querySelector('.ms').scrollTop=keep}
+  return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${ls&&ls.length?` <small>${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${dirChips(g.i,p)}${deps.map(d=>`<button class="mr" data-m="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" title="Trasa spoje a sledování vozu">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
+ el.innerHTML=`<div class="mh" title="Okénko přesunete tažením"><i class="mgrip"></i>★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
+ el.querySelector('.ms').scrollTop=keep;placeMini()}
 function setMini(on){miniOn=on;store.set('mhdzl-mini',on);showAll=false;renderMini();
  // otevření okénka Odjezdy z oblíbených zapne i filtr Oblíbené (přání uživatele)
  if(on&&filt!=='fav'&&favs.length)setFilter('fav');else if(vehLayer)drawVehicles();if(on&&!meMarker)quietPos()}
@@ -1363,10 +1375,17 @@ document.addEventListener('click',async e=>{
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
-$('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
+$('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
+ else if(b.dataset.m==='dir'){const i=+b.dataset.i;if(b.dataset.p==='')delete favPl[i];else favPl[i]=+b.dataset.p;store.set('mhdzl-favpl',favPl);const t=stack.at(-1);if(t.v==='stop'&&t.i===i){t.pl=favP(i);t.lines=favL(i)}renderMini();render();applyFilter();drawVehicles()}else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
 // lupa: zapíná a vypíná spodní panel (mobil)
 $('#bShow').addEventListener('click',()=>{if(sheetH>0)setSheet(0);else sheetSmall()});
+{let dr=null;const mi=$('#mini');
+ mi.addEventListener('pointerdown',e=>{const h=e.target.closest('.mh');if(!h||e.target.closest('button'))return;const o=miniOff[miniKey()]||[0,0];dr={x:e.clientX,y:e.clientY,o:[...o],id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(_){}mi.classList.add('drag');e.preventDefault()});
+ mi.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;miniOff[miniKey()]=[dr.o[0]+e.clientX-dr.x,dr.o[1]+e.clientY-dr.y];placeMini()});
+ const end=e=>{if(!dr||e.pointerId!==dr.id)return;dr=null;mi.classList.remove('drag');const t=mi.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);miniOff[miniKey()]=t?[+t[1],+t[2]]:[0,0];store.set('mhdzl-minioff',miniOff);
+  if(map){map.invalidateSize()}};
+ mi.addEventListener('pointerup',end);mi.addEventListener('pointercancel',end);addEventListener('resize',()=>placeMini())}
 L.DomEvent.disableClickPropagation($('#mini'));L.DomEvent.disableScrollPropagation($('#mini'));L.DomEvent.disableClickPropagation($('#lf'));
 $('#bVeh').addEventListener('click',()=>{showVeh=!showVeh;store.set('mhdzl-veh',showVeh);$('#bVeh').setAttribute('aria-pressed',showVeh);drawVehicles()});
 // vycentruje mapu na polohu; na iPhonu bere ohled na spodní panel
