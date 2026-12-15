@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215130008">
+<meta name="build" content="20261215130515">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1047,7 +1047,9 @@ function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('a
   return `<div class="mg"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${p!=null?` <small>${esc(plLabel(p))}</small>`:''}${ls&&ls.length?` <small>· ${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${deps.map(d=>`<button class="mr" data-m="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" title="Trasa spoje a sledování vozu">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${hm(d.t)} ${dlTag(d.dl)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
  el.innerHTML=`<div class="mh">★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
  el.querySelector('.ms').scrollTop=keep}
-function setMini(on){miniOn=on;store.set('mhdzl-mini',on);showAll=false;renderMini();if(vehLayer)drawVehicles();if(on&&!meMarker)quietPos()}
+function setMini(on){miniOn=on;store.set('mhdzl-mini',on);showAll=false;renderMini();
+ // otevření okénka Odjezdy z oblíbených zapne i filtr Oblíbené (přání uživatele)
+ if(on&&filt!=='fav'&&favs.length)setFilter('fav');else if(vehLayer)drawVehicles();if(on&&!meMarker)quietPos()}
 // tichá poloha pro řazení tabule (dotaz jen po klepnutí uživatele)
 async function quietPos(){if(!('geolocation' in navigator))return;let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}if(st==='denied')return;
  navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;if(!meMarker)gotPos(la,lo,false);renderMini()},()=>{},{timeout:8000,maximumAge:60000})}
