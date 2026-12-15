@@ -166,6 +166,8 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .hitw{display:grid;place-items:center}
 .stopm.off{width:9px;height:9px;border-width:2px;opacity:.55}
+.stopm.nr{width:18px;height:18px;border:4px solid #0a84ff;background:var(--bg);box-shadow:0 0 0 2px var(--bg),0 0 0 7px #0a84ff2e}
+.stfav{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 1.5px #0006)}
 .stopm.hi{width:16px;height:16px;border-width:4px;box-shadow:0 0 0 2px var(--bg)}
 .filt{position:absolute;left:12px;top:calc(52px + env(safe-area-inset-top,0px));z-index:600;display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;padding:3px}
 .filt button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:650;font-size:14px}
@@ -523,7 +525,8 @@ const TOUCH=!matchMedia('(hover:hover)').matches;
 const sicon=(cls,px)=>L.divIcon({className:TOUCH?'hitw':'',html:`<div class="${cls}"></div>`,iconSize:TOUCH?[40,40]:[px,px]});
 const dot=(sel)=>sicon('stopm'+(sel?' sel':''),sel?20:12);
 // V okolí / Oblíbené jen zvýrazňují: vybrané větší, ostatní menší a tlumené, ale dál klikatelné (na počítači větší plocha pro myš)
-const dotHi=()=>sicon('stopm hi',16),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
+const STAR='<svg class="stfav" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const dotHi=()=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):sicon('stopm nr',18),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
@@ -591,7 +594,8 @@ function applyFilter(){
  if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
   m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?dot(false):dotHi());
-  m.setZIndexOffset(sel?1000:on?100:0);
+  // zvýrazněné zastávky (hvězdička, modrý kroužek) nad vozy, aby je vozy nezakryly
+  m.setZIndexOffset(sel?1000:on?(filt==='all'?100:700):0);
   // náhled odjezdů po najetí myší u všech zastávek
   const tip=HOVER;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
