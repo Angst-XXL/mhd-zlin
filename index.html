@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215115649">
+<meta name="build" content="20261215121323">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -841,12 +841,17 @@ function lineFilter(){return mapLine??(showAll?null:viewLine())}
 // sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
 function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
 function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();popRefresh()}
-function syncLf(){const r=lineSet(),el=$('#lf'),mm=r==null&&miniMode();if(r==null&&!mm)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML=r?'Jen '+r.map(badge).join(' '):'Jen vozy k oblíbeným'}}
+function syncLf(){const fs=favStopMode(),r=fs?null:lineSet(),el=$('#lf'),mm=!fs&&r==null&&miniMode();if(!fs&&r==null&&!mm)el.hidden=true;else{el.hidden=false;$('#lfT').innerHTML=fs?'Jen vozy k zastávce '+esc(stName(fs.i)):r?'Jen '+r.map(badge).join(' '):'Jen vozy k oblíbeným'}}
 // otevřené okénko Odjezdy z oblíbených: na mapě jen vozy uložených linek (a směru) k oblíbeným zastávkám, které tam teprve jedou;
 // vybraná linka nebo spoj má přednost, ✕ ukáže všechny vozy
 function miniMode(){return miniOn&&!showAll&&mapLine==null&&favs.length>0}
-function favTrips(){const m=new Map();for(const si of favs){if(!byStop[si])continue;const pf=favP(si),ls=favL(si);
- for(const [i,k] of byStop[si]){const tr=D.trips[i];if(ls.length&&!ls.includes(tr[0]))continue;if(pf!=null&&P(tr)[0][k]!==pf)continue;const a=m.get(i);if(a)a.push(k);else m.set(i,[k])}}return m}
+// spoje uložených linek a směru (nástupiště) přes zastávku si – bez ohledu na to, jestli ji už projely;
+// navíc spoje uložených linek, které na této zastávce končí (vozy stojící na točně)
+function stopTrips(si,ls,pf,m=new Map()){if(!byStop[si])return m;
+ for(const [i,k] of byStop[si]){const tr=D.trips[i];if(ls&&ls.length&&!ls.includes(tr[0]))continue;const pl=P(tr)[0],last=k===pl.length-1;if(pf!=null&&pl[k]!==pf&&!last)continue;m.set(i,1)}return m}
+function favTrips(){const m=new Map();for(const si of favs)stopTrips(si,favL(si),favP(si),m);return m}
+// otevřená oblíbená zastávka z panelu: vozy jejích uložených linek a směru
+function favStopMode(){const t=stack.at(-1);return t.v==='stop'&&favs.includes(t.i)&&mapLine==null&&!showAll?t:null}
 function drawVehicles(){
  if(!vehLayer)vehLayer=L.layerGroup();
  // vypnuté vozy: smazat všechny značky, po zapnutí se vytvoří znovu (opakované přepínání pak nic nerozbije)
@@ -854,10 +859,10 @@ function drawVehicles(){
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
  const now=nowMin(),live=new Set();
- const lf=lineSet(),at=!lf&&miniMode()?favTrips():null;
+ const fs=favStopMode(),lf=fs?null:lineSet(),at=fs?stopTrips(fs.i,fs.lines,fs.pl):!lf&&miniMode()?favTrips():null;
  for(const [i,sh] of dayTrips()){
   if(lf&&!lf.includes(D.trips[i][0]))continue;
-  if(at){const ks=at.get(i);if(!ks)continue;const tr=D.trips[i],dl0=sh===0?delayAt(i,0):0;if(!ks.some(k=>tTime(tr,k)+sh+(dl0||0)>=now-1))continue}
+  if(at&&!at.has(i))continue;
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
   const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null;
   let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
@@ -1278,7 +1283,7 @@ document.addEventListener('click',async e=>{
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
-$('#lf').addEventListener('click',()=>{if(lineSet()==null&&miniMode()){showAll=true;drawVehicles()}else setMapLine(null)});
+$('#lf').addEventListener('click',()=>{if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);else if(b.dataset.m==='trip'){openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);if(innerWidth<900)setMini(false);startFollow(b.dataset.i+':'+b.dataset.s)}else if(b.dataset.m==='more'){miniMore[b.dataset.i]=!miniMore[b.dataset.i];renderMini()}else{openStop(+b.dataset.i);if(innerWidth<900&&sheetH<.45)setSheet(.52)}});
 $('#bFav').addEventListener('click',()=>setMini(!miniOn));
 // lupa: zapíná a vypíná spodní panel (mobil)
