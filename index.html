@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215131642">
+<meta name="build" content="20261215131742">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -930,7 +930,7 @@ function drawVehicles(){
  markSel();followTick();
 }
 // vozy na stejném místě (např. několik na točně) se rozestoupí vedle sebe, aby byl vidět každý
-function spreadVehicles(){const z=map.getZoom(),R=24,ks=Object.keys(vehMarkers).sort(),pts=ks.map(k=>map.project(vehMarkers[k].getLatLng(),z)),used=new Set();
+function spreadVehicles(){const z=map.getZoom(),R=Math.max(24,...Object.values(vehMarkers).slice(0,1).map(m=>{const e=m.getElement();const v=e&&e.querySelector('svg');return v?v.getBoundingClientRect().width*.9:24})),ks=Object.keys(vehMarkers).sort(),pts=ks.map(k=>map.project(vehMarkers[k].getLatLng(),z)),used=new Set();
  for(let a=0;a<ks.length;a++){if(used.has(a))continue;const g=[a];
   for(let b=a+1;b<ks.length;b++)if(!used.has(b)&&g.some(j=>pts[j].distanceTo(pts[b])<R))g.push(b);
   if(g.length<2)continue;g.forEach(j=>used.add(j));
