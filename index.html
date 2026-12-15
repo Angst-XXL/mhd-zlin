@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215085723">
+<meta name="build" content="20261215090215">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -566,7 +566,13 @@ function walkMin(i){const me=myPos();if(!me||!WG)return null;const F=walkFromMe(
 function nrIcon(i){const s=D.stations[i],me=myPos();let min=walkMin(i),est='';
  if(min==null){if(!WG)loadWalk();est='~';min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.3/WALK_V)):null}
  return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min==null?'':est+min+' min')+'</div>'})}
-const dotHi=i=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
+const STARP='<svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const WALKI='<svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>';
+const pillH=(lead,txt,bg,fg)=>'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:'+bg+';color:'+fg+';font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content">'+lead+txt+'</div>';
+// oblíbená zastávka do 20 min pěšky: zlatý štítek s hvězdičkou a minutami (ve V okolí i v Oblíbených)
+function favNearIcon(i){const min=walkMin(i);if(min==null){if(!WG)loadWalk();return null}if(min>20)return null;const t=min+' min';
+ return L.divIcon({className:'',iconSize:[60,24],iconAnchor:[10,12],html:pillH(STARP.replace('#ffb800','#fff'),t,'#ffb800','#1a1a1a')})}
+const dotHi=i=>(favs.includes(i)&&favNearIcon(i))||(filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i)),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
@@ -612,7 +618,7 @@ function placeLabels(cand){
  const boxes=[],sz=map.getSize(),hit=(a)=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  // tečky zastávek jsou překážky
  // u V okolí je překážkou celý štítek s minutami (vede od zastávky doprava)
- cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]),pill=filt==='near'&&i!==selStop&&inFilter(i);boxes.push(pill?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-6,p.y-6,p.x+6,p.y+6])});
+ cand.forEach(i=>{const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]),pill=(filt==='near'||(filt==='fav'&&WG&&walkMin(i)!=null&&walkMin(i)<=20))&&i!==selStop&&inFilter(i);boxes.push(pill?[p.x-12,p.y-13,p.x+58,p.y+13]:[p.x-6,p.y-6,p.x+6,p.y+6])});
  const order=[...cand].sort((a,b)=>(b===selStop)-(a===selStop)||byStop[b].length-byStop[a].length);
  for(const i of order){
   const p=map.latLngToContainerPoint([D.stations[i][1],D.stations[i][2]]);if(p.x<-50||p.y<-50||p.x>sz.x+50||p.y>sz.y+50)continue;
