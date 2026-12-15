@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215204536">
+<meta name="build" content="20261215205457">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -171,7 +171,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .me{width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px #0a84ff33}
 .hitw{display:grid;place-items:center}
 .stopm.off{width:9px;height:9px;border-width:2px;opacity:.55}
-.stfav{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 1.5px #0006)}
+.stfav{width:17px;height:17px;display:block;filter:drop-shadow(0 1px 1.5px #0006)}
 .stopm.hi{width:16px;height:16px;border-width:4px;box-shadow:0 0 0 2px var(--bg)}
 .filt{position:absolute;left:12px;top:calc(52px + env(safe-area-inset-top,0px));z-index:600;display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;padding:3px}
 .filt button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:650;font-size:14px}
@@ -624,7 +624,7 @@ function walkMin(i){const me=myPos();if(!me||!WG)return null;const F=walkFromMe(
 // V okolí: štítek s minutami chůze po ulicích a chodnících (dokud se síť načítá, odhad vzdušnou čarou se „~“); chodec stojí přesně na zastávce
 // ikonka chodce bez minut
 const BIGZ=()=>false; // uživatel (15. 12. večer): zastávky se nikdy nerozbalují do pilulek – jen kolečko s chodcem / zlatá hvězdička
-const nrDot=()=>L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],html:'<div style="display:grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 1px 3px #0006;border:2px solid var(--bg)"><svg width="13" height="13" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg></div>'});
+const nrDot=()=>L.divIcon({className:'hitw',iconSize:TOUCH?[32,32]:[18,18],html:'<div style="display:grid;place-items:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 1px 2px #0006;border:1.5px solid var(--bg)"><svg width="10" height="10" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg></div>'});
 function nrIcon(i){if(!BIGZ())return nrDot();const s=D.stations[i],me=myPos();let min=walkMin(i),est='';
  if(min==null){if(!WG)loadWalk();est='~';min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.3/WALK_V)):null}
  return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min==null?'':est+min+' min')+'</div>'})}
@@ -637,7 +637,7 @@ function favNearIcon(i){if(!BIGZ())return null;const min=walkMin(i);if(min==null
 // Druh značky zastávky pro všechny filtry: sel, gold (oblíbená do 20 min pěšky), star, walk (štítek s minutami), dot, off (tlumená).
 // Štítky s minutami jsou obecné: u zastávek do 5 min pěšky, po přiblížení do 10 a 15 min, jen kolik se jich vejde bez překrývání
 // (nejbližší mají přednost). Ve V okolí je mají vždy všechny okolní zastávky.
-const STARI=()=>L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]});
+const STARI=()=>L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[32,32]:[18,18]});
 let KIND=new Map();
 function stopKinds(){const z=map.getZoom(),K=new Map(),lim=z<14.5?5:z<15.5?10:15,sz=map.getSize(),boxes=[];
  if(!WG&&myPos())loadWalk();const wm=i=>WG?walkMin(i):null;
@@ -879,6 +879,9 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
 
  // zpoždění: barevná čárka pod číslem linky (o.dc), škála zvolená uživatelem
  if(o.dc)out.push(`<rect x="${(c[0]-bw/2-.5*S).toFixed(1)}" y="${(c[1]+5.8*S).toFixed(1)}" width="${(bw+1*S).toFixed(1)}" height="${3.4*S}" rx="${1.5*S}" fill="${o.dc}" stroke="${dk?'#111':'#fff'}" stroke-width="${.9*S}"/>`);
+
+ // zpoždění (uživatel, var. A): červená tečka v pravém horním rohu čísla linky
+ if(o.dd){const q=4.2*S,cx=c[0]+bw/2-.3*S,cy=c[1]-5.2*S;out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${q}" fill="#e30613" stroke="#fff" stroke-width="${1.2*S}"/>`);hull.push([cx+q+2*S,cy-q-2*S])}
  hull.push([c[0]-bw/2,c[1]-7*S],[c[0]+bw/2,c[1]+(o.dc?10:7)*S]);
  const xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]),pad=3*S,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)+pad-x0,h=Math.max(...ys)+pad+3*S-y0;
  return {svg:`<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${defs.length?'<defs>'+defs.join('')+'</defs>':''}${out.join('')}</svg>`,w:Math.round(w),h:Math.round(h),ax:Math.round(-x0),ay:Math.round(-y0)};
@@ -889,7 +892,7 @@ const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
-function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),}); // číslo linky v barvě linky u všech vozů; zpoždění se na mapě zatím nezobrazuje (uživatel vybírá nový způsob)
+function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),dd:dl!=null&&Math.round(dl)>=1&&dl<180}); // číslo linky v barvě linky; zpoždění = červená tečka u čísla, minuty v okénku vozu
  const badge='';
  return L.divIcon({className:'vm',html:`<div class="vi${live?'':' plan'}" style="--ax:${v.ax}px;--ay:${v.ay}px">${v.svg}${badge}${pk}</div>`,iconSize:[v.w,v.h],iconAnchor:[v.ax,v.ay]})}
 // vůz stojí na konečné: stejná informace jako v okénku na PC, na mobilu po klepnutí na vůz v panelu
