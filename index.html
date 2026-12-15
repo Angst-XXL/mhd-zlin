@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215124423">
+<meta name="build" content="20261215124837">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -405,24 +405,24 @@ const PFX='mhd_zlin_otrokovice_';
 // vůz na konečné: po dojetí spoje zmizí z polohových dat a objeví se až pár minut před dalším odjezdem.
 // mezitím ho necháme stát na konečné zastávce dojetého spoje (dokud se neobjeví s novým spojem, nejdéle 45 min)
 let TIX=null;const tidIx=t=>(TIX||(TIX=new Map(D.tids.map((x,i)=>[x,i])))).get(t);
-let parked=store.get('mhdzl-park',{});
+let parked=store.get('mhdzl-park2',{});
 function parkVehicles(tu,vp){if(!D)return;
  const nowMs=Date.now(),labs=new Set([...vp.values()].map(x=>x.label).filter(Boolean)),cand=new Map();
  const endOf=i=>{const tr=D.trips[i],n=P(tr)[0].length;return tr[3]+(tr[n+2]||0)};
  const nm=nowMin();
- // a) vůz, který v minulých datech dojížděl na konečnou a teď v datech chybí
+ // a) vůz, který v minulých datech byl (podle GPS) u konečné a teď v datech chybí; číslo zastávky z dat nebrat – bývá chybné a vůz občas z dat vypadne i uprostřed trasy
  for(const [t,o] of RT.vp){if(vp.has(t)||!o.label||o.park)continue;const i=tidIx(t);if(i==null)continue;
-  const pl=P(D.trips[i])[0],L=D.plats[pl.at(-1)];if((o.seq||0)>=pl.length-1||(o.lat&&mDist([o.lat,o.lon],[L[1],L[2]])<500))cand.set(t,{label:o.label,since:nowMs})}
- // b) dojetý spoj s uvedeným vozem v trip_updates (pomůže i po otevření aplikace)
+  const pl=P(D.trips[i])[0],L=D.plats[pl.at(-1)];if(o.lat&&mDist([o.lat,o.lon],[L[1],L[2]])<300)cand.set(t,{label:o.label,since:nowMs})}
+ // b) dojetý spoj s uvedeným vozem v trip_updates, který se už neaktualizuje (> 2,5 min) – pomůže i po otevření aplikace
  for(const [t,x] of tu){if(vp.has(t)||!x.label||cand.has(t)||parked[t])continue;const i=tidIx(t);if(i==null)continue;
-  const e=endOf(i)+(x.delay||0)/60;if(nm>=e-1&&nm-e<45)cand.set(t,{label:x.label,since:nowMs-Math.max(0,nm-e)*60000})}
+  const e=endOf(i)+(x.delay||0)/60;if(x.ts&&nowMs/1000-x.ts>150&&nm>=e-1&&nm-e<45)cand.set(t,{label:x.label,since:nowMs-Math.max(0,nm-e)*60000})}
  for(const [t,c] of cand)if(!parked[t])parked[t]=c;
  const lastByLab={};
  for(const t in parked){const c=parked[t],i=tidIx(t);if(i==null||labs.has(c.label)||nowMs-c.since>45*60000){delete parked[t];continue}
   // stejný vůz jen jednou (nejnovější dojetý spoj)
   const e=endOf(i);if(lastByLab[c.label]&&lastByLab[c.label].e>=e){delete parked[t];continue}if(lastByLab[c.label])delete parked[lastByLab[c.label].t];lastByLab[c.label]={t,e}}
  for(const t in parked){const i=tidIx(t),pl=P(D.trips[i])[0],L=D.plats[pl.at(-1)];vp.set(t,{trip:PFX+t,label:parked[t].label,lat:L[1],lon:L[2],seq:pl.length,st:1,ts:Math.floor(nowMs/1000),park:true})}
- store.set('mhdzl-park',parked)}
+ store.set('mhdzl-park2',parked)}
 async function loadRT(){
  if(offForced){RT.ok=false;renderLive();return}
  try{
