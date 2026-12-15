@@ -526,7 +526,14 @@ const sicon=(cls,px)=>L.divIcon({className:TOUCH?'hitw':'',html:`<div class="${c
 const dot=(sel)=>sicon('stopm'+(sel?' sel':''),sel?20:12);
 // V okolí / Oblíbené jen zvýrazňují: vybrané větší, ostatní menší a tlumené, ale dál klikatelné (na počítači větší plocha pro myš)
 const STAR='<svg class="stfav" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-const dotHi=()=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):sicon('stopm nr',18),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
+const NRV=new URLSearchParams(location.search).get('nrsym')||'A';
+const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z" fill="#fff"/>';
+function nrIcon(i){const s=D.stations[i],me=myPos(),min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.25/80)):null;
+ if(NRV==='A')return L.divIcon({className:'',iconSize:[24,34],iconAnchor:[12,32],html:'<svg width="24" height="34" viewBox="0 0 24 34" style="filter:drop-shadow(0 1px 1.5px #0007)"><rect x="10.8" y="14" width="2.4" height="18" rx="1" fill="#30343a"/><rect x="1.5" y="1.5" width="21" height="15" rx="3.5" fill="#1d8f4e" stroke="#fff" stroke-width="2"/><path d="M8 5.2h8a1.4 1.4 0 0 1 1.4 1.4v5.6H6.6V6.6A1.4 1.4 0 0 1 8 5.2z" fill="#fff"/><rect x="7.8" y="6.4" width="8.4" height="2.6" rx=".6" fill="#1d8f4e"/><circle cx="8.6" cy="12.6" r="1.1" fill="#fff"/><circle cx="15.4" cy="12.6" r="1.1" fill="#fff"/></svg>'});
+ if(NRV==='B')return L.divIcon({className:'hitw',iconSize:TOUCH?[40,40]:[22,22],html:'<div style="width:15px;height:15px;transform:rotate(45deg);background:#1d8f4e;border:3px solid #fff;border-radius:3px;box-shadow:0 0 0 1.5px #0b3d22,0 1px 3px #0006"></div>'});
+ if(NRV==='C')return L.divIcon({className:'',iconSize:[28,36],iconAnchor:[14,35],html:'<svg width="28" height="36" viewBox="0 0 28 36" style="filter:drop-shadow(0 1px 1.5px #0007)"><path d="M14 34.5C14 34.5 2 22 2 13.5a12 12 0 0 1 24 0C26 22 14 34.5 14 34.5z" fill="#e8590c" stroke="#fff" stroke-width="2"/><g transform="translate(3.2 2.2) scale(.9)">'+WALK+'</g></svg>'});
+ return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min??'')+' min</div>'})}
+const dotHi=i=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
@@ -593,7 +600,7 @@ function applyFilter(){
  const z=map.getZoom(),cand=[],split=z>=15;labelLayer.clearLayers();
  if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop;
-  m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?dot(false):dotHi());
+  m.setIcon(sel?dot(true):!on?dotOff():filt==='all'?dot(false):dotHi(i));
   // zvýrazněné zastávky (hvězdička, modrý kroužek) nad vozy, aby je vozy nezakryly
   m.setZIndexOffset(sel?1000:on?(filt==='all'?100:700):0);
   // náhled odjezdů po najetí myší u všech zastávek
