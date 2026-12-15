@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215124837">
+<meta name="build" content="20261215125415">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -875,7 +875,12 @@ function miniMode(){return miniOn&&!showAll&&mapLine==null&&favs.length>0}
 // spoje uložených linek a směru (nástupiště) přes zastávku si – bez ohledu na to, jestli ji už projely;
 // navíc spoje uložených linek, které na této zastávce končí (vozy stojící na točně)
 function stopTrips(si,ls,pf,m=new Map()){if(!byStop[si])return m;
- for(const [i,k] of byStop[si]){const tr=D.trips[i];if(ls&&ls.length&&!ls.includes(tr[0]))continue;const pl=P(tr)[0],last=k===pl.length-1;if(pf!=null&&pl[k]!==pf&&!last)continue;m.set(i,1)}return m}
+ for(const [i,k] of byStop[si]){const tr=D.trips[i];if(ls&&ls.length&&!ls.includes(tr[0]))continue;const pl=P(tr)[0],last=k===pl.length-1;if(pf!=null&&pl[k]!==pf&&!last)continue;m.set(i,1);
+  // výchozí zastávky spojů v uloženém směru: vůz stojící tam na konečné (přijel opačným směrem) pojede tudy
+  if(!last){const S=m.starts||(m.starts=new Map());if(!S.has(tr[0]))S.set(tr[0],new Set());S.get(tr[0]).add(stOf(pl[0]))}}return m}
+// vůz stojí na konečné (zaparkovaný nebo na poslední zastávce): patří k výběru, když z té konečné jeho linka jede uloženým směrem
+function atEndFor(at,i,sh,v){const tr=D.trips[i],S=at.starts&&at.starts.get(tr[0]);if(!S)return false;const pl=P(tr)[0];if(!S.has(stOf(pl.at(-1))))return false;
+ if(v&&v.park)return true;const w=v?vehPos(i,sh):null;return !!w&&w.stop===pl.length-1}
 function favTrips(){const m=new Map();for(const si of favs)stopTrips(si,favL(si),favP(si),m);return m}
 // otevřená oblíbená zastávka z panelu: vozy jejích uložených linek a směru
 function favStopMode(){const t=stack.at(-1);return t.v==='stop'&&favs.includes(t.i)&&mapLine==null&&!showAll?t:null}
@@ -889,8 +894,8 @@ function drawVehicles(){
  const fs=favStopMode(),lf=fs?null:lineSet(),at=fs?stopTrips(fs.i,fs.lines,fs.pl):!lf&&miniMode()?favTrips():null;
  for(const [i,sh] of dayTrips()){
   if(lf&&!lf.includes(D.trips[i][0]))continue;
-  if(at&&!at.has(i))continue;
   const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null;
+  if(at&&!at.has(i)&&!atEndFor(at,i,sh,v))continue;
   // vůz stojí na konečné (přestávka): bez zpoždění; na výchozí zastávce až po čase odjezdu (kolik už čeká navíc)
   const ws=sh===0&&v?vehPos(i,sh):null,wst=ws?ws.stop:-1,nn=P(tr)[0].length;
   const dl=sh!==0||(v&&v.park)||wst===nn-1?null:wst===0?(nowMin()-tr[3]>=1?nowMin()-tr[3]:null):delayAt(i,Math.max(0,vehStop(i,sh)));
