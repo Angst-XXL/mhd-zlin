@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261215085105">
+<meta name="build" content="20261215085723">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -412,7 +412,7 @@ async function loadRT(){
 // ---------- offline režim ----------
 // stavy štítku: živě / vynucený offline (uživatel) / bez signálu (automaticky, jen když není připojení)
 let offForced=store.get('mhdzl-forceoff',false),netFail=false,offOK=false;
-const OFF_FILES=['./','tt.json','base.json','leaflet.js','leaflet.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const OFF_FILES=['./','tt.json','base.json','walk.json','leaflet.js','leaflet.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const offKey=f=>{const u=new URL(f,location.href);return u.origin+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname)};
 const offMode=()=>offForced?'forced':(!navigator.onLine||netFail)?'nosig':null;
 function renderLive(){const el=$('#live'),m=offMode();
@@ -437,9 +437,9 @@ async function offDownload(prog){const c=await caches.open('mhdzl-data');let i=0
  for(const f of OFF_FILES){const r=await fetch(f+(f.includes('?')?'&':'?')+'dl='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(offKey(f),r);prog&&prog(++i/OFF_FILES.length)}
  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
  offOK=true;renderOffbar()}
-async function offSizes(){const sz={},fb={'tt.json':1.6e6,'base.json':1.05e6};let app=0;
+async function offSizes(){const sz={},fb={'tt.json':1.6e6,'base.json':1.05e6,'walk.json':1.2e6};let app=0;
  await Promise.all(OFF_FILES.map(async f=>{let n=0;try{const r=await fetch(f+'?head='+Date.now(),{method:'HEAD',cache:'no-store'});n=+r.headers.get('content-length')||0}catch(e){}if(!n)n=fb[f]||(f==='./'?1e5:f==='leaflet.js'?1.5e5:5e3);if(f in fb)sz[f]=n;else app+=n}));
- return {jr:sz['tt.json'],map:sz['base.json'],app,all:sz['tt.json']+sz['base.json']+app}}
+ return {jr:sz['tt.json'],map:sz['base.json']+sz['walk.json'],app,all:sz['tt.json']+sz['base.json']+sz['walk.json']+app}}
 async function offDialog(){if($('#offdlg'))return;const d=document.createElement('div');d.id='offdlg';d.className='offdlg';
  d.innerHTML=`<div class="ob" role="dialog" aria-modal="true" aria-labelledby="odh"><h2 id="odh">Stáhnout data pro offline?</h2><p>Jízdní řády a mapa se uloží do zařízení. Odjezdy pak uvidíte i bez internetu, časy budou podle jízdního řádu. Při každém připojení se data sama tiše aktualizují.</p><table class="os"><tr><td>Jízdní řády</td><td id="osJ">…</td></tr><tr><td>Mapa Zlína a Otrokovic</td><td id="osM">…</td></tr><tr><td>Aplikace</td><td id="osA">…</td></tr><tr class="tot"><td>Celkem ke stažení</td><td id="osT">…</td></tr></table><p class="of" id="osF"></p><div class="opr" hidden><i></i></div><div class="obt"><button data-o="later">Teď ne</button><button data-o="dl" class="go">Stáhnout</button></div></div>`;
  document.body.appendChild(d);
@@ -526,9 +526,46 @@ const dot=(sel)=>sicon('stopm'+(sel?' sel':''),sel?20:12);
 // V okolí / Oblíbené jen zvýrazňují: vybrané větší, ostatní menší a tlumené, ale dál klikatelné (na počítači větší plocha pro myš)
 const STAR='<svg class="stfav" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z" fill="#fff"/>';
-// V okolí: štítek s odhadem minut chůze (vzdušná čára × 1,25, 80 m/min); chodec stojí přesně na zastávce
-function nrIcon(i){const s=D.stations[i],me=myPos(),min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.25/80)):null;
- return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min??'')+' min</div>'})}
+// ---------- pěší vzdálenost po ulicích a chodnících ----------
+// walk.json: pěší síť z Overture (ulice, chodníky, pěšiny, schody; bez dálnic a zakázaných úseků).
+// Uzly v celých číslech ×1e5, hrany [a,b,délka m,(delty mezilehlých bodů)]. Načte se až pro filtr V okolí.
+const WALK_V=80; // m za minutu (asi 4,8 km/h)
+let WG=null,WGp=null,walkFrom=null,walkDist=null;
+function loadWalk(){if(!WGp)WGp=fetch('walk.json?v='+BUILD,offForced?{headers:{'x-offline':'1'}}:{}).then(r=>{if(!r.ok)throw 0;if(offOK&&!offForced)caches.open('mhdzl-data').then(c=>c.put(offKey('walk.json'),r.clone())).catch(()=>{});return r.json()}).then(j=>{
+ const N=j.n.length,lon=new Float64Array(N),lat=new Float64Array(N);j.n.forEach((p,i)=>{lon[i]=p[0]/1e5;lat[i]=p[1]/1e5});
+ const E=j.e,M=E.length,ea=new Int32Array(M),eb=new Int32Array(M),el=new Float32Array(M),geo=new Array(M),deg=new Int32Array(N+1);
+ const G=0.002,grid=new Map(),cell=(x,y)=>Math.floor(x/G)+':'+Math.floor(y/G);
+ E.forEach((e,k)=>{ea[k]=e[0];eb[k]=e[1];el[k]=e[2];deg[e[0]+1]++;deg[e[1]+1]++;
+  const g=[[lat[e[0]],lon[e[0]]]];if(e[3]){let x=j.n[e[0]][0],y=j.n[e[0]][1];for(let q=0;q<e[3].length;q+=2){x+=e[3][q];y+=e[3][q+1];g.push([y/1e5,x/1e5])}}g.push([lat[e[1]],lon[e[1]]]);geo[k]=g;
+  const seen=new Set();for(let q=0;q<g.length-1;q++){const a=g[q],b=g[q+1],n=Math.max(1,Math.ceil(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))/G*2));
+   for(let t=0;t<=n;t++){const c=cell(a[1]+(b[1]-a[1])*t/n,a[0]+(b[0]-a[0])*t/n);if(seen.has(c))continue;seen.add(c);(grid.get(c)||grid.set(c,[]).get(c)).push(k)}}});
+ for(let i=0;i<N;i++)deg[i+1]+=deg[i];const adj=new Int32Array(2*M),fill=deg.slice(0,N);for(let k=0;k<M;k++){adj[fill[ea[k]]++]=k;adj[fill[eb[k]]++]=k}
+ WG={N,lon,lat,ea,eb,el,geo,grid,G,cell,deg,adj};walkFrom=null;applyFilter()}).catch(()=>{WGp=null});return WGp}
+// přichycení bodu k nejbližší hraně: {k, off (m od uzlu a po hraně), d (m od cesty)}
+function walkSnap(p){const W=WG,cx=Math.floor(p[1]/W.G),cy=Math.floor(p[0]/W.G),cs=Math.cos(p[0]*Math.PI/180)*111320;let best=null;
+ for(let r=1;r<=2&&!best;r++)for(let x=cx-r;x<=cx+r;x++)for(let y=cy-r;y<=cy+r;y++)for(const k of W.grid.get(x+':'+y)||[]){
+  const g=W.geo[k];let acc=0,tot=0;for(let q=0;q<g.length-1;q++)tot+=Math.hypot((g[q+1][1]-g[q][1])*cs,(g[q+1][0]-g[q][0])*111320);
+  for(let q=0;q<g.length-1;q++){const ax=(g[q][1]-p[1])*cs,ay=(g[q][0]-p[0])*111320,bx=(g[q+1][1]-p[1])*cs,by=(g[q+1][0]-p[0])*111320,dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
+   const t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(L*L))):0,d=Math.hypot(ax+dx*t,ay+dy*t);
+   if(!best||d<best.d)best={k,d,off:tot?(acc+L*t)/tot*W.el[k]:0};acc+=L}}
+ return best}
+// Dijkstra z mé polohy (do 4 km); výsledek se pamatuje, dokud se poloha nepohne o víc než 15 m
+function walkFromMe(me){if(walkFrom&&mDist(walkFrom.p,me)<15)return walkFrom;const W=WG,s=walkSnap(me);if(!s)return walkFrom=null;
+ const dist=new Float64Array(W.N).fill(Infinity),h=[],push=(d,n)=>{h.push([d,n]);let i=h.length-1;while(i){const pi=(i-1)>>1;if(h[pi][0]<=h[i][0])break;[h[pi],h[i]]=[h[i],h[pi]];i=pi}},
+  pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
+ const a=W.ea[s.k],b=W.eb[s.k];dist[a]=s.off;dist[b]=W.el[s.k]-s.off;push(dist[a],a);push(dist[b],b);
+ while(h.length){const [d,n]=pop();if(d>dist[n]||d>4000)continue;for(let q=W.deg[n];q<W.deg[n+1];q++){const k=W.adj[q],o=W.ea[k]===n?W.eb[k]:W.ea[k],nd=d+W.el[k];if(nd<dist[o]){dist[o]=nd;push(nd,o)}}}
+ return walkFrom={p:me,s,dist,st:new Map()}}
+// minuty pěšky na zastávku i, nebo null (síť ještě není načtená / zastávka mimo dosah)
+function walkMin(i){const me=myPos();if(!me||!WG)return null;const F=walkFromMe(me);if(!F)return null;
+ let v=F.st.get(i);if(v===undefined){const st=D.stations[i],t=walkSnap([st[1],st[2]]),W=WG;
+  if(!t)v=null;else{let m=Math.min(F.dist[W.ea[t.k]]+t.off,F.dist[W.eb[t.k]]+W.el[t.k]-t.off);if(t.k===F.s.k)m=Math.min(m,Math.abs(t.off-F.s.off));
+   m+=t.d+F.s.d;v=isFinite(m)?Math.max(1,Math.round(m/WALK_V)):null}F.st.set(i,v)}
+ return v}
+// V okolí: štítek s minutami chůze po ulicích a chodnících (dokud se síť načítá, odhad vzdušnou čarou se „~“); chodec stojí přesně na zastávce
+function nrIcon(i){const s=D.stations[i],me=myPos();let min=walkMin(i),est='';
+ if(min==null){if(!WG)loadWalk();est='~';min=me?Math.max(1,Math.round(mDist(me,[s[1],s[2]])*1.3/WALK_V)):null}
+ return L.divIcon({className:'',iconSize:[56,24],iconAnchor:[9,12],html:'<div style="display:flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 3px;border-radius:11px;background:var(--ink);color:var(--bg);font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0006;border:2px solid var(--bg);width:max-content"><svg width="14" height="14" viewBox="2 2 18 20">'+WALK.replace('#fff','currentColor')+'</svg>'+(min==null?'':est+min+' min')+'</div>'})}
 const dotHi=i=>filt==='fav'?L.divIcon({className:'hitw',html:STAR,iconSize:TOUCH?[40,40]:[26,26]}):nrIcon(i),dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
