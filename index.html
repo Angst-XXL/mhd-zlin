@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261216122151">
+<meta name="build" content="20261216131251">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -927,6 +927,7 @@ function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
 const HGA='<svg class="hga" viewBox="0 0 24 24"><g class="hgr"><g class="hgs"><g clip-path="url(#hgT)"><rect class="st" x="6" y="4" width="12" height="8"/></g><g clip-path="url(#hgB)"><rect class="sb" x="6" y="12" width="12" height="8"/></g><line class="ss" x1="12" y1="11.5" x2="12" y2="20"/></g><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h13M5.5 21.5h13"/><path d="M7.3 2.5v3.2c0 1.8 1.3 3.4 4.7 6.3 3.4-2.9 4.7-4.5 4.7-6.3V2.5M7.3 21.5v-3.2c0-1.8 1.3-3.4 4.7-6.3 3.4 2.9 4.7 4.5 4.7 6.3v3.2"/></g></g></svg>';
+const HGE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M3.5 3.5v4h4"/><path d="M12 8v4.5l3 2"/></svg>';
 const HGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/></svg>';
 function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),}); // číslo linky v barvě linky; zpoždění jen ve štítku vozu od z16 (tečku uživatel nechce)
  const badge='';
@@ -938,7 +939,7 @@ function vehTip(i,sh){
  const tr=D.trips[i],v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,p=P(tr)[0];
  if(v&&v.depot)return `<h3>${v.label?'Vůz '+esc(v.label):'Vůz'} ve vozovně</h3><div class="vline"><span class="vs">${v.park?(parkNext(i)!=null?nextTxt(i):'Mimo provoz'):'Čeká na výjezd · '+badge(tr[0])+' → '+esc(dest(i))+' v '+hm(tr[3])}</span></div>${v.park?`<div class="h">Naposledy jel jako ${badge(tr[0])} → ${esc(dest(i))}</div>`:''}<div class="h">Klepnutím zobrazíte trasu spoje</div>`;
  const dl=sh===0?delayAt(i,Math.max(0,vehStop(i,sh))):null,r=dl==null?null:Math.round(dl);
- const st=dl==null?`<span class="vs">${RT.ok?'Bez živých dat, poloha podle jízdního řádu':'Poloha podle jízdního řádu'}</span>`:r>=1?`<span class="vs late"><span class="tdl">${HGA}Zpoždění ${r} min</span></span>`:r<=-1?`<span class="vs late"><span class="tdl early">Napřed o ${-r} min</span></span>`:'<span class="vs early">Jede včas</span>';
+ const st=dl==null?`<span class="vs">${RT.ok?'Bez živých dat, poloha podle jízdního řádu':'Poloha podle jízdního řádu'}</span>`:r>=1?`<span class="vs late"><span class="tdl">${HGA}Zpoždění ${r} min</span></span>`:r<=-1?`<span class="vs late"><span class="tdl early">${HGE}Dřív o ${-r} min</span></span>`:'<span class="vs early">Jede včas</span>';
  if(v&&v.park)return `<h3>${badge(tr[0])} stojí na konečné</h3><div class="vline"><span class="vs">${nextTxt(i)}</span></div><div class="h">Přijel jako spoj → ${esc(dest(i))}</div>${v.label?`<div class="h">Vůz ${esc(v.label)}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
  return `<h3>${badge(tr[0])} → ${esc(dest(i))}</h3>${vehBand(i,sh)}<div class="vline">${st}</div>${v&&v.label?`<div class="h">Vůz ${esc(v.label)}</div>`:''}<div class="h">Klepnutím zobrazíte celou trasu</div>`;
 }
@@ -1088,7 +1089,7 @@ function groups(si,line,pf){
  return [...g.values()].sort((a,b)=>a.deps[0].e-b.deps[0].e);
 }
 // stav spoje: f=1 štítek pod minutami / v hlavičce; v řádcích pod názvem se nic neukazuje (stav je u minut)
-const dlTag=(dl,f)=>{if(dl==null||!f)return '';const r=Math.round(dl);return r>=1?`<span class="dlh" title="Zpoždění ${r} min">${HGA}+${r}<small> min</small></span>`:r<=-1?`<span class="dlh early" title="Jede napřed o ${-r} min – může odjet dřív">napřed ${-r}<small> min</small></span>`:''};
+const dlTag=(dl,f)=>{if(dl==null||!f)return '';const r=Math.round(dl);return r>=1?`<span class="dlh" title="Zpoždění ${r} min">${HGA}+${r}<small> min</small></span>`:r<=-1?`<span class="dlh early" title="Jede o ${-r} min dřív – může odjet před časem z jízdního řádu">${HGE}−${-r}<small> min</small></span>`:''};
 const mins=t=>{if(when)return hm(t);const d=Math.round(t-nowMin());return d<=0?'teď':d<60?d+' min':hm(t)};
 // čas i minuty vždy podle JŘ (přání uživatele – zpoždění nemusí sedět, ať mu spoj neujede); zpoždění jen jako štítek pod minutami
 function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' rt':'';let j;if(when)j=`<span class="min">${hm(d.t)}</span>`;else{const m=Math.round(d.t-nowMin());j=m<=0?`<span class="min now">teď</span>`:m<60?`<span class="min${ok}">${m}<small>min</small></span>`:`<span class="min${ok}">${hm(d.t)}</span>`}
@@ -1099,7 +1100,7 @@ function tipHTML(si,pf){
  // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
  const fv=favs.includes(si),wm=walkMin(si),wk=wm!=null&&wm<=NEAR_MIN?wm:null;
  const band=fv||wk!=null?`<div class="sband${fv?' fav':''}">${fv?'<span class="st">★</span> Oblíbená zastávka':''}${fv&&wk!=null?'<i>·</i>':''}${wk!=null?`<span class="wk">${WALKI}${wk} min pěšky</span>`:''}</div>`:'';
- return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">${HGA}+${Math.round(d.dl)} min</span>`:d.dl!=null&&Math.round(d.dl)<=-1?`<span class="tdl early">napřed ${-Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
+ return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="d">${esc(g.dest)}</span><span class="m">${depTime(d)}</span>${d.dl!=null&&Math.round(d.dl)>=1?`<span class="tdl">${HGA}+${Math.round(d.dl)} min</span>`:d.dl!=null&&Math.round(d.dl)<=-1?`<span class="tdl early">${HGE}−${-Math.round(d.dl)} min</span>`:''}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
