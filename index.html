@@ -79,7 +79,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .row .s{font-size:13px;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .min{font-weight:800;font-variant-numeric:tabular-nums;font-stretch:112%;font-size:20px;text-align:right;white-space:nowrap}
 .min small{font-size:13px;font-weight:600;color:var(--mute);margin-left:2px}
-.min.now{color:var(--red)}
+.min.now{color:var(--ink)}
 .b{display:inline-grid;place-items:center;min-width:36px;height:30px;padding:0 6px;border-radius:15px;color:#fff;font-weight:800;font-stretch:112%;font-size:15px;flex:none}
 .b.tr{border-radius:6px}
 .lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
@@ -162,7 +162,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .live:not(:empty){display:inline-flex}.live i{width:8px;height:8px;border-radius:50%;background:#00a05a;box-shadow:0 0 0 3px #00a05a33}
 .brand .live:not(:empty)+.clock::before{content:"·";margin:0 6px 0 -4px;font-weight:700}
 .dl{font-weight:700;font-size:13px;margin-left:4px}h2 .hest{font-size:inherit;font-weight:400;color:var(--mute)}.dl.late{color:var(--red)}.dl.early{color:#0a7d4a}.dl.ok{color:#0a7d4a}
-.min.rt{color:#0a7d4a}.min.rt.now{color:var(--red)}
+.min.rt{color:#0a7d4a}.min.rt.now{color:#0a7d4a}
 .veh.plan{opacity:.55;border-style:dashed}
 .veh b{position:absolute;top:-9px;right:-12px;background:var(--red);color:#fff;font-size:10px;border-radius:7px;padding:1px 3px}
 .veh{position:relative}
@@ -184,7 +184,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .ask #askY{background:var(--red);color:#fff}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:700;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90%}
 @media(max-width:899px){.toast{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}}
-.tip .in{color:var(--mute);font-weight:600;font-size:13px}.tip .in.now{color:var(--red)}
+.tip .in{color:var(--mute);font-weight:600;font-size:13px}.tip .in.now{color:var(--ink);font-weight:800}.tip .in.now.rt{color:#0a7d4a}
 .rs{position:absolute;top:0;bottom:0;right:0;width:10px;cursor:col-resize;z-index:5;touch-action:none}
 .rs::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line)}
 .rs:hover::after,.rs:focus-visible::after,.resizing .rs::after{background:var(--red)}
@@ -239,7 +239,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .tpop .r .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .tpop .r .m{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tpop .in{color:var(--mute);font-weight:600;font-size:13px}.tpop .in.now{color:var(--red)}
+.tpop .in{color:var(--mute);font-weight:600;font-size:13px}.tpop .in.now{color:var(--ink);font-weight:800}.tpop .in.now.rt{color:#0a7d4a}
 .tpop .tdl{flex:none;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:7px;padding:2px 6px}
 .tpop .h{font-size:13px;color:var(--mute);margin-top:6px}
 .tpop .vline{font-size:15px;font-weight:700;margin:4px 0}
@@ -1096,9 +1096,9 @@ function groups(si,line,pf){
 const dlTag=(dl,f)=>{if(dl==null||!f)return '';const r=Math.round(dl);return r>=1?`<span class="dlh" title="Zpoždění ${r} min">${HGA}+${r}<small> min</small></span>`:r<=-1?`<span class="dlh early" title="Jede o ${-r} min dřív – může odjet před časem z jízdního řádu">${HGE}−${-r}<small> min</small></span>`:''};
 const mins=t=>{if(when)return hm(t);const d=Math.round(t-nowMin());return d<=0?'teď':d<60?d+' min':hm(t)};
 // čas i minuty vždy podle JŘ (přání uživatele – zpoždění nemusí sedět, ať mu spoj neujede); zpoždění jen jako štítek pod minutami
-function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' rt':'';let j;if(when)j=`<span class="min">${hm(d.t)}</span>`;else{const m=Math.round(d.t-nowMin());j=m<=0?`<span class="min now">teď</span>`:m<60?`<span class="min${ok}">${m}<small>min</small></span>`:`<span class="min${ok}">${hm(d.t)}</span>`}
+function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' rt':'';let j;if(when)j=`<span class="min">${hm(d.t)}</span>`;else{const m=Math.round(d.t-nowMin());j=m<=0?`<span class="min now${ok}">teď</span>`:m<60?`<span class="min${ok}">${m}<small>min</small></span>`:`<span class="min${ok}">${hm(d.t)}</span>`}
  return r?`<span class="mcol">${j}${dlTag(d.dl,1)}</span>`:j}
-function depTime(d){if(when)return `<b>${hm(d.t)}</b>`;const m=Math.round(d.t-nowMin());const ok=d.dl!=null&&Math.round(d.dl)===0?' rt':'';return `<b>${hm(d.t)}</b>${m<=0?' <span class="in now">teď</span>':m<60?` <span class="in${ok}">za ${m} min</span>`:''}`}
+function depTime(d){if(when)return `<b>${hm(d.t)}</b>`;const m=Math.round(d.t-nowMin());const ok=d.dl!=null&&Math.round(d.dl)===0?' rt':'';return `<b>${hm(d.t)}</b>${m<=0?` <span class="in now${ok}">teď</span>`:m<60?` <span class="in${ok}">za ${m} min</span>`:''}`}
 function tipHTML(si,pf){
  const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si,null,pf).slice(0,6),soon=new Set(departures(si,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
  // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
