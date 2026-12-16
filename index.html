@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261216131251">
+<meta name="build" content="20261216133429">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -547,6 +547,10 @@ let tidIdx;
 // zpoždění (min) pro spoj i na zastávce k (pořadí od 0); null = bez dat
 function delayAt(i,k){
  if(!RT.ok)return null;const t=RT.tu.get(D.tids[i]);if(!t)return null;
+ // vůz stojí na výchozí zastávce (točně) a ještě neodjel: IDZK u 1. zastávky drží staré zpoždění (např. 419 na Kocandě +72 s, odjel přesně).
+ // zpoždění je jen čas po plánovaném odjezdu; dokud ten nenastal, jede včas (vůz na točně čeká, ujet nemůže)
+ const v=RT.vp.get(D.tids[i]),s0=t.upd.find(s=>s.seq!=null);
+ if(v&&!v.park&&s0&&s0.seq<=1&&(v.seq==null||v.seq<=1)){const w=nowMin()-D.trips[i][3];return w>=1?w:0}
  let d=null;for(const s of t.upd){if(s.seq==null)continue;if(s.seq-1<=k){const v=s.d??s.a;if(v!=null)d=v}else{if(d==null){const v=s.a??s.d;if(v!=null)d=v}break}}
  if(d==null&&t.delay!=null)d=t.delay;
  return d==null?null:d/60;
