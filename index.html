@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261216141206">
+<meta name="build" content="20261216144747">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -90,12 +90,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .pdir{display:block;font-size:13px;font-weight:700;color:#00a05a;margin-top:2px}.row .n .pdir{display:inline;font-size:14px;margin-left:4px}
 /* směrové filtry vždy na jednom řádku (uživatel): krátké názvy, při nedostatku místa výpustka */
 .dirs{display:flex;flex-wrap:nowrap;gap:4px;margin:10px 0 4px;min-width:0}.dirs button{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 7px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
-.dirs button.oba{flex:none}.dirs.s1{gap:3px}.dirs.s1 button{font-size:12px;padding:6px 5px}.dirs.s2 button{font-size:11px;padding:6px 4px}.dirs.fit button{flex:none}.dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
+.dirs button.oba{flex:none}.dirs.fit button,.mini .dc.fit .dch{flex:none}.dirs.s1{gap:3px}.dirs.s1 button{font-size:12px;padding:6px 5px}.dirs.s2 button{font-size:11px;padding:6px 4px}.dirs button[aria-pressed=true]{border-color:#00a05a;background:#00a05a;color:#fff}
 .mini{position:absolute;left:12px;bottom:28px;z-index:650;width:max-content;min-width:min(320px,calc(100% - 24px));max-width:calc(100% - 80px);max-height:50vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:8px 10px 6px;font-size:14px}
 .mini .ms{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
 .mini .mg{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}.mini .mg+.mg{border-top:2px solid var(--line);margin-top:8px}.mini .mg.focus{padding-left:6px;padding-right:4px;background:rgba(42,125,225,.08);border-radius:8px}
 .mini .gh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 2px;cursor:pointer}.mini .gh .gn{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .gh .gn small{font-weight:600;color:var(--mute)}.mini .gh .gd{flex:none;font-size:12px;font-weight:700;color:var(--mute)}
-.mini .dc{display:flex;gap:5px;padding:2px 2px 8px}.mini .dch{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 9px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.1;white-space:nowrap;cursor:pointer}.mini .dch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mini .dc{display:flex;gap:5px;padding:2px 2px 8px}.mini .dch{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 9px;font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.1;white-space:nowrap;cursor:pointer}.mini .dc.s1{gap:3px}.mini .dc.s1 .dch{font-size:11.5px;padding:5px 7px}.mini .dc.s2 .dch{font-size:10.5px;padding:5px 5px}.mini .dch.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #mini .mh{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;padding-top:10px}.mini.drag{transition:none!important;opacity:.95}.mini.drag .mh{cursor:grabbing}.mini .mgrip{position:absolute;left:50%;top:0;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
 .mini[hidden]{display:none}.mini .mh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:2px 2px 4px}.mini .mh span{flex:1}
 .mini .mf{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
@@ -1179,7 +1179,7 @@ function favKm(i,pos){const p=favP(i);if(p!=null&&D.plats[p])return Math.hypot((
 // oblíbené seřazené podle vzdálenosti od polohy (bez polohy v pořadí uložení)
 function favsByPos(){const pos=myPos(),gs=favs.filter(i=>D.stations[i]).map((i,o)=>[i,pos?favKm(i,pos):null,o]);if(pos)gs.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return gs}
 const fmtKm=k=>k<1?Math.max(10,Math.round(k*100)*10)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
-// směr přímo v okénku: krátké názvy (první cíl, jen první slovo, je-li dlouhý), všechna tlačítka se vejdou na šířku
+// směr přímo v okénku: stejná pravidla jako v panelu (celé názvy, při nedostatku místa bez šipky, běžné zkratky, menší písmo) – fitDirs
 // celý název cíle pro tlačítko v panelu: [předpona, název]; zkratky z dat („Baťova nem.“) se rozepíší
 const FULLX=[[/\bnem\.$/,'nemocnice']];
 function dirFull(o,sp){const n=o.label.replace(/^→\s*/,'').split(', ')[0],base=n.replace(/\s*\(.*\)$/,''),via=(n.match(/\(přes ([^)]*)\)/)||[])[1];
@@ -1188,13 +1188,16 @@ function dirFull(o,sp){const n=o.label.replace(/^→\s*/,'').split(', ')[0],base
 const ABBR=[[/\bnemocnice\b/,'nem.'],[/^Sportovní\b/,'Sport.'],[/^Náměstí\b/,'nám.'],[/^Filmové\b/,'Film.'],[/^Zlínské\b/,'Zlín.'],[/^Bartošova\b/,'Bartoš.']];
 const dirAbbr=t=>{ABBR.forEach(([a,b])=>t=t.replace(a,b));return t};
 // postupně: celý název se šipkou → bez šipky → běžné zkratky → menší písmo → (nouzově) „…“
-function fitDirs(){document.querySelectorAll('.dirs').forEach(d=>{const bs=[...d.querySelectorAll('button[data-v]')].map(b=>[b,JSON.parse(b.dataset.v)]);if(!bs.length||!d.clientWidth)return;
- for(const [ar,ab,cl] of [[1,0,''],[0,0,''],[0,1,''],[0,1,'s1'],[0,1,'s2'],[0,1,'s2 el']]){d.className='dirs fit '+cl;
-  bs.forEach(([b,[p,t]])=>{t=ab?dirAbbr(t):t;b.textContent=ar?p+' '+t:t});if(cl.includes('el')||d.scrollWidth<=d.clientWidth+1)break}
- d.classList.remove('fit')})}
+// vejdou se? tlačítka v přirozené šířce (třída .fit, bez smršťování) se musí vejít do řádku – měří se přesně v pixelech, jinak se o zlomek pixelu objevilo „…“
+const dirsFit=d=>{d.classList.add('fit');const r=d.getBoundingClientRect(),cs=getComputedStyle(d),l=d.lastElementChild.getBoundingClientRect();
+ const ok=l.right<=r.right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth)+.01;d.classList.remove('fit');return ok};
+// platí pro směrové filtry v panelu (.dirs) i v okénku Odjezdy z oblíbených (.dc)
+function fitDirs(){document.querySelectorAll('.dirs,.mini .dc').forEach(d=>{const bs=[...d.querySelectorAll('button[data-v]')].map(b=>[b,JSON.parse(b.dataset.v)]);if(!bs.length||!d.clientWidth)return;
+ const base=d.classList.contains('dc')?'dc':'dirs';
+ for(const [ar,ab,cl] of [[1,0,''],[0,0,''],[0,1,''],[0,1,'s1'],[0,1,'s2']]){d.className=(base+' '+cl).trim();
+  bs.forEach(([b,[p,t]])=>{t=ab?dirAbbr(t):t;b.textContent=ar?p+' '+t:t});if(dirsFit(d))break}})}
 new ResizeObserver(()=>fitDirs()).observe(document.getElementById("view")||document.documentElement);
-function dirShort(l){let w=l.replace(/^→\s*/,'').split(',')[0].trim().split(/\s+/).filter(x=>!/\.$/.test(x)||x.length>4);if(!w.length)w=[l];const t=w.join(' ');return t.length<=8?t:w.length>1&&w.at(-1).length<=4?w[0]:w.length>1?w.slice(0,-1).map(x=>x[0]+'.').join('')+' '+w.at(-1):t}
-function dirChips(i,p){const ps=stPlats(i);if(ps.length<2)return '';return `<div class="dc"><button class="dch${p==null?' on':''}" data-m="dir" data-i="${i}" data-p="" title="Oba směry">⇄ Oba</button>${ps.map(o=>`<button class="dch${p===o.p?' on':''}" data-m="dir" data-i="${i}" data-p="${o.p}" title="${esc(o.label)}">→ ${esc(dirShort(o.label))}</button>`).join('')}</div>`}
+function dirChips(i,p){const ps=stPlats(i);if(ps.length<2)return '';return `<div class="dc"><button class="dch${p==null?' on':''}" data-m="dir" data-i="${i}" data-p="" title="Oba směry">⇄ Oba</button>${ps.map(o=>`<button class="dch${p===o.p?' on':''}" data-m="dir" data-i="${i}" data-p="${o.p}" title="${esc(o.label)}" data-v="${esc(JSON.stringify(dirFull(o,ps)))}">${esc(dirFull(o,ps).join(' '))}</button>`).join('')}</div>`}
 // okénko jde přesunout tažením za záhlaví (myš i prst); posun se pamatuje zvlášť pro mobil a PC a drží se v mapě
 let miniOff=store.get('mhdzl-minioff',{});
 function miniKey(){return innerWidth<900?'m':'d'}
@@ -1210,7 +1213,7 @@ function renderMini(){const el=$('#mini'),fb=$('#bFav');if(fb)fb.setAttribute('a
  if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
  const body=!favs.length?'<div class="e">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</div>':gs.map(g=>{const p=miniP(g.i),ls=miniL(g.i),all=departures(g.i,from,9999,ls,p),rest=all.slice(5),op=!!miniMore[g.i],deps=op?all:all.slice(0,5);
   return `<div class="mg${mFoc()===g.i?' focus':''}"><button class="gh" data-m="stop" data-i="${g.i}"><span class="gn">${esc(stName(g.i))}${ls&&ls.length?` <small>${ls.map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${g.km!=null?`<span class="gd">${fmtKm(g.km)}</span>`:''}</button>${dirChips(g.i,p)}${deps.map(d=>`<button class="mr" data-m="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" title="Trasa spoje a sledování vozu">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s"><b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</button>`).join('')||'<div class="e">Dnes už odtud nic nejede.</div>'}${rest.length?`<button class="mm" data-m="more" data-i="${g.i}">${moreTxt(rest,op)}</button>`:''}</div>`}).join('');
- el.innerHTML=`<div class="mh" title="Okénko přesunete tažením"><i class="mgrip"></i>★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;
+ el.innerHTML=`<div class="mh" title="Okénko přesunete tažením"><i class="mgrip"></i>★<span>Odjezdy z oblíbených</span><em class="mf">${freshTxt()}</em><button class="mx" data-m="close" aria-label="Zavřít">✕</button></div><div class="ms">${body}</div>`;fitDirs();
  el.querySelector('.ms').scrollTop=keep;placeMini()}
 function setMini(on){miniOn=on;store.set('mhdzl-mini',on);showAll=false;renderMini();
  // otevření okénka Odjezdy z oblíbených zapne i filtr Oblíbené (přání uživatele)
