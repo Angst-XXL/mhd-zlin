@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261216114542">
+<meta name="build" content="20261216115732">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -301,9 +301,17 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  header.top{padding-top:0}
 }
 @media(prefers-reduced-motion:reduce){#panel{transition:none}}
+.dlh{display:inline-flex;align-items:center;gap:3px;margin-left:4px;font-weight:800;font-size:13px;line-height:1;vertical-align:-1px;white-space:nowrap;background:var(--red);color:#fff;border-radius:6px;padding:2px 5px 2px 4px}.dlh svg{width:12px;height:12px;flex:none}.dlh small{font-size:11px;font-weight:700}.dlh.first{margin-left:0;margin-right:2px}
+.hga{overflow:visible}.hga .hgr{transform-origin:12px 12px;animation:hgflip 4s infinite cubic-bezier(.5,0,.3,1)}
+.hga .hgs{fill:currentColor;opacity:.75}.hga .st{animation:hgtop 4s infinite linear}.hga .sb{animation:hgbot 4s infinite linear}.hga .ss{stroke:currentColor;stroke-width:1;animation:hgss 4s infinite steps(1)}
+@keyframes hgflip{0%,80%{transform:rotate(0)}95%,100%{transform:rotate(180deg)}}
+@keyframes hgtop{0%{transform:translateY(0)}75%,100%{transform:translateY(8px)}}
+@keyframes hgbot{0%{transform:translateY(8px)}75%,100%{transform:translateY(0)}}
+@keyframes hgss{0%{opacity:1}75%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hga *{animation:none!important}.hga .st,.hga .sb{transform:translateY(4px)}}
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
 <div id="app">
  <button id="side" class="side" aria-label="Skrýt panel" title="Skrýt panel (/ zobrazí panel a hledání)" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M5.6 8h1.8M5.6 11h1.8M5.6 14h1.8" stroke-linecap="round"/></svg></button>
  <aside id="panel" aria-label="Odjezdy">
@@ -916,6 +924,7 @@ const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
 // barva čárky zpoždění pod číslem linky (uživatel, 15. 12.): 1–2 min žlutá, 3–5 oranžová, 6+ červená; minuty jen v okénku vozu a seznamu zastávek
 const dlCol=dl=>{if(dl==null||dl>=180)return null;const m=Math.round(dl);return m<1?null:m<=2?'#ffd000':m<=5?'#ff8a00':'#e30613'};
+const HGA='<svg class="hga" viewBox="0 0 24 24"><g class="hgr"><g class="hgs"><g clip-path="url(#hgT)"><rect class="st" x="6" y="4" width="12" height="8"/></g><g clip-path="url(#hgB)"><rect class="sb" x="6" y="12" width="12" height="8"/></g><line class="ss" x1="12" y1="11.5" x2="12" y2="20"/></g><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h13M5.5 21.5h13"/><path d="M7.3 2.5v3.2c0 1.8 1.3 3.4 4.7 6.3 3.4-2.9 4.7-4.5 4.7-6.3V2.5M7.3 21.5v-3.2c0-1.8 1.3-3.4 4.7-6.3 3.4 2.9 4.7 4.5 4.7 6.3v3.2"/></g></g></svg>';
 const HGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3.2c0 1.8 1.2 3.4 4.5 6.3 3.3-2.9 4.5-4.5 4.5-6.3V2.5M7.5 21.5v-3.2c0-1.8 1.2-3.4 4.5-6.3 3.3 2.9 4.5 4.5 4.5 6.3v3.2"/></svg>';
 function vehIcon(ri,live,dl,hd,pk=''){const [n,t]=D.routes[ri],v=veh3d({tr:t===11,c:lc(ri),body:lcv(ri),tc:lt(ri),n:esc(n),hd:hd??90,dark:isDark(),scale:1.4,outline:isDark()?'#0b0d10':'#ffffff',dash:live?null:(isDark()?'#c9ced6':'#3a4048'),}); // číslo linky v barvě linky; zpoždění jen ve štítku vozu od z16 (tečku uživatel nechce)
  const badge='';
@@ -1076,7 +1085,7 @@ function groups(si,line,pf){
  for(const d of departures(si,n,9999,line,pf)){const tr=D.trips[d.i],key=tr[0]+'|'+dest(d.i);if(!g.has(key))g.set(key,{key,r:tr[0],dest:dest(d.i),deps:[]});g.get(key).deps.push(d)}
  return [...g.values()].sort((a,b)=>a.deps[0].e-b.deps[0].e);
 }
-const dlTag=dl=>dl==null?'':Math.round(dl)>=1?`<span class="dl late">+${Math.round(dl)}</span>`:Math.round(dl)<=-1?`<span class="dl early">${Math.round(dl)}</span>`:'<span class="dl ok">včas</span>';
+const dlTag=dl=>dl==null?'':Math.round(dl)>=1?`<span class="dlh" title="Zpoždění ${Math.round(dl)} min">${HGA}+${Math.round(dl)}<small> min</small></span>`:Math.round(dl)<=-1?`<span class="dl early">${Math.round(dl)}</span>`:'<span class="dl ok">včas</span>';
 const mins=t=>{if(when)return hm(t);const d=Math.round(t-nowMin());return d<=0?'teď':d<60?d+' min':hm(t)};
 function minLabel(d){if(when)return `<span class="min">${hm(d.e)}</span>`;const m=Math.round(d.e-nowMin()),lv=d.dl!=null?' rt':'';if(m<=0)return `<span class="min now${lv}">teď</span>`;if(m<60)return `<span class="min${lv}">${m}<small>min</small></span>`;return `<span class="min${lv}">${hm(d.e)}</span>`}
 function depTime(d){if(when)return `<b>${hm(d.e)}</b>`;const m=Math.round(d.e-nowMin());return `<b>${hm(d.e)}</b>${m<=0?' <span class="in now">teď</span>':m<60?` <span class="in">za ${m} min</span>`:''}`}
@@ -1106,7 +1115,7 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function homeView(){
  const q=(stack[0].q||'').trim();
  const res=q?D.stations.map((s,i)=>i).filter(i=>byStop[i].length&&norm(D.stations[i][0]).includes(norm(q))).slice(0,30):[];
- const stopRow=(i,fv,km,src)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,fv?favL(i):null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"${src?` data-src="${src}"`:''}><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}${fv&&favL(i).length?` <span class="pdir">· ${favL(i).map(l=>esc(D.routes[l][0])).join(', ')}</span>`:''}</span><span class="s">${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}${km!=null?' · '+fmtKm(km):''}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
+ const stopRow=(i,fv,km,src)=>{const fp=fv?favP(i):null,d=departures(i,refMin(),1,fv?favL(i):null,fp)[0];return `<button class="row" data-a="stop" data-i="${i}"${src?` data-src="${src}"`:''}><span class="t"><span class="n">${esc(stName(i))}${fp!=null?` <span class="pdir">${esc(plLabel(fp))}</span>`:''}${fv&&favL(i).length?` <span class="pdir">· ${favL(i).map(l=>esc(D.routes[l][0])).join(', ')}</span>`:''}</span><span class="s">${d&&d.dl!=null&&Math.round(d.dl)>=1?dlTag(d.dl).replace('dlh','dlh first')+' ':''}${d?'→ '+esc(dest(d.i)):'Dnes už nic nejede'}${km!=null?' · '+fmtKm(km):''}</span></span>${d?badge(D.trips[d.i][0])+minLabel(d):''}</button>`};
  const run=when?null:runningLines();
  const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':run&&jrOnly(i)?', jede jen podle jízdního řádu, bez živé polohy':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:run&&jrOnly(i)?` class="est"${HOVER?'':' title="Jen podle JŘ, bez živé polohy"'}`:''}>${badge(i)}</button>`:'').join('');
  return ` ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
