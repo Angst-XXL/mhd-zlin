@@ -19,10 +19,12 @@ jobs:
           curl -fsSL -o /tmp/gtfs.zip https://datahub.idzk.cz/IDZK_GTFS.zip
           mkdir -p /tmp/gtfs && unzip -oq /tmp/gtfs.zip -d /tmp/gtfs
           python scripts/build_idzk.py /tmp/gtfs tt.json
+      - name: Data pro widget (odjezdy po zastávkách na 3 dny)
+        run: python scripts/build_widget.py tt.json w
       - name: Uložit změny
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tt.json
+          git add tt.json w
           git diff --cached --quiet || git commit -m "Aktualizace jízdních řádů IDZK $(date +%F)"
           git push
