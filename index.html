@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217201121">
+<meta name="build" content="20261217202409">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -477,7 +477,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .board.tb-b .br:has(.rch.miss) .min,.board.tb-b .br:has(.rch.miss) .min *{color:#7d838b!important}
 .board.tb-b .bx{background:#22262c;color:#fff}
 .board .br:has(.rch.miss){opacity:.42}
-@media(max-width:899px){body.boardon .tbar{display:none!important}}
+
+
+/* tabule nezakrývá lištu záložek a nemá ✕ – zavře se jinou záložkou nebo znovu klepnutím na Tabule */
+.board .bx{display:none}
+@media(max-width:899px){.board{bottom:calc(58px + env(safe-area-inset-bottom,0px))}.board .bf{padding-bottom:8px}body.boardon .tbar{display:flex!important}}
+@media(min-width:900px){.board{left:76px;border-left:1px solid var(--line)}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
@@ -1940,7 +1945,7 @@ const BUS_I='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
 const SRCH_I='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
 // ---------- C: záložky dole ----------
 const BOARD_I='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M7 9h4M14 9h3M7 13h4M14 13h3M9 18v2.5M15 18v2.5"/></svg>';
-const TABS=[['fav','<span class="st">★</span>','Oblíbené'],['board',BOARD_I,'Tabule'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
+const TABS=[['search',SRCH_I,'Hledat'],['fav','<span class="st">★</span>','Oblíbené'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['board',BOARD_I,'Tabule']];
 const tabsHTML=k=>`<nav class="tabs tin" aria-label="Sekce">${TABS.filter(t=>t[0]!=='search').map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="${k===id}"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('')}</nav>`;
 function tabState(){const n=$('#tabs');if(!n)return;if(!MOB()){const k=boardOn?'board':tab||'fav',open=!$('#app').classList.contains('noside');n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.tab===k))}else n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
  document.body.classList.toggle('cmini',miniOn&&MOB());document.body.classList.toggle('csearch',tab==='search'||(stack.at(-1).v==='home'&&!!stack[0].q))}
@@ -1996,7 +2001,7 @@ bEl.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)retu
 setInterval(()=>{if(boardOn&&!document.hidden)renderBoard()},5000);
 // ★ záložka = tabule (mobil i počítač); ‹ ze sledovaného spoje = zpět na tabuli
 let prevTab=null;
-if(TB){const _st=setTab;setTab=function(k){if(k==='board'){if(boardOn){closeBoard();return}prevTab=tab;if(miniOn)_closeMini();pcFav(false);if(MOB()&&sheetH>0){stack.length=1;render();_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);return}if(boardOn){boardOn=false;bEl.hidden=true;document.body.classList.remove('boardon')}_st(k)}}
+if(TB){const _st=setTab;setTab=function(k){if(k==='board'){if(boardOn){closeBoard();return}prevTab=tab;if(miniOn)_closeMini();pcFav(false);if(MOB()&&sheetH>0){stack.length=1;render();_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);return}if(boardOn){boardOn=false;bEl.hidden=true;document.body.classList.remove('boardon');tab='-'}_st(k)}}
 function closeBoard(){setBoard(false);if(MOB()){tab=null;tabFilter('all')}else tab=prevTab;tabState()}
 {const _bf2=backFrom;backFrom=function(){const t=stack.at(-1);if(t.fb)return ['<span class="bst bn">'+BOARD_I+'</span>',TBN];return _bf2()}}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);if(!t.fb)return;e.stopImmediatePropagation();stack.length=1;render();if(MOB()){_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);syncMap(false);drawVehicles()},true);
