@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217143925">
+<meta name="build" content="20261217144443">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -642,7 +642,10 @@ const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2
 // ---------- pěší vzdálenost po ulicích a chodnících ----------
 // walk.json: pěší síť z Overture (ulice, chodníky, pěšiny, schody; bez dálnic a zakázaných úseků).
 // Uzly v celých číslech ×1e5, hrany [a,b,délka m,(delty mezilehlých bodů)]. Načte se až pro filtr V okolí.
-const WALK_V=60; // m za minutu (3,6 km/h – pohodová chůze; uživatel 17. 12.: 400 m z domu na Valachův žleb = 7 min, při 80 m/min app ukazovala 5)
+const WALK_V=90; // m za minutu = 1,5 m/s (rychlost chůze uživatele, 17. 12.)
+// + pevná rezerva na odchod z domu, přechody a stoupání (2,5 min, u krátkých tras nejvýš tolik, kolik trvá samotná chůze).
+// Kalibrace uživatele: z domu na Valachův žleb (~400 m) 7 min pohodově.
+const WALK_EXTRA=2.5,walkT=m=>m/WALK_V+Math.min(WALK_EXTRA,m/WALK_V);
 let WG=null,WGp=null,walkFrom=null,walkDist=null;
 function loadWalk(){if(!WGp)WGp=fetch('walk.json?v='+BUILD,offForced?{headers:{'x-offline':'1'}}:{}).then(r=>{if(!r.ok)throw 0;if(offOK&&!offForced)caches.open('mhdzl-data').then(c=>c.put(offKey('walk.json'),r.clone())).catch(()=>{});return r.json()}).then(j=>{
  const N=j.n.length,lon=new Float64Array(N),lat=new Float64Array(N);j.n.forEach((p,i)=>{lon[i]=p[0]/1e5;lat[i]=p[1]/1e5});
@@ -674,7 +677,7 @@ function walkMin(i){return walkMinFrom(myPos(),i)}
 function walkMinFrom(me,i){if(!me||!WG)return null;const F=walkFromMe(me);if(!F)return null;
  let v=F.st.get(i);if(v===undefined){const st=D.stations[i],t=walkSnap([st[1],st[2]]),W=WG;
   if(!t)v=null;else{let m=Math.min(F.dist[W.ea[t.k]]+t.off,F.dist[W.eb[t.k]]+W.el[t.k]-t.off);if(t.k===F.s.k)m=Math.min(m,Math.abs(t.off-F.s.off));
-   m+=t.d+F.s.d;v=isFinite(m)?Math.max(1,Math.round(m/WALK_V)):null}F.st.set(i,v)}
+   m+=t.d+F.s.d;v=isFinite(m)?Math.max(1,Math.round(walkT(m))):null}F.st.set(i,v)}
  return v}
 // ---------- stihnu to pěšky? ----------
 // Chůze po pěší síti z mé (živé) polohy přímo na nástupiště spoje. Odjezd se bere podle JŘ (při jízdě napřed dřívější čas),
@@ -684,7 +687,7 @@ let showMiss=false;
 function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}const me=myPos(),F=walkFromMe(me);if(!F)return null;const key='p'+p;
  let v=F.st.get(key);if(v===undefined){const q=D.plats[p];if(!q)v=null;else{const t=walkSnap([q[1],q[2]]),W=WG;
   if(!t)v=null;else{let m=Math.min(F.dist[W.ea[t.k]]+t.off,F.dist[W.eb[t.k]]+W.el[t.k]-t.off);if(t.k===F.s.k)m=Math.min(m,Math.abs(t.off-F.s.off));
-   m+=t.d+F.s.d;v=isFinite(m)?m/WALK_V:null}}F.st.set(key,v)}return v}
+   m+=t.d+F.s.d;v=isFinite(m)?walkT(m):null}}F.st.set(key,v)}return v}
 function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i])[0][d.k]);if(w==null||Math.round(w)>NEAR_MIN)return null; // jen zastávky v okolí (do 10 min pěšky) – u vzdálených nemá smysl
  const now=nowMin(),tl=Math.min(d.t,d.e)-now,te=d.e-now;
  if(tl>=w+1)return {c:'ok',w,go:tl-w-1};
