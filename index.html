@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217131944">
+<meta name="build" content="20261217135019">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -679,7 +679,7 @@ function walkMinFrom(me,i){if(!me||!WG)return null;const F=walkFromMe(me);if(!F)
 // ---------- stihnu to pěšky? ----------
 // Chůze po pěší síti z mé (živé) polohy přímo na nástupiště spoje. Odjezd se bere podle JŘ (při jízdě napřed dřívější čas),
 // rezerva 1 min. ok = dojdu, run = jen poklusem (~8 km/h), dl = stihnu jen díky zpoždění, miss = nestihnu.
-const NV=(new URLSearchParams(location.search).get('nv')||'a').toLowerCase(); // náhled variant: a upozadit, b skrýt, c kdy vyrazit
+const NV='c'; // volba uživatele 17. 12.: c = šedě + kdy vyjít (a = jen šedě, b = skrýt)
 let showMiss=false;
 function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}const me=myPos(),F=walkFromMe(me);if(!F)return null;const key='p'+p;
  let v=F.st.get(key);if(v===undefined){const q=D.plats[p];if(!q)v=null;else{const t=walkSnap([q[1],q[2]]),W=WG;
