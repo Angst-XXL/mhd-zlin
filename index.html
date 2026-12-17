@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261216144747">
+<meta name="build" content="20261217124046">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1624,6 +1624,15 @@ async function checkUpdate(){try{const t=await (await fetch('./?nocache='+Date.n
 setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 $('#home').addEventListener('click',()=>{stack.length=1;mapLine=null;showAll=false;stack[0].q='';$('#q').value='';$('#view').scrollTop=0;render();syncMap(false);drawVehicles();sheetSmall()});
 function tick(){drawVehicles();renderMini();popRefresh();if(document.activeElement?.id!=='q')render()}
+// odkaz z widgetu na iPhonu: ?stop=<id zastávky ze w/stations.json>&p=<kód nástupiště> otevře rovnou tu zastávku a směr
+// id se tvoří stejně jako ve scripts/build_widget.py (bez diakritiky, malá písmena, pomlčky; u shodných názvů -2, -3…)
+const stopSlug=s=>s.normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function openFromUrl(){const q=new URLSearchParams(location.search),id=q.get('stop');if(!id)return;
+ const all=D.stations.map((s,i)=>i),same=b=>all.filter(i=>stopSlug(D.stations[i][0])===b);
+ let si=same(id)[0];if(si==null){const m=/^(.*)-(\d+)$/.exec(id);if(m)si=same(m[1])[+m[2]-1]}
+ history.replaceState(null,'',location.pathname);if(si==null)return;
+ const code=q.get('p'),pl=code==null?null:stPlats(si).find(o=>String(D.plats[o.p][3]??'')===code);
+ openStop(si,pl?pl.p:undefined)}
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.17,17.44],[49.29,17.80]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
@@ -1638,6 +1647,7 @@ async function start(){
   $('#load').remove();renderWhen();render();drawVehicles();renderMini();if(innerWidth<900)setSheet(0);offStart();
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
   smartAsk();
+  openFromUrl();
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
  await loadRT();tick();
  setInterval(tick,5000);setInterval(()=>{if(document.hidden)return;if(vehLayer)drawVehicles();bandTick()},1000);setInterval(async()=>{await loadRT();tick()},20000);
