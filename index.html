@@ -2,12 +2,12 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217202409">
+<meta name="build" content="20261217212926">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -380,11 +380,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .acb .lsub,.tsec .lsub{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 6px;text-transform:none}
 .tsec .lines{margin-bottom:4px}
 /* C: záložky */
+html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 .tabs{display:none}
 @media(max-width:899px){
  [data-pv=c] .tbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px #0002}
  [data-pv=c] .tbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;padding:5px 0 3px;border-radius:12px}
- [data-pv=c] .tbar .ti{height:26px;width:52px;border-radius:13px;display:grid;place-items:center;font-size:21px;line-height:1}.tabs .st{color:#e0a000}
+ [data-pv=c] .tbar .ti{height:26px;width:52px;border-radius:13px;display:grid;place-items:center;font-size:21px;line-height:1}.tabs .st{color:inherit}
  [data-pv=c] .tbar button[aria-pressed=true]{color:var(--ink)}[data-pv=c] .tbar button[aria-pressed=true] .ti{background:color-mix(in srgb,#f5b400 30%,var(--card))}
  [data-pv=c] #panel{bottom:calc(58px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0}
  [data-pv=c] .leaflet-bottom{bottom:calc(var(--sh,0px) + 58px + env(safe-area-inset-bottom,0px))}
@@ -407,7 +408,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 @media(max-width:899px){
 }
 
-.tabs .st{color:#e0a000}
+.tabs .st{color:inherit}
 /* C na počítači: 2 = svislá lišta vlevo, 3 = záložky dole v panelu */
 @media(min-width:900px){
  [data-pv=c][data-pc="2"] #app{grid-template-columns:76px var(--pw,400px) minmax(0,1fr)}
@@ -1009,6 +1010,15 @@ function fitArea(f){
  map.once('moveend',()=>{map.options.zoomSnap=1});
  if(z<TAPZ){const p=myPos(),c=me||(p?st.reduce((a,b)=>mDist(b,p)<mDist(a,p)?b:a):st[0]);centerFree(c,TAPZ);return}
  map.flyToBounds(bb,{maxZoom:z,duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
+// záložka Linky: mapa s co největší částí sítě – na počítači celá síť, na mobilu co nejvíc tak, aby vozy byly pořád čitelné
+const LINESZ=+(new URLSearchParams(location.search).get('lz')||13);
+function linesView(){map.invalidateSize();
+ const pts=D.stations.filter(s=>s&&s[1]>49.17&&s[1]<49.29&&s[2]>17.44&&s[2]<17.80).map(s=>[s[1],s[2]]);if(!pts.length)return;
+ const bb=L.latLngBounds(pts),F=freeRect(),sz=map.getSize(),pTL=L.point(F.left+6,F.top+6),pBR=L.point(sz.x-F.right+6,sz.y-F.bottom+6);
+ map.options.zoomSnap=.5;map.once('moveend',()=>{map.options.zoomSnap=1});
+ const fz=map.getBoundsZoom(bb,false,pTL.add(pBR));
+ if(MOB()&&fz<LINESZ){centerFree(ZLIN_C,LINESZ);return}
+ map.flyToBounds(bb,{duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
 let selStop=-1;
 function markStop(i){selStop=i;applyFilter()}
 function highlight(pi,ri){
@@ -1890,12 +1900,12 @@ function tabFilter(k){const f=k==='fav'&&favs.length?'fav':k==='near'?'near':'al
  if(f==='all'){filt='all';store.set('mhdzl-filter','all');showAll=false;applyFilter();drawVehicles();return}
  const st=stack.slice();setFilter(f);if(stack.length!==st.length){stack.length=0;stack.push(...st);render()}}
 const MOB=()=>innerWidth<900;
-let tab=null,_ssRaw=null,_smRaw=null;
+let tab=null,lastTab='fav',_ssRaw=null,_smRaw=null;
 // výška obsahu panelu (od horní hrany panelu po konec posledního prvku)
 function needH(){const p=$('#panel'),v=$('#view'),pt=p.getBoundingClientRect().top;const last=[...v.children].filter(e=>e.offsetParent).at(-1);
  const vb=last?last.getBoundingClientRect().bottom+v.scrollTop:v.getBoundingClientRect().top;return (vb-pt+16+Math.max(6,safe().b))/innerHeight}
 function pvTarget(f){const top=stack.at(-1);
- const cap=top.v==='line'?.44:.6;if(document.activeElement?.id==='q'&&kbdOpen())return maxSheet();return Math.min(cap,Math.max(.2,needH()))}
+ const cap=top.v==='line'?.44:top.v==='home'&&tab==='lines'?.36:.6;if(document.activeElement?.id==='q'&&kbdOpen())return maxSheet();return Math.min(cap,Math.max(.2,needH()))}
 if(PV){
  const _ss=setSheet;
  setSheet=function(f){
@@ -1933,7 +1943,7 @@ function pvRender(){const top=stack.at(-1),v=$('#view');fitTitle();
  const linesH=`<h3 class="lsub">Trolejbusy</h3>${ls[0]?.outerHTML||''}<h3 class="lsub">Autobusy</h3>${ls[1]?.outerHTML||''}`;
  const nRows=el=>el?el.querySelectorAll('.row').length:0;
  const r0=fav?.querySelector('.row');const sumFav=r0?`${esc(r0.querySelector('.n')?.firstChild?.textContent||'')} · ${r0.querySelector('.b')?.outerHTML||''} ${esc((r0.querySelector('.min')?.textContent||'').replace(/(\d)(min)/,'$1 $2'))}`:'zatím žádné';
-  if(PV==='c'){const k=MOB()?tab:(tab||'fav');
+  if(PV==='c'){const k=MOB()?(tab&&tab!=='board'&&tab!=='-'?tab:lastTab):(tab||'fav');
   if(MOB()&&k==='search'){v.innerHTML='<p class="empty chint">Napište název zastávky. Výsledky se ukážou tady.</p>';return}
   if(!MOB()&&k==='search'&&PC!=='1'){v.innerHTML='<p class="empty chint">Napište název zastávky do pole nahoře. Výsledky se ukážou tady.</p>';return}
   if(!MOB())v.innerHTML=(PC==='1'?tabsHTML(k):`<h2 class="ctit">${{near:WALK_I+' V okolí <small>do 10 min pěšky</small>',lines:BUS_I+' Linky'}[k]||'<span class="st">★</span> Oblíbené'}</h2>`)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
@@ -1955,15 +1965,15 @@ function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
  else{if(inP)$('#map').appendChild(mi);document.body.classList.remove('pfav');if(miniOn){_closeMini();drawVehicles()}}}
 function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),cur=tab||'fav';
   if(!shut&&cur===k&&k!=='search'&&stack.length===1){pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
-  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);tabState();return}
+  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);tabState();return}
  const same=tab===k;
  if(same){closeAll();return}
- tab=k;stack.length=1;mapLine=null;showAll=false;
+ tab=k;lastTab=k;stack.length=1;mapLine=null;showAll=false;
  if(miniOn)_closeMini();
  if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter(k==='fav'?'fav':'all');
  render();setSheet(.3);
  if(k==='search')setTimeout(()=>{$('#q').focus()},50);
- drawVehicles();tabState()}
+ drawVehicles();tabState();if(k==='lines')setTimeout(linesView,380)}
 if(PV==='c'){
  const n=document.createElement('nav');n.id='tabs';n.className='tabs tbar';n.setAttribute('aria-label','Sekce');
  n.innerHTML=TABS.map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="false"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('');
