@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217233140">
+<meta name="build" content="20261217234426">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -723,7 +723,7 @@ async function offDownload(prog){const c=await caches.open('mhdzl-data');let i=0
  for(const f of OFF_FILES){const r=await fetch(f+(f.includes('?')?'&':'?')+'dl='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(offKey(f),r);prog&&prog(++i/OFF_FILES.length)}
  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
  offOK=true;renderOffbar()}
-async function offSizes(){const sz={},fb={'tt.json':1.6e6,'base.json':1.05e6,'walk.json':1.2e6};let app=0;
+async function offSizes(){const sz={},fb={'tt.json':1.6e6,'base.json':1.6e6,'walk.json':1.2e6};let app=0;
  await Promise.all(OFF_FILES.map(async f=>{let n=0;try{const r=await fetch(f+'?head='+Date.now(),{method:'HEAD',cache:'no-store'});n=+r.headers.get('content-length')||0}catch(e){}if(!n)n=fb[f]||(f==='./'?1e5:f==='leaflet.js'?1.5e5:5e3);if(f in fb)sz[f]=n;else app+=n}));
  return {jr:sz['tt.json'],map:sz['base.json']+sz['walk.json'],app,all:sz['tt.json']+sz['base.json']+sz['walk.json']+app}}
 async function offDialog(){if($('#offdlg'))return;const d=document.createElement('div');d.id='offdlg';d.className='offdlg';
@@ -1053,7 +1053,7 @@ function linesView(){map.invalidateSize();
  // nikdy neukázat prázdné okraje za hranicí mapového podkladu (Petr 17. 12.): přiblížit a posunout dovnitř
  [c,z]=inData(c,z);map.flyTo(c,z,{duration:.6})}
 // území, pro které máme mapový podklad (base.json)
-const DATA_BB=L.latLngBounds([[49.17,17.44],[49.29,17.80]]);
+const DATA_BB=L.latLngBounds([[49.10,17.40],[49.36,17.86]]); // zvětšeno 18. 12. (Petr), aby se celá síť vešla i na široký monitor
 function inData(c,z){const sz=map.getSize(),mr=$('#map').getBoundingClientRect(),pn=$('#panel');
  // viditelná část mapy: na mobilu jen nad panelem (pod panelem okraj nevadí), na počítači celá
  let vb=sz.y;if(MOB()&&!pn.classList.contains('gone')){const t=pn.getBoundingClientRect().top-mr.top;if(t>60)vb=Math.min(sz.y,t)}
@@ -2083,7 +2083,7 @@ function closeBoard(){setBoard(false);if(MOB()){tab=null;tabFilter('all')}else t
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);if(!t.fb)return;e.stopImmediatePropagation();stack.length=1;render();if(MOB()){_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);syncMap(false);drawVehicles()},true);
 
 async function start(){
- map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.11,17.40],[49.31,17.84]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
+ map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
