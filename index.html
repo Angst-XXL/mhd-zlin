@@ -1939,7 +1939,7 @@ const WALK_I='<svg viewBox="2 2 18 20" width="18" height="18" aria-hidden="true"
 const BUS_I='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/></svg>';
 const SRCH_I='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
 // ---------- C: záložky dole ----------
-const TABS=[['fav','<span class="st">★</span>','Oblíbené'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
+const TABS=[['fav','<span class="st">★</span>',new URLSearchParams(location.search).get('tbn')||'Tabule'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
 const tabsHTML=k=>`<nav class="tabs tin" aria-label="Sekce">${TABS.filter(t=>t[0]!=='search').map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="${k===id}"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('')}</nav>`;
 function tabState(){const n=$('#tabs');if(!n)return;if(miniOn&&MOB())tab='fav';if(!MOB()){const k=tab||'fav',open=!$('#app').classList.contains('noside');n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.tab===k))}else n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab&&(tab!=='fav'||miniOn||stack.length>1)));
  document.body.classList.toggle('cmini',miniOn&&MOB());document.body.classList.toggle('csearch',tab==='search'||(stack.at(-1).v==='home'&&!!stack[0].q))}
@@ -1969,14 +1969,15 @@ if(PV==='c'){
 
 // ===================== NÁHLED: Tabule odjezdů z oblíbených přes celou obrazovku (?tb=a|b|c) =====================
 // a = karty zastávek (sbalit/rozbalit), b = nádražní tabule (tmavá, žlutá písmena), c = jedna společná tabule podle času s výběrem zastávky
-const TB=(new URLSearchParams(location.search).get('tb')||'').toLowerCase(); // bez ?tb= se tabule nezapne (náhled)
+const TB='a'; // volba uživatele 17. 12.: tabule = karty zastávek (sbalit/rozbalit)
+const TBN=new URLSearchParams(location.search).get('tbn')||'Tabule';
 let boardOn=false,bCol=new Set(store.get('mhdzl-bcol',[])),bSel=null;
 const bEl=document.createElement('div');bEl.id='board';bEl.className='board tb-'+TB;bEl.hidden=true;document.body.appendChild(bEl);
 function boardRows(i,n){const p=miniP(i),ls=miniL(i);return departures(i,refMin(),n,ls,p)}
 function bRow(d,st){return `<button class="br" data-b="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" data-st="${st}">${badge(D.trips[d.i][0])}<span class="bt"><span class="bd">${esc(dest(d.i))}</span><span class="bs"><b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}${TB==='c'?` · <span class="bz">${esc(stName(st))}</span>`:''}</span></span>${minLabel(d)}</button>`}
 function renderBoard(){if(!boardOn||!D)return;const keep=bEl.querySelector('.bb')?.scrollTop||0,pos=myPos();
  let gs=favs.filter(i=>D.stations[i]&&byStop[i].length).map((i,o)=>({i,o,km:pos?favKm(i,pos):null}));if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
- const head=`<div class="bh"><span class="bti">★</span><span class="btt">${TB==='b'?'Odjezdy':'Tabule odjezdů'}<small>${TB==='b'?'oblíbené zastávky':'z oblíbených zastávek'}</small></span><span class="bclk">${hm(nowMin())}</span><button class="bx" data-b="close" aria-label="Zavřít tabuli">✕</button></div>`;
+ const head=`<div class="bh"><span class="bti">★</span><span class="btt">${esc(TBN)}${/oblíben/i.test(TBN)?'':'<small>oblíbené zastávky</small>'}</span><span class="bclk">${hm(nowMin())}</span><button class="bx" data-b="close" aria-label="Zavřít tabuli">✕</button></div>`;
  let body='';
  if(!favs.length)body='<p class="be">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</p>';
  else if(TB==='c'){const sel=gs.some(g=>g.i===bSel)?bSel:null;
@@ -1995,7 +1996,7 @@ bEl.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)retu
 setInterval(()=>{if(boardOn&&!document.hidden)renderBoard()},5000);
 // ★ záložka = tabule (mobil i počítač); ‹ ze sledovaného spoje = zpět na tabuli
 if(TB){const _st=setTab;setTab=function(k){if(k==='fav'){if(boardOn){setBoard(false);tab=null;tabState();return}if(miniOn)_closeMini();pcFav(false);if(MOB()&&sheetH>0){stack.length=1;render();_ssRaw(0);fitFab()}tab='fav';setBoard(true);return}if(boardOn)setBoard(false);_st(k)}}
-{const _bf2=backFrom;backFrom=function(){const t=stack.at(-1);if(t.fb)return ['<span class="bst">★</span>','Tabule odjezdů'];return _bf2()}}
+{const _bf2=backFrom;backFrom=function(){const t=stack.at(-1);if(t.fb)return ['<span class="bst">★</span>',TBN];return _bf2()}}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);if(!t.fb)return;e.stopImmediatePropagation();stack.length=1;render();if(MOB()){_ssRaw(0);fitFab()}tab='fav';setBoard(true);syncMap(false);drawVehicles()},true);
 
 async function start(){
