@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217140229">
+<meta name="build" content="20261217142137">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -678,7 +678,7 @@ function walkMinFrom(me,i){if(!me||!WG)return null;const F=walkFromMe(me);if(!F)
  return v}
 // ---------- stihnu to pěšky? ----------
 // Chůze po pěší síti z mé (živé) polohy přímo na nástupiště spoje. Odjezd se bere podle JŘ (při jízdě napřed dřívější čas),
-// rezerva 1 min. ok = dojdu, run = jen poklusem (~8 km/h), dl = stihnu jen díky zpoždění, miss = nestihnu.
+// rezerva 1 min. ok = dojdu, run = jen bez rezervy, svižně, dl = stihnu jen díky zpoždění, miss = nestihnu.
 const NV='c'; // volba uživatele 17. 12.: c = šedě + kdy vyjít (a = jen šedě, b = skrýt)
 let showMiss=false;
 function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}const me=myPos(),F=walkFromMe(me);if(!F)return null;const key='p'+p;
@@ -688,7 +688,7 @@ function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}co
 function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i])[0][d.k]);if(w==null||Math.round(w)>NEAR_MIN)return null; // jen zastávky v okolí (do 10 min pěšky) – u vzdálených nemá smysl
  const now=nowMin(),tl=Math.min(d.t,d.e)-now,te=d.e-now;
  if(tl>=w+1)return {c:'ok',w,go:tl-w-1};
- if(tl>=w*.6)return {c:'run',w,go:0};
+ if(tl>=w-.5)return {c:'run',w,go:0}; // jen svižnou chůzí bez rezervy; kratší čas = nestihnete (uživatel: 4 min do odjezdu při 5 min chůze má být šedě)
  if(d.dl!=null&&d.dl>=2&&te>=w+1)return {c:'dl',w,go:te-w-1};
  return {c:'miss',w}}
 const isMiss=d=>reach(d)?.c==='miss';
@@ -1149,7 +1149,8 @@ function groups(si,line,pf){
  const g=new Map(),n=refMin();
  for(const d of departures(si,n,9999,line,pf)){const tr=D.trips[d.i],key=tr[0]+'|'+dest(d.i);if(!g.has(key))g.set(key,{key,r:tr[0],dest:dest(d.i),deps:[]});g.get(key).deps.push(d)}
  for(const o of g.values()){const k=o.deps.findIndex(d=>!isMiss(d));if(k>0){o.miss=o.deps.slice(0,k);o.deps=o.deps.slice(k)}}
- return [...g.values()].sort((a,b)=>a.deps[0].e-b.deps[0].e);
+ const k=o=>(o.miss?o.miss.at(-1):o.deps[0]).e; // šedý nestihnutelný spoj řadí skupinu podle svého času
+ return [...g.values()].sort((a,b)=>k(a)-k(b));
 }
 // stav spoje: f=1 štítek pod minutami / v hlavičce; v řádcích pod názvem se nic neukazuje (stav je u minut)
 const dlTag=(dl,f)=>{if(dl==null||!f)return '';const r=Math.round(dl);return r>=1?`<span class="dlh" title="Zpoždění ${r} min">${HGA}+${r}<small> min</small></span>`:r<=-1?`<span class="dlh early" title="Jede o ${-r} min dřív – může odjet před časem z jízdního řádu">${HGE}−${-r}<small> min</small></span>`:''};
@@ -1163,7 +1164,7 @@ function tipHTML(si,pf){
  // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
  const fv=favs.includes(si),wm=walkMin(si),wk=wm!=null&&wm<=NEAR_MIN?wm:null;
  const band=fv||wk!=null?`<div class="sband${fv?' fav':''}">${fv?'<span class="st">★</span> Oblíbená zastávka':''}${fv&&wk!=null?'<i>·</i>':''}${wk!=null?`<span class="wk">${WALKI}${wk} min pěšky</span>`:''}</div>`:'';
- return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0];return `<div class="r">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
+ return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0],mx=g.miss?g.miss.at(-1):null;return (mx?`<div class="r">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(mx.t)}</b>${vehNo(mx.i,mx.s)}</span></span>${minLabel(mx)}</div>`:'')+`<div class="r">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
@@ -1214,8 +1215,8 @@ function stopView(top){
 function lineGroup(g,row,mo){
  const d=g.deps[0],rest=g.deps.slice(3),op=!!mo[g.key];
  const nxt=g.deps.length>1?' · další '+g.deps.slice(1,3).map(x=>hm(x.t)).join(', '):'';
- const ms=g.miss&&(NV!=='b'||showMiss)?`<span class="ujede">${g.miss.slice(-2).map(x=>'<s>'+hm(x.t)+'</s>').join(', ')} nestihnete</span> · `:'';
- let h=`${row(d,1)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">${ms}odjezd <b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}${nxt}</span></span>${minLabel(d)}</button>`;
+ const mx=g.miss&&(NV!=='b'||showMiss)?g.miss.at(-1):null,ms='';
+ let h=(mx?`${row(mx)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">odjezd <b class="jr">${hm(mx.t)}</b>${vehNo(mx.i,mx.s)}</span></span>${minLabel(mx)}</button>`:'')+`${row(d,1)}${badge(g.r)}<span class="t"><span class="n">${esc(g.dest)}</span><span class="s">${ms}odjezd <b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}${nxt}</span></span>${minLabel(d)}</button>`;
  if(!rest.length)return h;
  if(op)h+='<div class="times">'+rest.map(x=>`<button data-a="trip" data-i="${x.i}" data-s="${x.s}" data-k="${x.k}">${hm(x.t)}</button>`).join('')+'</div>';
  return h+`<button class="more" data-a="more" data-i="${esc(g.key)}">${moreTxt(rest,op)}</button>`;
@@ -1610,7 +1611,7 @@ function locate(asNear,then){
  const ok=p=>{
   if(gotPos(p.coords.latitude,p.coords.longitude,false)){
    if(asNear){filt='near';store.set('mhdzl-filter','near')}
-   setFilter(filt);startWatch();then&&then()}
+   store.set('mhdzl-geook',1);setFilter(filt);startWatch();then&&then()}
  };
  const fail=e=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
@@ -1621,6 +1622,10 @@ function locate(asNear,then){
  // přesná poloha; když nepřijde včas, zkusí se méně přesná (uvnitř budov)
  navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
+// tichá poloha bez dotazu: když už ji uživatel jednou povolil (aplikace z plochy na iPhonu hlásí stav „prompt“ i po povolení)
+function silentPos(){if(!('geolocation' in navigator))return;navigator.geolocation.getCurrentPosition(p=>{if(gotPos(p.coords.latitude,p.coords.longitude,false))startWatch()},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}
+// po návratu do aplikace iOS sledování polohy často zastaví → obnovit
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!store.get('mhdzl-geook',0))return;if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}silentPos()});
 function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;watchId=navigator.geolocation.watchPosition(p=>gotPos(p.coords.latitude,p.coords.longitude,false),()=>{},{enableHighAccuracy:false,maximumAge:60000})}
 // nečekaná chyba se ukáže na obrazovce, ať se dá nahlásit
 addEventListener('error',e=>{try{toast('Chyba: '+(e.message||'neznámá')+(e.lineno?' (ř. '+e.lineno+')':''))}catch(_){}});
@@ -1633,7 +1638,7 @@ async function smartAsk(){
  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
  if(st==='denied'){if(filt==='near'){filt='all';applyFilter()}return}
  if(filt==='near'){locate(true);return}
- if(st==='granted'){navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;if(store.get('mhdzl-asked',0)<Date.now()-864e5&&gotPos(la,lo,false)&&filt==='all')showAsk(`Máte ${near.length} zastávek do 700 m. Zobrazit na mapě jen ty?`)},()=>{},{timeout:8000,maximumAge:60000});return}
+ if(st==='granted'||store.get('mhdzl-geook',0)){navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords,ask=store.get('mhdzl-asked',0)<Date.now()-864e5;if(!gotPos(la,lo,false))return;store.set('mhdzl-geook',1);startWatch();if(ask&&filt==='all')showAsk(`Máte ${near.length} zastávek do 700 m. Zobrazit na mapě jen ty?`)},()=>{},{timeout:8000,maximumAge:60000});return}
  if(!store.get('mhdzl-asked',0))showAsk('Chcete na mapě vidět jen zastávky ve svém okolí? Aplikace se zeptá na polohu.');
 }
 function showAsk(t){$('#askT').textContent=t;$('#ask').hidden=false}
