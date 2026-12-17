@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217142634">
+<meta name="build" content="20261217143925">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -642,7 +642,7 @@ const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2
 // ---------- pěší vzdálenost po ulicích a chodnících ----------
 // walk.json: pěší síť z Overture (ulice, chodníky, pěšiny, schody; bez dálnic a zakázaných úseků).
 // Uzly v celých číslech ×1e5, hrany [a,b,délka m,(delty mezilehlých bodů)]. Načte se až pro filtr V okolí.
-const WALK_V=80; // m za minutu (asi 4,8 km/h)
+const WALK_V=60; // m za minutu (3,6 km/h – pohodová chůze; uživatel 17. 12.: 400 m z domu na Valachův žleb = 7 min, při 80 m/min app ukazovala 5)
 let WG=null,WGp=null,walkFrom=null,walkDist=null;
 function loadWalk(){if(!WGp)WGp=fetch('walk.json?v='+BUILD,offForced?{headers:{'x-offline':'1'}}:{}).then(r=>{if(!r.ok)throw 0;if(offOK&&!offForced)caches.open('mhdzl-data').then(c=>c.put(offKey('walk.json'),r.clone())).catch(()=>{});return r.json()}).then(j=>{
  const N=j.n.length,lon=new Float64Array(N),lat=new Float64Array(N);j.n.forEach((p,i)=>{lon[i]=p[0]/1e5;lat[i]=p[1]/1e5});
