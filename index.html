@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217225855">
+<meta name="build" content="20261217231517">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -383,6 +383,9 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 [data-nb=a] .brand{background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;height:44px;padding:0 12px 0 6px;gap:8px;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
 [data-nb=a] .brand .bico{display:block;width:32px;height:32px;border-radius:8px}
 [data-nb=a] .brand h1{font-size:18px;font-stretch:105%}
+/* filtr mapy (pilulka s ✕) vždy pod nadpisem, mezera jako mezi tlačítky vpravo (mobil 6 px, počítač 8 px) */
+@media(max-width:899px){[data-nb] .lf{top:calc(12px + 40px + 6px + env(safe-area-inset-top,0px))}}
+@media(min-width:900px){[data-nb] #app.noside .brand{top:12px;left:12px}[data-nb] .lf,[data-nb] #app.noside .lf{top:calc(12px + 44px + 8px + env(safe-area-inset-top,0px));left:12px}}
 @media(max-width:899px){[data-nb=a] .brand{height:40px}[data-nb=a] .brand .bico{width:30px;height:30px}[data-nb=a] .brand h1{font-size:17px}}
 /* Linky: sbalitelné skupiny */
 .tsec .lgt{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:8px 0 6px;margin:4px 0 2px;font:inherit;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;text-align:left}
@@ -399,7 +402,8 @@ header.top .qw{flex:1;min-width:96px;position:relative;display:flex}header.top .
 .wnote{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 8px;border:0;border-radius:10px;background:color-mix(in srgb,#00a05a 14%,var(--card));color:var(--ink);font:inherit;font-size:14px;font-weight:650;padding:8px 10px;text-align:left;cursor:pointer}.wnote u{margin-left:auto;color:light-dark(#00804a,#3ccf8a);text-decoration:none;font-weight:700;white-space:nowrap}
 /* Hledat: pole nahoře nad mapou, výsledky v kartě pod ním (volba B; panel dole se při hledání nepoužije) */
 @media(max-width:899px){
- body.csearch #panel{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto!important;left:8px;right:8px;height:auto!important;max-height:min(calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 16px),calc(100dvh - 58px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 20px));border-radius:18px;box-shadow:0 6px 28px #0004;transition:none}
+ /* karta hledání pod štítkem nadpisu, mezera 6 px jako mezi tlačítky vpravo */
+ body.csearch #panel{top:calc(12px + 40px + 6px + env(safe-area-inset-top,0px));bottom:auto!important;left:12px;right:12px;height:auto!important;max-height:min(calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 66px),calc(100dvh - 58px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 70px));border-radius:18px;box-shadow:0 6px 28px #0004;transition:none}
  body.csearch #panel.gone{transform:none}
  body.csearch #view{flex:0 1 auto;padding-bottom:10px}
  body.csearch #view:has(> .chint){padding-bottom:0}
@@ -1968,7 +1972,11 @@ if(PV){
  // lupa při otevřeném okénku: okénko se zavře a otevře se panel (jedno okno najednou)
  $('#bShow').addEventListener('click',e=>{if(!MOB())return;e.stopImmediatePropagation();if(sheetH>0){closeAll();return}if(miniOn){miniOn=false;store.set('mhdzl-mini',false);renderMini();drawVehicles()}stack.length=1;render();setSheet(.3)},true);
 }
-function closeAll(){stack.length=1;mapLine=null;showAll=false;tab=null;render();setSheet(0);if(miniOn&&PV==='c')_closeMini();if(MOB())tabFilter('all');syncMap(false);drawVehicles();if(PV==='c')tabState()}
+function closeAll(){
+ // zavření Hledat: karta nahoře zmizí hned, bez sjíždění (jinak problikl obsah jiné záložky)
+ const p=$('#panel'),fromS=MOB()&&tab==='search';if(fromS){p.style.transition='none';p.style.visibility='hidden'}
+ stack.length=1;mapLine=null;showAll=false;tab=null;render();setSheet(0);if(miniOn&&PV==='c')_closeMini();if(MOB())tabFilter('all');syncMap(false);drawVehicles();if(PV==='c')tabState();
+ if(fromS){p.offsetHeight;setTimeout(()=>{p.style.transition='';p.style.visibility=''},60)}}
 function _closeMini(){miniOn=false;store.set('mhdzl-mini',false);renderMini()}
 
 // ---------- obsah panelu podle záložky ----------
@@ -2008,7 +2016,7 @@ function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),
   if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);tabState();return}
  const same=tab===k;
  if(same){closeAll();return}
- tab=k;lastTab=k;stack.length=1;mapLine=null;showAll=false;
+ tab=k;if(k!=='search')lastTab=k;stack.length=1;mapLine=null;showAll=false;
  if(miniOn)_closeMini();
  if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter(k==='fav'?'fav':'all');
  render();setSheet(.3);
