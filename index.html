@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217142137">
+<meta name="build" content="20261217142634">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -678,7 +678,7 @@ function walkMinFrom(me,i){if(!me||!WG)return null;const F=walkFromMe(me);if(!F)
  return v}
 // ---------- stihnu to pěšky? ----------
 // Chůze po pěší síti z mé (živé) polohy přímo na nástupiště spoje. Odjezd se bere podle JŘ (při jízdě napřed dřívější čas),
-// rezerva 1 min. ok = dojdu, run = jen bez rezervy, svižně, dl = stihnu jen díky zpoždění, miss = nestihnu.
+// rezerva 1 min. ok = dojdu, run = jen bez rezervy („vyjděte hned“, uživatel nikdy neběží), dl = stihnu jen díky zpoždění, miss = nestihnu.
 const NV='c'; // volba uživatele 17. 12.: c = šedě + kdy vyjít (a = jen šedě, b = skrýt)
 let showMiss=false;
 function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}const me=myPos(),F=walkFromMe(me);if(!F)return null;const key='p'+p;
@@ -693,12 +693,11 @@ function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i
  return {c:'miss',w}}
 const isMiss=d=>reach(d)?.c==='miss';
 const visDeps=a=>NV==='b'&&!showMiss?a.filter(d=>!isMiss(d)):a;
-const RUNI='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="15" cy="4" r="2.2"/><path d="M10.6 7.3l3.3.5c.8.1 1.4.6 1.7 1.3l1.2 2.6 3 .9-.5 1.8-3.8-1.1-.9-1.6-1.2 3.6 2.6 2.4V22h-2v-4.3l-3-2.6-1.3 3.4L5 19.4l.4-2 3.5-.7 2.3-6.4-1.6.6-1.3 2.7-1.8-.8 1.7-3.6z"/></svg>';
 function rTag(d){const r=reach(d);if(!r)return '';
  if(r.c==='miss')return `<span class="rch miss" title="Pěšky ${Math.ceil(r.w)} min – tenhle odjezd nestihnete">nestihnete</span>`;
- if(r.c==='run')return `<span class="rch run" title="Pěšky ${Math.ceil(r.w)} min – stihnete jen poklusem">${RUNI}${NV==='c'?'běžte hned':'poklusem'}</span>`;
- if(r.c==='dl')return `<span class="rch run" title="Pěšky ${Math.ceil(r.w)} min – stihnete jen díky zpoždění">${RUNI}díky zpoždění</span>`;
- if(NV==='c'){const g=Math.floor(r.go);return `<span class="rch go" title="Pěšky ${Math.ceil(r.w)} min">${WALKI}${g<1?'vyjděte teď':g<60?'vyjděte za '+g+' min':''}</span>`}
+ if(r.c==='run')return `<span class="rch run" title="Pěšky ${Math.ceil(r.w)} min – stihnete, jen když vyjdete hned">${WALKI}vyjděte hned</span>`;
+ if(r.c==='dl')return `<span class="rch run" title="Pěšky ${Math.ceil(r.w)} min – stihnete jen díky zpoždění">${WALKI}díky zpoždění</span>`;
+ if(NV==='c'){const g=Math.floor(r.go);return `<span class="rch go" title="Pěšky ${Math.ceil(r.w)} min">${WALKI}${g<1?'vyjděte do minuty':g<60?'vyjděte za '+g+' min':''}</span>`}
  return ''}
 // poznámka nad seznamem odjezdů zastávky
 function reachNote(si,deps){if(when||!meMarker)return '';const w=walkMin(si);if(w==null||w>NEAR_MIN)return '';const n=deps.filter(isMiss).length;
