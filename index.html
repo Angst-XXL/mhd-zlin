@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217140229">
+<meta name="build" content="20261217141330">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1610,7 +1610,7 @@ function locate(asNear,then){
  const ok=p=>{
   if(gotPos(p.coords.latitude,p.coords.longitude,false)){
    if(asNear){filt='near';store.set('mhdzl-filter','near')}
-   setFilter(filt);startWatch();then&&then()}
+   store.set('mhdzl-geook',1);setFilter(filt);startWatch();then&&then()}
  };
  const fail=e=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
@@ -1621,6 +1621,10 @@ function locate(asNear,then){
  // přesná poloha; když nepřijde včas, zkusí se méně přesná (uvnitř budov)
  navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
+// tichá poloha bez dotazu: když už ji uživatel jednou povolil (aplikace z plochy na iPhonu hlásí stav „prompt“ i po povolení)
+function silentPos(){if(!('geolocation' in navigator))return;navigator.geolocation.getCurrentPosition(p=>{if(gotPos(p.coords.latitude,p.coords.longitude,false))startWatch()},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}
+// po návratu do aplikace iOS sledování polohy často zastaví → obnovit
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!store.get('mhdzl-geook',0))return;if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}silentPos()});
 function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;watchId=navigator.geolocation.watchPosition(p=>gotPos(p.coords.latitude,p.coords.longitude,false),()=>{},{enableHighAccuracy:false,maximumAge:60000})}
 // nečekaná chyba se ukáže na obrazovce, ať se dá nahlásit
 addEventListener('error',e=>{try{toast('Chyba: '+(e.message||'neznámá')+(e.lineno?' (ř. '+e.lineno+')':''))}catch(_){}});
@@ -1633,7 +1637,7 @@ async function smartAsk(){
  let st='prompt';try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
  if(st==='denied'){if(filt==='near'){filt='all';applyFilter()}return}
  if(filt==='near'){locate(true);return}
- if(st==='granted'){navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;if(store.get('mhdzl-asked',0)<Date.now()-864e5&&gotPos(la,lo,false)&&filt==='all')showAsk(`Máte ${near.length} zastávek do 700 m. Zobrazit na mapě jen ty?`)},()=>{},{timeout:8000,maximumAge:60000});return}
+ if(st==='granted'||store.get('mhdzl-geook',0)){navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords,ask=store.get('mhdzl-asked',0)<Date.now()-864e5;if(!gotPos(la,lo,false))return;store.set('mhdzl-geook',1);startWatch();if(ask&&filt==='all')showAsk(`Máte ${near.length} zastávek do 700 m. Zobrazit na mapě jen ty?`)},()=>{},{timeout:8000,maximumAge:60000});return}
  if(!store.get('mhdzl-asked',0))showAsk('Chcete na mapě vidět jen zastávky ve svém okolí? Aplikace se zeptá na polohu.');
 }
 function showAsk(t){$('#askT').textContent=t;$('#ask').hidden=false}
