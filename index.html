@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217195827">
+<meta name="build" content="20261217201121">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -448,7 +448,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .board{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
 .board[hidden]{display:none}
 .board .bh{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-.board .bti{color:#e0a000;font-size:24px;line-height:1}.board .btt{flex:1;min-width:0;font-weight:800;font-size:20px;line-height:1.1;display:flex;flex-direction:column}.board .btt small{font-size:12.5px;font-weight:600;color:var(--mute)}
+.board .bti{color:var(--ink);line-height:0}.board .bti svg{width:26px;height:26px}.board .btt{flex:1;min-width:0;font-weight:800;font-size:20px;line-height:1.1;display:flex;flex-direction:column}.board .btt small{font-size:12.5px;font-weight:600;color:var(--mute)}
 .board .bclk{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
 .board .bx{width:38px;height:38px;border-radius:19px;border:0;background:var(--card);color:var(--ink);font-size:18px;font-weight:700;display:grid;place-items:center;padding:0}
 .board .bb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px 10px}
@@ -1932,16 +1932,17 @@ function pvRender(){const top=stack.at(-1),v=$('#view');fitTitle();
   if(MOB()&&k==='search'){v.innerHTML='<p class="empty chint">Napište název zastávky. Výsledky se ukážou tady.</p>';return}
   if(!MOB()&&k==='search'&&PC!=='1'){v.innerHTML='<p class="empty chint">Napište název zastávky do pole nahoře. Výsledky se ukážou tady.</p>';return}
   if(!MOB())v.innerHTML=(PC==='1'?tabsHTML(k):`<h2 class="ctit">${{near:WALK_I+' V okolí <small>do 10 min pěšky</small>',lines:BUS_I+' Linky'}[k]||'<span class="st">★</span> Oblíbené'}</h2>`)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
-  else v.innerHTML=k==='near'?`<h2 class="ctit">${WALK_I} V okolí <small>do 10 min pěšky</small></h2><div class="tsec">${near?near.innerHTML:''}</div>`:`<h2 class="ctit">${BUS_I} Linky</h2><div class="tsec">${linesH}</div>`;
+  else v.innerHTML=k==='fav'?`<h2 class="ctit"><span class="st">★</span> Oblíbené</h2><div class="tsec">${fav?fav.innerHTML:''}</div>`:k==='near'?`<h2 class="ctit">${WALK_I} V okolí <small>do 10 min pěšky</small></h2><div class="tsec">${near?near.innerHTML:''}</div>`:`<h2 class="ctit">${BUS_I} Linky</h2><div class="tsec">${linesH}</div>`;
   v.querySelectorAll('.tsec > h2.sh').forEach(h=>h.remove())}
 }
 const WALK_I='<svg viewBox="2 2 18 20" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z"/></svg>';
 const BUS_I='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/></svg>';
 const SRCH_I='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
 // ---------- C: záložky dole ----------
-const TABS=[['fav','<span class="st">★</span>','Oblíbené'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
+const BOARD_I='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M7 9h4M14 9h3M7 13h4M14 13h3M9 18v2.5M15 18v2.5"/></svg>';
+const TABS=[['fav','<span class="st">★</span>','Oblíbené'],['board',BOARD_I,'Tabule'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
 const tabsHTML=k=>`<nav class="tabs tin" aria-label="Sekce">${TABS.filter(t=>t[0]!=='search').map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="${k===id}"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('')}</nav>`;
-function tabState(){const n=$('#tabs');if(!n)return;if(miniOn&&MOB())tab='fav';if(!MOB()){const k=tab||'fav',open=!$('#app').classList.contains('noside');n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.tab===k))}else n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab&&(tab!=='fav'||miniOn||stack.length>1)));
+function tabState(){const n=$('#tabs');if(!n)return;if(!MOB()){const k=boardOn?'board':tab||'fav',open=!$('#app').classList.contains('noside');n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.tab===k))}else n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
  document.body.classList.toggle('cmini',miniOn&&MOB());document.body.classList.toggle('csearch',tab==='search'||(stack.at(-1).v==='home'&&!!stack[0].q))}
 // počítač = stejné chování jako mobil: ★ = okénko Odjezdy z oblíbených (tady přímo v panelu), druhé klepnutí na záložku panel schová a mapa ukáže všechny zastávky
 function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
@@ -1949,13 +1950,12 @@ function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
  else{if(inP)$('#map').appendChild(mi);document.body.classList.remove('pfav');if(miniOn){_closeMini();drawVehicles()}}}
 function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),cur=tab||'fav';
   if(!shut&&cur===k&&k!=='search'&&stack.length===1){pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
-  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(k==='fav');render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);tabState();return}
- const same=tab===k&&(k!=='fav'||miniOn);
+  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);tabState();return}
+ const same=tab===k;
  if(same){closeAll();return}
  tab=k;stack.length=1;mapLine=null;showAll=false;
- if(k==='fav'){render();if(sheetH>0){_ssRaw(0);fitFab()}_smRaw(true);tabState();return}
  if(miniOn)_closeMini();
- if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter('all');
+ if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter(k==='fav'?'fav':'all');
  render();setSheet(.3);
  if(k==='search')setTimeout(()=>{$('#q').focus()},50);
  drawVehicles();tabState()}
@@ -1970,14 +1970,14 @@ if(PV==='c'){
 // ===================== NÁHLED: Tabule odjezdů z oblíbených přes celou obrazovku (?tb=a|b|c) =====================
 // a = karty zastávek (sbalit/rozbalit), b = nádražní tabule (tmavá, žlutá písmena), c = jedna společná tabule podle času s výběrem zastávky
 const TB='a'; // volba uživatele 17. 12.: tabule = karty zastávek (sbalit/rozbalit)
-const TBN='Oblíbené'; // název záložky s tabulí (volba uživatele 17. 12.)
+const TBN='Tabule'; // název záložky s tabulí (volba uživatele 17. 12.)
 let boardOn=false,bCol=new Set(store.get('mhdzl-bcol',[])),bSel=null;
 const bEl=document.createElement('div');bEl.id='board';bEl.className='board tb-'+TB;bEl.hidden=true;document.body.appendChild(bEl);
 function boardRows(i,n){const p=miniP(i),ls=miniL(i);return departures(i,refMin(),n,ls,p)}
 function bRow(d,st){return `<button class="br" data-b="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}" data-st="${st}">${badge(D.trips[d.i][0])}<span class="bt"><span class="bd">${esc(dest(d.i))}</span><span class="bs"><b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}${TB==='c'?` · <span class="bz">${esc(stName(st))}</span>`:''}</span></span>${minLabel(d)}</button>`}
 function renderBoard(){if(!boardOn||!D)return;const keep=bEl.querySelector('.bb')?.scrollTop||0,pos=myPos();
  let gs=favs.filter(i=>D.stations[i]&&byStop[i].length).map((i,o)=>({i,o,km:pos?favKm(i,pos):null}));if(pos)gs.sort((a,b)=>a.km-b.km||a.o-b.o);
- const head=`<div class="bh"><span class="bti">★</span><span class="btt">${esc(TBN)}${/oblíben/i.test(TBN)?'':'<small>oblíbené zastávky</small>'}</span><span class="bclk">${hm(nowMin())}</span><button class="bx" data-b="close" aria-label="Zavřít tabuli">✕</button></div>`;
+ const head=`<div class="bh"><span class="bti">${BOARD_I}</span><span class="btt">${esc(TBN)}<small>odjezdy z oblíbených zastávek</small></span><span class="bclk">${hm(nowMin())}</span><button class="bx" data-b="close" aria-label="Zavřít tabuli">✕</button></div>`;
  let body='';
  if(!favs.length)body='<p class="be">Uložte si zastávku hvězdičkou ☆ a její odjezdy uvidíte tady.</p>';
  else if(TB==='c'){const sel=gs.some(g=>g.i===bSel)?bSel:null;
@@ -1987,17 +1987,19 @@ function renderBoard(){if(!boardOn||!D)return;const keep=bEl.querySelector('.bb'
  else body=gs.map(g=>{const col=bCol.has(g.i),deps=visDeps(boardRows(g.i,40)),first=deps.find(x=>!isMiss(x))||deps[0];
   return `<section class="bgrp${col?' col':''}"><button class="bgh" data-b="tog" data-i="${g.i}" aria-expanded="${!col}"><span class="bgn">${esc(stName(g.i))}${miniL(g.i).length?` <small>${miniL(g.i).map(l=>esc(D.routes[l][0])).join(', ')}</small>`:''}</span>${col&&first?`<span class="bnx">${badge(D.trips[first.i][0])} ${esc((minLabel(first).replace(/<[^>]+>/g,' ').trim().split(/\s+/).slice(0,2).join(' ')))}</span>`:''}${g.km!=null?`<span class="bkm">${fmtKm(g.km)}</span>`:''}<svg class="bch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>${col?'':deps.slice(0,TB==='b'?8:6).map(d=>bRow(d,g.i)).join('')||'<p class="be">Dnes už odtud nic nejede.</p>'}</section>`}).join('');
  bEl.innerHTML=head+`<div class="bb">${body}</div><div class="bf">${freshTxt()} · klepnutím na spoj ho sledujete na mapě</div>`;bEl.querySelector('.bb').scrollTop=keep}
-function setBoard(on){boardOn=on;bEl.hidden=!on;document.body.classList.toggle('boardon',on);if(on){renderBoard();if(filt!=='fav'&&favs.length)setFilter('fav')}if(PV==='c')tabState()}
+function setBoard(on){boardOn=on;bEl.hidden=!on;document.body.classList.toggle('boardon',on);if(on)renderBoard();if(PV==='c')tabState()}
 bEl.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=b.dataset.b;
- if(a==='close'){setBoard(false);tab=null;if(PV==='c')tabState();return}
+ if(a==='close'){closeBoard();return}
  if(a==='tog'){const i=+b.dataset.i;bCol.has(i)?bCol.delete(i):bCol.add(i);store.set('mhdzl-bcol',[...bCol]);renderBoard();return}
  if(a==='sel'){bSel=b.dataset.i===''?null:+b.dataset.i;renderBoard();return}
  if(a==='trip'){setBoard(false);const st=+b.dataset.st;setFocus(st);showAll=false;stack.length=1;openTrip(+b.dataset.i,+b.dataset.s,+b.dataset.k,!!when);stack.at(-1).fb=1;render();startFollow(b.dataset.i+':'+b.dataset.s);if(innerWidth<900)setSheet(.5);if(PV==='c')tabState()}});
 setInterval(()=>{if(boardOn&&!document.hidden)renderBoard()},5000);
 // ★ záložka = tabule (mobil i počítač); ‹ ze sledovaného spoje = zpět na tabuli
-if(TB){const _st=setTab;setTab=function(k){if(k==='fav'){if(boardOn){setBoard(false);tab=null;tabState();return}if(miniOn)_closeMini();pcFav(false);if(MOB()&&sheetH>0){stack.length=1;render();_ssRaw(0);fitFab()}tab='fav';setBoard(true);return}if(boardOn)setBoard(false);_st(k)}}
-{const _bf2=backFrom;backFrom=function(){const t=stack.at(-1);if(t.fb)return ['<span class="bst">★</span>',TBN];return _bf2()}}
-$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);if(!t.fb)return;e.stopImmediatePropagation();stack.length=1;render();if(MOB()){_ssRaw(0);fitFab()}tab='fav';setBoard(true);syncMap(false);drawVehicles()},true);
+let prevTab=null;
+if(TB){const _st=setTab;setTab=function(k){if(k==='board'){if(boardOn){closeBoard();return}prevTab=tab;if(miniOn)_closeMini();pcFav(false);if(MOB()&&sheetH>0){stack.length=1;render();_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);return}if(boardOn){boardOn=false;bEl.hidden=true;document.body.classList.remove('boardon')}_st(k)}}
+function closeBoard(){setBoard(false);if(MOB()){tab=null;tabFilter('all')}else tab=prevTab;tabState()}
+{const _bf2=backFrom;backFrom=function(){const t=stack.at(-1);if(t.fb)return ['<span class="bst bn">'+BOARD_I+'</span>',TBN];return _bf2()}}
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);if(!t.fb)return;e.stopImmediatePropagation();stack.length=1;render();if(MOB()){_ssRaw(0);fitFab()}if(MOB())tab='board';setBoard(true);syncMap(false);drawVehicles()},true);
 
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.11,17.40],[49.31,17.84]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
@@ -2014,7 +2016,7 @@ async function start(){
   if(filt==='fav'&&!favs.length){filt='all';applyFilter()}
   smartAsk();
   openFromUrl();
-  if(innerWidth>=900&&!$('#app').classList.contains('noside')&&stack.length===1){if(TB){tab='lines';render()}else{tab='fav';pcFav(true)}tabState()}
+  if(innerWidth>=900&&!$('#app').classList.contains('noside')&&stack.length===1){tab='fav';render();tabFilter('fav');tabState()}
  }catch(e){$('#load').textContent='Data se nepodařilo načíst: '+e.message;return}
  await loadRT();tick();
  setInterval(tick,5000);setInterval(()=>{if(document.hidden)return;if(vehLayer)drawVehicles();bandTick()},1000);setInterval(async()=>{await loadRT();tick()},20000);
