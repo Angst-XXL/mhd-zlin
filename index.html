@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217224806">
+<meta name="build" content="20261217225855">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -377,21 +377,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 }
 .acb .lsub,.tsec .lsub{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 6px;text-transform:none}
 .tsec .lines{margin-bottom:4px}
-/* ===== NÁHLED nadpisu (?nb=a|b|c) ===== */
+/* ===== nadpis: štítek s logem jako tlačítka mapy (volba A) ===== */
 [data-nb] .brand{text-shadow:none;align-items:center}
 [data-nb] .brand .live{font-size:14px}[data-nb] .brand .clock{font-size:15px}
-/* a: štítek jako ostatní tlačítka mapy (logo, název, stav) */
 [data-nb=a] .brand{background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;height:44px;padding:0 12px 0 6px;gap:8px;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
 [data-nb=a] .brand .bico{display:block;width:32px;height:32px;border-radius:8px}
 [data-nb=a] .brand h1{font-size:18px;font-stretch:105%}
-/* b: jen stav (název je na ikoně aplikace) */
-[data-nb=b] .brand{background:var(--bg);border-radius:12px;box-shadow:0 2px 8px #0003;height:40px;padding:0 12px;gap:8px;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
-[data-nb=b] .brand h1{display:none}
-/* c: pruh přes celou šířku nahoře, průsvitný */
-[data-nb=c] .brand{left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 6px calc(14px + env(safe-area-inset-left,0px));height:auto;min-height:calc(48px + env(safe-area-inset-top,0px));gap:8px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-[data-nb=c] .brand .bico{display:block;width:28px;height:28px;border-radius:7px}
-[data-nb=c] .brand h1{font-size:18px;font-stretch:105%;margin-right:auto}
-[data-nb=c] .fab{top:calc(58px + env(safe-area-inset-top,0px))}
 @media(max-width:899px){[data-nb=a] .brand{height:40px}[data-nb=a] .brand .bico{width:30px;height:30px}[data-nb=a] .brand h1{font-size:17px}}
 /* Linky: sbalitelné skupiny */
 .tsec .lgt{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:8px 0 6px;margin:4px 0 2px;font:inherit;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;text-align:left}
@@ -406,14 +397,12 @@ header.top .qw{flex:1;min-width:96px;position:relative;display:flex}header.top .
 @media(min-width:900px){[data-pv=c] body:not(.csearch) header.top{display:none}}
 /* zvolený čas odjezdů je vidět i v ostatních záložkách */
 .wnote{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 8px;border:0;border-radius:10px;background:color-mix(in srgb,#00a05a 14%,var(--card));color:var(--ink);font:inherit;font-size:14px;font-weight:650;padding:8px 10px;text-align:left;cursor:pointer}.wnote u{margin-left:auto;color:light-dark(#00804a,#3ccf8a);text-decoration:none;font-weight:700;white-space:nowrap}
-/* B: pole nahoře nad mapou, výsledky v kartě pod ním (panel dole se při hledání nepoužije) */
+/* Hledat: pole nahoře nad mapou, výsledky v kartě pod ním (volba B; panel dole se při hledání nepoužije) */
 @media(max-width:899px){
- [data-hv=a] body.csearch #panel{top:0;height:auto!important;border-radius:0;padding-top:env(safe-area-inset-top,0px);box-shadow:none}
- [data-hv=a] body.csearch .leaflet-bottom{display:none}
- [data-hv=b] body.csearch #panel{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto!important;left:8px;right:8px;height:auto!important;max-height:min(calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 16px),calc(100dvh - 58px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 20px));border-radius:18px;box-shadow:0 6px 28px #0004;transition:none}
- [data-hv=b] body.csearch #panel.gone{transform:none}
- [data-hv=b] body.csearch #view{flex:0 1 auto;padding-bottom:10px}
- [data-hv=b] body.csearch #view:has(> .chint){padding-bottom:0}
+ body.csearch #panel{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto!important;left:8px;right:8px;height:auto!important;max-height:min(calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 16px),calc(100dvh - 58px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 20px));border-radius:18px;box-shadow:0 6px 28px #0004;transition:none}
+ body.csearch #panel.gone{transform:none}
+ body.csearch #view{flex:0 1 auto;padding-bottom:10px}
+ body.csearch #view:has(> .chint){padding-bottom:0}
 }
 /* C: záložky */
 html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
@@ -1386,9 +1375,8 @@ function backFrom(){const pr=stack.at(-2)||{v:'home'};
 const backBtn=()=>{const [ic,t]=backFrom();return `<button class="bk2" data-a="back" aria-label="Zpět na ${esc(t)}" title="Zpět na ${esc(t)}">${CHEV}${ic}</button>`};
 // hledání žije JEN v záložce Hledat (Petr 17. 12.): jinde se rozepsaný text nikdy neukáže
 const sq=()=>tab==='search'?(stack[0].q||'').trim():'';
-// náhled podoby hledání: a = panel přes celou výšku, b = pole nahoře nad mapou s výsledky pod ním
-const HV=new URLSearchParams(location.search).get('hv')==='b'?'b':'a';
-{const nb=new URLSearchParams(location.search).get('nb');if(/^[abc]$/.test(nb||''))document.documentElement.dataset.nb=nb}document.documentElement.dataset.hv=HV;
+// hledání = pole nahoře nad mapou s výsledky v kartě pod ním (volba Petra 17. 12., B)
+document.documentElement.dataset.nb='a'; // nadpis = štítek s logem (volba Petra 17. 12., A)
 let recent=store.get('mhdzl-recent',[]);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function homeView(){
@@ -1954,8 +1942,8 @@ function needH(){const p=$('#panel'),v=$('#view'),pt=p.getBoundingClientRect().t
 // nejvyšší panel nad lištou záložek (až pod stavový řádek)
 const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offsetHeight:0)-safe().t-8)/innerHeight)};
 function pvTarget(f){const top=stack.at(-1);
- // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (a = celá výška, b = panel se nepoužije, výsledky jsou v kartě nahoře)
- if(top.v==='home'&&tab==='search')return HV==='a'?tabMax():.05;
+ // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
+ if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
  const cap=top.v==='line'?.44:.6;return Math.min(cap,Math.max(.2,needH()))}
