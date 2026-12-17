@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217234426">
+<meta name="build" content="20261217234524">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -249,7 +249,8 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .lf{position:absolute;left:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
 .lf{max-width:calc(100% - 92px);box-sizing:border-box}#lfT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf.open #lfT{white-space:normal}.park{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:light-dark(#f2f3f5,#1c1f24);display:flex;flex-direction:column;gap:4px;font-size:15px}.park .b{min-width:28px;height:22px;font-size:12px}.park .pk{border:0;background:none;padding:4px 0 0;font:inherit;font-weight:700;color:#e30613;text-align:left;cursor:pointer}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute);flex:none;padding:2px 2px 2px 6px}
-.pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
+.pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}
+.pact{display:flex;gap:8px;margin-top:10px}.pdd{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;height:38px;padding:0 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.pdd:last-child{flex:1}.pdd svg{flex:none}.pdd .ps{font-size:17px;line-height:1;color:#e0a000;margin-right:2px}.pdd.pfav.on{border-color:#f5b400;background:color-mix(in srgb,#f5b400 16%,var(--bg))}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
 #panel.mini #view{visibility:hidden}
 @media(max-width:899px){#panel.gone{transform:translateY(calc(100% + 20px));box-shadow:none}}
@@ -934,7 +935,7 @@ function drawStops(){
  stopLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup();
  D.stations.forEach((s,i)=>{
   if(!byStop[i].length)return;
-  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),`<button class="pbtn" data-pop="stop" data-i="${i}">Všechny odjezdy</button>`));
+  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),()=>popAct(i)));
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:TOUCH,keyboard:false});m._side='r';if(TOUCH)m._lbl.on('click',()=>m.fire('click'));
  });
@@ -985,7 +986,7 @@ function placeLabels(cand){
 // při velkém přiblížení se zastávka s více nástupišti rozdělí na tečky jednotlivých nástupišť
 let platLayer=null;const platMarkers={};
 function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.plats[o.p];
- const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>HOVER?openStop(si,o.p):openPop([x[1],x[2]],()=>tipHTML(si,o.p),`<button class="pbtn" data-pop="stop" data-i="${si}" data-pl="${o.p}">Všechny odjezdy</button>`));
+ const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>HOVER?openStop(si,o.p):openPop([x[1],x[2]],()=>tipHTML(si,o.p),()=>popAct(si,o.p)));
  if(HOVER){m.bindTooltip(()=>tipHTML(si,o.p),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
  return platMarkers[o.p]=m}
 function applyFilter(){
@@ -1774,9 +1775,13 @@ function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 }
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
+// okénko zastávky (volba Petra 17. 12., A): vždy podle obsahu, panel záložek se zavře, místo „Všechny odjezdy“ tlačítka ve stylu aplikace
+const popAct=(i,pl)=>`<div class="pact"><button class="pdd pfav${favs.includes(i)?' on':''}" data-pop="fav" data-i="${i}" aria-pressed="${favs.includes(i)}"><span class="ps">${favs.includes(i)?'★':'☆'}</span>${favs.includes(i)?'Oblíbená':'Uložit'}</button><button class="pdd" data-pop="stop" data-i="${i}"${pl!=null?` data-pl="${pl}"`:''}>Detail zastávky<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>`;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
 function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
 function openPop(ll,fn,btn){
+ // okénko zastávky má vždy velikost podle obsahu: vysunutý panel záložek se zavře (Petr 17. 12.)
+ if(MOB()&&sheetH>0){stack.length=1;tab=null;mapLine=null;render();setSheet(0);tabState()}
  selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
@@ -1803,6 +1808,7 @@ document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
  if(b.dataset.pop==='line'){const r=+b.dataset.r;setMapLine(lineFilter()===r?null:r);return}
+ if(b.dataset.pop==='fav'){const i=+b.dataset.i,on=!favs.includes(i);favs=on?[...favs,i]:favs.filter(x=>x!==i);store.set('mhdzl-favs2',favs);applyFilter();drawVehicles();popRefresh();toast(on?'Uloženo mezi oblíbené':'Odebráno z oblíbených');return}
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
