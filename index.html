@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217231517">
+<meta name="build" content="20261217233140">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1047,8 +1047,20 @@ function linesView(){map.invalidateSize();
  const bb=L.latLngBounds(pts),F=freeRect(),sz=map.getSize(),pTL=L.point(F.left+6,F.top+6),pBR=L.point(sz.x-F.right+6,sz.y-F.bottom+6);
  map.options.zoomSnap=.5;map.once('moveend',()=>{map.options.zoomSnap=1});
  const fz=map.getBoundsZoom(bb,false,pTL.add(pBR));
- if(MOB()&&fz<LINESZ){centerFree(ZLIN_C,LINESZ);return}
- map.flyToBounds(bb,{duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
+ let c,z;
+ if(MOB()&&fz<LINESZ){z=LINESZ;c=map.unproject(map.project(ZLIN_C,z).subtract(freeCenter().subtract(sz.divideBy(2))),z)}
+ else{const t=map._getBoundsCenterZoom(bb,{paddingTopLeft:pTL,paddingBottomRight:pBR});c=t.center;z=t.zoom}
+ // nikdy neukázat prázdné okraje za hranicí mapového podkladu (Petr 17. 12.): přiblížit a posunout dovnitř
+ [c,z]=inData(c,z);map.flyTo(c,z,{duration:.6})}
+// území, pro které máme mapový podklad (base.json)
+const DATA_BB=L.latLngBounds([[49.17,17.44],[49.29,17.80]]);
+function inData(c,z){const sz=map.getSize(),mr=$('#map').getBoundingClientRect(),pn=$('#panel');
+ // viditelná část mapy: na mobilu jen nad panelem (pod panelem okraj nevadí), na počítači celá
+ let vb=sz.y;if(MOB()&&!pn.classList.contains('gone')){const t=pn.getBoundingClientRect().top-mr.top;if(t>60)vb=Math.min(sz.y,t)}
+ const fits=z=>{const nw=map.project(DATA_BB.getNorthWest(),z),se=map.project(DATA_BB.getSouthEast(),z);return se.x-nw.x>=sz.x&&se.y-nw.y>=vb};
+ while(!fits(z)&&z<18)z+=.5;
+ const nw=map.project(DATA_BB.getNorthWest(),z),se=map.project(DATA_BB.getSouthEast(),z),p=map.project(c,z),hx=sz.x/2,hy=sz.y/2;
+ p.x=Math.min(Math.max(p.x,nw.x+hx),se.x-hx);p.y=Math.min(Math.max(p.y,nw.y+hy),se.y+hy-vb);return [map.unproject(p,z),z]}
 let selStop=-1;
 function markStop(i){selStop=i;applyFilter()}
 function highlight(pi,ri){
@@ -2029,7 +2041,7 @@ if(PV==='c'){
  n.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
  $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){e.stopImmediatePropagation();setTab(b.dataset.tab)}},true);
  $('#view').addEventListener('click',e=>{
-  const g=e.target.closest('[data-lg]');if(g){e.stopImmediatePropagation();const n=+g.dataset.lg;let c=store.get('mhdzl-lcol',[]);c=c.includes(n)?c.filter(x=>x!==n):[...c,n];store.set('mhdzl-lcol',c);render();return}
+  const g=e.target.closest('[data-lg]');if(g){e.stopImmediatePropagation();const n=+g.dataset.lg;let c=store.get('mhdzl-lcol',[]);c=c.includes(n)?c.filter(x=>x!==n):[...c,n];store.set('mhdzl-lcol',c);render();if(MOB()&&tab==='lines'&&stack.length===1)setTimeout(linesView,330);return}
   if(e.target.closest('[data-a=wnow]')){e.stopImmediatePropagation();when=null;whenOpen=false;renderWhen();render();return}
   if(e.target.closest('[data-a=recclr]')){e.stopImmediatePropagation();recent=[];store.set('mhdzl-recent',recent);render();return}
   // zastávka otevřená z hledání se uloží mezi naposledy hledané
