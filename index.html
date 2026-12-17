@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217212926">
+<meta name="build" content="20261217214011">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1011,6 +1011,9 @@ function fitArea(f){
  if(z<TAPZ){const p=myPos(),c=me||(p?st.reduce((a,b)=>mDist(b,p)<mDist(a,p)?b:a):st[0]);centerFree(c,TAPZ);return}
  map.flyToBounds(bb,{maxZoom:z,duration:.6,paddingTopLeft:pTL,paddingBottomRight:pBR})}
 // záložka Linky: mapa s co největší částí sítě – na počítači celá síť, na mobilu co nejvíc tak, aby vozy byly pořád čitelné
+// náhled: pohled mapy po klepnutí na Hledat (?sv=a zůstane / b celá síť / c moje poloha)
+const SV=new URLSearchParams(location.search).get('sv')||'a';
+function searchView(){if(SV==='b')linesView();else if(SV==='c'){const me=myPos();if(me)centerFree(me,TAPZ)}}
 const LINESZ=+(new URLSearchParams(location.search).get('lz')||13);
 function linesView(){map.invalidateSize();
  const pts=D.stations.filter(s=>s&&s[1]>49.17&&s[1]<49.29&&s[2]>17.44&&s[2]<17.80).map(s=>[s[1],s[2]]);if(!pts.length)return;
@@ -1965,7 +1968,7 @@ function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
  else{if(inP)$('#map').appendChild(mi);document.body.classList.remove('pfav');if(miniOn){_closeMini();drawVehicles()}}}
 function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),cur=tab||'fav';
   if(!shut&&cur===k&&k!=='search'&&stack.length===1){pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
-  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);tabState();return}
+  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);if(k==='search')setTimeout(searchView,60);tabState();return}
  const same=tab===k;
  if(same){closeAll();return}
  tab=k;lastTab=k;stack.length=1;mapLine=null;showAll=false;
@@ -1973,7 +1976,7 @@ function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),
  if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter(k==='fav'?'fav':'all');
  render();setSheet(.3);
  if(k==='search')setTimeout(()=>{$('#q').focus()},50);
- drawVehicles();tabState();if(k==='lines')setTimeout(linesView,380)}
+ drawVehicles();tabState();if(k==='lines')setTimeout(linesView,380);if(k==='search')setTimeout(searchView,380)}
 if(PV==='c'){
  const n=document.createElement('nav');n.id='tabs';n.className='tabs tbar';n.setAttribute('aria-label','Sekce');
  n.innerHTML=TABS.map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="false"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('');
