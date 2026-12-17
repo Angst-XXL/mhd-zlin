@@ -433,6 +433,27 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
  [data-pv=d] #panel{border-radius:18px 18px 0 0}
  [data-pv=d] body.dlist #panel{border-radius:0;box-shadow:none}
 }
+
+.tabs .st{color:#e0a000}
+/* C na počítači: 2 = svislá lišta vlevo, 3 = záložky dole v panelu */
+@media(min-width:900px){
+ [data-pv=c][data-pc="2"] #app{grid-template-columns:76px var(--pw,400px) minmax(0,1fr)}
+ [data-pv=c][data-pc="2"] #app.noside{grid-template-columns:76px 0 minmax(0,1fr)}
+ [data-pv=c][data-pc="2"] #panel{grid-column:2;grid-row:1}[data-pv=c][data-pc="2"] #map{grid-column:3;grid-row:1}
+ [data-pv=c][data-pc="2"] .tbar{display:flex;flex-direction:column;gap:6px;grid-column:1;grid-row:1;padding:14px 6px;background:var(--bg);border-right:1px solid var(--line);z-index:600}
+ [data-pv=c][data-pc="2"] .tbar button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;padding:8px 0;border-radius:12px;cursor:pointer}
+ [data-pv=c][data-pc="2"] .tbar button:hover{background:var(--card)}
+ [data-pv=c][data-pc="2"] .tbar .ti{height:30px;width:48px;border-radius:15px;display:grid;place-items:center;font-size:21px;line-height:1}
+ [data-pv=c][data-pc="2"] .tbar button[aria-pressed=true]{color:var(--ink)}[data-pv=c][data-pc="2"] .tbar button[aria-pressed=true] .ti{background:color-mix(in srgb,#f5b400 30%,var(--card))}
+ [data-pv=c][data-pc="2"] .fab #bShow{display:none!important}
+ [data-pv=c][data-pc="3"] .tbar{display:flex;position:absolute;left:0;bottom:0;width:var(--pw,400px);box-sizing:border-box;z-index:600;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);padding:4px 6px 6px}
+ [data-pv=c][data-pc="3"] #app.noside .tbar{display:none}
+ [data-pv=c][data-pc="3"] .tbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:700;padding:6px 0 4px;border-radius:12px;cursor:pointer}
+ [data-pv=c][data-pc="3"] .tbar .ti{height:28px;width:56px;border-radius:14px;display:grid;place-items:center;font-size:21px;line-height:1}
+ [data-pv=c][data-pc="3"] .tbar button[aria-pressed=true]{color:var(--ink)}[data-pv=c][data-pc="3"] .tbar button[aria-pressed=true] .ti{background:color-mix(in srgb,#f5b400 30%,var(--card))}
+ [data-pv=c][data-pc="3"] #view{padding-bottom:84px}
+ [data-pv=c] .ctit{display:flex;align-items:center;gap:6px;margin:6px 0 6px;font-size:18px;font-weight:800}.ctit small{font-size:13px;color:var(--mute);font-weight:600}.ctit .st{color:#e0a000}
+}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
@@ -1831,6 +1852,7 @@ function openFromUrl(){const q=new URLSearchParams(location.search),id=q.get('st
 // Společné pravidlo všech variant (mobil): okénko Odjezdy z oblíbených a panel nikdy nejsou otevřené zároveň.
 const PV=(new URLSearchParams(location.search).get('pv')||'').toLowerCase();
 document.documentElement.dataset.pv=PV;
+const PC=new URLSearchParams(location.search).get('pc')||'1';document.documentElement.dataset.pc=PC;
 const MOB=()=>innerWidth<900;
 let acc=store.get('mhdzl-acc','fav'),tab=null,dExp=false,_ssRaw=null,_smRaw=null;
 // výška obsahu panelu (od horní hrany panelu po konec posledního prvku)
@@ -1890,7 +1912,8 @@ function pvRender(){const top=stack.at(-1),v=$('#view');
   if(MOB())fitDirs()}
  if(PV==='c'){const k=MOB()?tab:(tab||'fav');
   if(MOB()&&k==='search'){v.innerHTML='<p class="empty chint">Napište název zastávky. Výsledky se ukážou tady.</p>';return}
-  if(!MOB())v.innerHTML=tabsHTML(k)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
+  if(!MOB()&&k==='search'&&PC!=='1'){v.innerHTML='<p class="empty chint">Napište název zastávky do pole nahoře. Výsledky se ukážou tady.</p>';return}
+  if(!MOB())v.innerHTML=(PC==='1'?tabsHTML(k):`<h2 class="ctit">${{near:WALK_I+' V okolí <small>do 10 min pěšky</small>',lines:BUS_I+' Linky'}[k]||'<span class="st">★</span> Oblíbené'}</h2>`)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
   else v.innerHTML=k==='near'?`<h2 class="ctit">${WALK_I} V okolí <small>do 10 min pěšky</small></h2><div class="tsec">${near?near.innerHTML:''}</div>`:`<h2 class="ctit">${BUS_I} Linky</h2><div class="tsec">${linesH}</div>`;
   v.querySelectorAll('.tsec > h2.sh').forEach(h=>h.remove())}
 }
@@ -1906,9 +1929,11 @@ if(PV==='b'){
 // ---------- C: záložky dole ----------
 const TABS=[['fav','<span class="st">★</span>','Oblíbené'],['near',WALK_I,'V okolí'],['lines',BUS_I,'Linky'],['search',SRCH_I,'Hledat']];
 const tabsHTML=k=>`<nav class="tabs tin" aria-label="Sekce">${TABS.filter(t=>t[0]!=='search').map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="${k===id}"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('')}</nav>`;
-function tabState(){const n=$('#tabs');if(!n)return;if(miniOn&&MOB())tab='fav';n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab&&(tab!=='fav'||miniOn||stack.length>1)));
+function tabState(){const n=$('#tabs');if(!n)return;if(miniOn&&MOB())tab='fav';if(!MOB()){const k=tab||'fav',open=!$('#app').classList.contains('noside');n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.tab===k))}else n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab&&(tab!=='fav'||miniOn||stack.length>1)));
  document.body.classList.toggle('cmini',miniOn&&MOB());document.body.classList.toggle('csearch',tab==='search'||(stack.at(-1).v==='home'&&!!stack[0].q))}
-function setTab(k){if(!MOB()){tab=k;render();return}
+function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside');
+  if(PC!=='1'&&!shut&&(tab||'fav')===k&&k!=='search'){$('#side').click();tabState();return}
+  if(shut)$('#side').click();tab=k;stack.length=1;render();if(k==='search')setTimeout(()=>{$('#q').focus()},30);tabState();return}
  const same=tab===k&&(k!=='fav'||miniOn);
  if(same){closeAll();return}
  tab=k;stack.length=1;mapLine=null;showAll=false;
