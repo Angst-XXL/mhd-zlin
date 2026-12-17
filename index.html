@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217234507">
+<meta name="build" content="20261217234524">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -935,7 +935,7 @@ function drawStops(){
  stopLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup();
  D.stations.forEach((s,i)=>{
   if(!byStop[i].length)return;
-  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER||PP==='c'?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),()=>popAct(i)));
+  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),()=>popAct(i)));
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:TOUCH,keyboard:false});m._side='r';if(TOUCH)m._lbl.on('click',()=>m.fire('click'));
  });
@@ -986,7 +986,7 @@ function placeLabels(cand){
 // při velkém přiblížení se zastávka s více nástupišti rozdělí na tečky jednotlivých nástupišť
 let platLayer=null;const platMarkers={};
 function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.plats[o.p];
- const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>HOVER||PP==='c'?openStop(si,o.p):openPop([x[1],x[2]],()=>tipHTML(si,o.p),()=>popAct(si,o.p)));
+ const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>HOVER?openStop(si,o.p):openPop([x[1],x[2]],()=>tipHTML(si,o.p),()=>popAct(si,o.p)));
  if(HOVER){m.bindTooltip(()=>tipHTML(si,o.p),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
  return platMarkers[o.p]=m}
 function applyFilter(){
@@ -1775,8 +1775,7 @@ function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 }
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
-// NÁHLED (?pp=a|c): a = okénko vždy podle obsahu, panel záložek se zavře, místo „Všechny odjezdy“ tlačítka ve stylu aplikace; c = bez okénka, zastávka se otevře v panelu jako na počítači
-const PP=new URLSearchParams(location.search).get('pp')==='c'?'c':'a';
+// okénko zastávky (volba Petra 17. 12., A): vždy podle obsahu, panel záložek se zavře, místo „Všechny odjezdy“ tlačítka ve stylu aplikace
 const popAct=(i,pl)=>`<div class="pact"><button class="pdd pfav${favs.includes(i)?' on':''}" data-pop="fav" data-i="${i}" aria-pressed="${favs.includes(i)}"><span class="ps">${favs.includes(i)?'★':'☆'}</span>${favs.includes(i)?'Oblíbená':'Uložit'}</button><button class="pdd" data-pop="stop" data-i="${i}"${pl!=null?` data-pl="${pl}"`:''}>Detail zastávky<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>`;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
 function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
