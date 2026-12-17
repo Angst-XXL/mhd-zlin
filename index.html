@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217135019">
+<meta name="build" content="20261217140229">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -685,7 +685,7 @@ function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}co
  let v=F.st.get(key);if(v===undefined){const q=D.plats[p];if(!q)v=null;else{const t=walkSnap([q[1],q[2]]),W=WG;
   if(!t)v=null;else{let m=Math.min(F.dist[W.ea[t.k]]+t.off,F.dist[W.eb[t.k]]+W.el[t.k]-t.off);if(t.k===F.s.k)m=Math.min(m,Math.abs(t.off-F.s.off));
    m+=t.d+F.s.d;v=isFinite(m)?m/WALK_V:null}}F.st.set(key,v)}return v}
-function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i])[0][d.k]);if(w==null||w>60)return null;
+function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i])[0][d.k]);if(w==null||Math.round(w)>NEAR_MIN)return null; // jen zastávky v okolí (do 10 min pěšky) – u vzdálených nemá smysl
  const now=nowMin(),tl=Math.min(d.t,d.e)-now,te=d.e-now;
  if(tl>=w+1)return {c:'ok',w,go:tl-w-1};
  if(tl>=w*.6)return {c:'run',w,go:0};
@@ -701,7 +701,7 @@ function rTag(d){const r=reach(d);if(!r)return '';
  if(NV==='c'){const g=Math.floor(r.go);return `<span class="rch go" title="Pěšky ${Math.ceil(r.w)} min">${WALKI}${g<1?'vyjděte teď':g<60?'vyjděte za '+g+' min':''}</span>`}
  return ''}
 // poznámka nad seznamem odjezdů zastávky
-function reachNote(si,deps){if(when||!meMarker)return '';const w=walkMin(si);if(w==null)return '';const n=deps.filter(isMiss).length;
+function reachNote(si,deps){if(when||!meMarker)return '';const w=walkMin(si);if(w==null||w>NEAR_MIN)return '';const n=deps.filter(isMiss).length;
  const wt=`${WALKI}<b>${w} min pěšky</b>`;
  if(NV==='b')return n?`<p class="rnote">${wt} · ${n===1?'1 odjezd':n<5?n+' odjezdy':n+' odjezdů'}, které nestihnete, ${showMiss?'ukazuji šedě':'jsem skryl'} <button data-a="showmiss">${showMiss?'Skrýt':'Ukázat'}</button></p>`:`<p class="rnote">${wt} · všechny odjezdy stihnete</p>`;
  return `<p class="rnote">${wt}${NV==='c'?' · u odjezdu je, kdy vyjít':n?' · co nestihnete, je šedě':''}</p>`}
