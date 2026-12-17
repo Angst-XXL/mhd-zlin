@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217141627">
+<meta name="build" content="20261217142137">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -678,7 +678,7 @@ function walkMinFrom(me,i){if(!me||!WG)return null;const F=walkFromMe(me);if(!F)
  return v}
 // ---------- stihnu to pěšky? ----------
 // Chůze po pěší síti z mé (živé) polohy přímo na nástupiště spoje. Odjezd se bere podle JŘ (při jízdě napřed dřívější čas),
-// rezerva 1 min. ok = dojdu, run = jen poklusem (~8 km/h), dl = stihnu jen díky zpoždění, miss = nestihnu.
+// rezerva 1 min. ok = dojdu, run = jen bez rezervy, svižně, dl = stihnu jen díky zpoždění, miss = nestihnu.
 const NV='c'; // volba uživatele 17. 12.: c = šedě + kdy vyjít (a = jen šedě, b = skrýt)
 let showMiss=false;
 function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}const me=myPos(),F=walkFromMe(me);if(!F)return null;const key='p'+p;
@@ -688,7 +688,7 @@ function walkMinPl(p){if(!meMarker)return null;if(!WG){loadWalk();return null}co
 function reach(d){if(when||!meMarker)return null;const w=walkMinPl(P(D.trips[d.i])[0][d.k]);if(w==null||Math.round(w)>NEAR_MIN)return null; // jen zastávky v okolí (do 10 min pěšky) – u vzdálených nemá smysl
  const now=nowMin(),tl=Math.min(d.t,d.e)-now,te=d.e-now;
  if(tl>=w+1)return {c:'ok',w,go:tl-w-1};
- if(tl>=w*.6)return {c:'run',w,go:0};
+ if(tl>=w-.5)return {c:'run',w,go:0}; // jen svižnou chůzí bez rezervy; kratší čas = nestihnete (uživatel: 4 min do odjezdu při 5 min chůze má být šedě)
  if(d.dl!=null&&d.dl>=2&&te>=w+1)return {c:'dl',w,go:te-w-1};
  return {c:'miss',w}}
 const isMiss=d=>reach(d)?.c==='miss';
