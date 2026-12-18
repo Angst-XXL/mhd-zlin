@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218011238">
+<meta name="build" content="20261218013052">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1078,9 +1078,15 @@ function linesView(){map.invalidateSize();
  if(MOB()&&fz<LINESZ){z=LINESZ;c=map.unproject(map.project(ZLIN_C,z).subtract(freeCenter().subtract(sz.divideBy(2))),z)}
  else{const t=map._getBoundsCenterZoom(bb,{paddingTopLeft:pTL,paddingBottomRight:pBR});c=t.center;z=t.zoom}
  // nikdy neukázat prázdné okraje za hranicí mapového podkladu (Petr 17. 12.): přiblížit a posunout dovnitř
- [c,z]=inData(c,z);map.flyTo(c,z,{duration:.6})}
+ [c,z]=inData(c,z);updMB(z);map.flyTo(c,z,{duration:.6})}
 // území, pro které máme mapový podklad (base.json)
 const DATA_BB=L.latLngBounds([[49.10,17.40],[49.36,17.86]]); // zvětšeno 18. 12. (Petr), aby se celá síť vešla i na široký monitor
+// mobil: maxBounds Leafletu počítá celou výšku mapy i pod panelem → u dlouhých linek (N) ji vracel nahoru a nahoře zůstal prázdný pruh.
+// Spodní hranici proto posuneme o výšku panelu (při daném zoomu), viditelná část nad panelem pořád zůstane v podkladu.
+function updMB(z){z=z??map.getZoom();let s=DATA_BB.getSouth();
+ if(MOB()){const pn=$('#panel'),mr=$('#map').getBoundingClientRect(),t=pn&&!pn.classList.contains('gone')?pn.getBoundingClientRect().top:mr.bottom,ph=Math.max(0,mr.bottom-Math.max(t,mr.top+60));
+  if(ph)s=map.unproject(map.project(DATA_BB.getSouthWest(),z).add([0,ph]),z).lat}
+ map.options.maxBounds=L.latLngBounds([s,DATA_BB.getWest()],DATA_BB.getNorthEast())}
 function inData(c,z){const sz=map.getSize(),mr=$('#map').getBoundingClientRect(),pn=$('#panel');
  // viditelná část mapy: na mobilu jen nad panelem (pod panelem okraj nevadí), na počítači celá
  let vb=sz.y;if(MOB()&&!pn.classList.contains('gone')){const t=pn.getBoundingClientRect().top-mr.top;if(t>60)vb=Math.min(sz.y,t)}
@@ -1708,8 +1714,11 @@ function syncMap(fit){
  else if(top.v==='trip'){const tr=D.trips[top.i];markStop(top.k>=0?stOf(P(tr)[0][top.k]):-1);b=highlight(tr[2],tr[0])}
  else if(top.v==='line'){markStop(-1);const dirs=lineDirs(top.i);b=highlight(dirs[Math.min(top.d||0,dirs.length-1)].k,top.i)}
  else{markStop(-1);highlight(null)}
- if(fit&&b){if(innerWidth<900)setTimeout(()=>map.flyToBounds(b,{duration:.5,...padOpts()}),320);else map.flyToBounds(b,{padding:[40,40],duration:.5})}
+ if(fit&&b)setTimeout(()=>fitFree(b),innerWidth<900?420:80)
 }
+// linka / spoj: celá trasa doprostřed volné části mapy (pod štítkem, nad panelem a lištou), bez prázdných okrajů za podkladem (Petr 18. 12.)
+function fitFree(b){map.invalidateSize();map.options.zoomSnap=.5;const F=freeRect(),sz=map.getSize(),pTL=L.point(F.left+20,F.top+16),pBR=L.point(sz.x-F.right+20,sz.y-F.bottom+16);
+ let {center:c,zoom:z}=map._getBoundsCenterZoom(b,{paddingTopLeft:pTL,paddingBottomRight:pBR});map.options.zoomSnap=1;z=Math.min(z,17);[c,z]=inData(c,z);updMB(z);map.flyTo(c,z,{duration:.5})}
 function padOpts(){if(innerWidth>=900)return {};const sz=map.getSize(),tb=$('#tabs')?.offsetHeight||0;let top=10;
  for(const q of ['.brand','#filt','#lf']){const e=$(q);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+8)}}
  const ph=sheetH>0?Math.round(sheetH*innerHeight)+tb:tb;return {paddingTopLeft:[24,top+16],paddingBottomRight:[60,ph+24]}}
@@ -2119,7 +2128,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]'
 
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
- map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
+ map.on('zoomend',()=>updMB());map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;}});
  const LOCKH=['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
  function mapLock(on){LOCKH.forEach(h=>map[h]&&(on?map[h].disable():map[h].enable()));$('#map').classList.toggle('locked',on);document.body.classList.toggle('poplock',on)}
