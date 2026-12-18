@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218000640">
+<meta name="build" content="20261218001734">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -514,6 +514,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 .board .bx{display:none}
 @media(max-width:899px){.board{bottom:calc(58px + env(safe-area-inset-bottom,0px))}.board .bf{padding-bottom:8px}body.boardon .tbar{display:flex!important}}
 @media(min-width:900px){.board{left:76px;border-left:1px solid var(--line)}}
+body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#side){opacity:.55;filter:grayscale(1)}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
@@ -1786,7 +1787,7 @@ function openPop(ll,fn,btn,si){
  // okénko zastávky má vždy velikost podle obsahu: vysunutý panel záložek se zavře (Petr 17. 12.)
  if(MOB()&&sheetH>0){stack.length=1;tab=null;mapLine=null;render();setSheet(0);tabState()}
  selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
- if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
+ if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,closeOnClick:false,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);h=h.replace('</h3>',`</h3><div class="pfresh">${freshTxt()}</div>`);return `<div class="${lf!=null?'lfon':''}">${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
  pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);popPlace();
  // pojistka: když mapa zrovna dojíždí animaci, umístění se zopakuje
@@ -2097,6 +2098,16 @@ async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
+ const LOCKH=['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
+ function mapLock(on){LOCKH.forEach(h=>map[h]&&(on?map[h].disable():map[h].enable()));$('#map').classList.toggle('locked',on);document.body.classList.toggle('poplock',on)}
+ // otevřené okénko: ovládací lišta a tlačítka mapy nereagují (Petr), zavírá se křížkem nebo klepnutím na mapu
+ const LOCKSEL='#tabs,.fab,#lf,#side';['pointerdown','mousedown','touchstart','click'].forEach(t=>document.addEventListener(t,e=>{if(document.body.classList.contains('poplock')&&e.target.closest&&e.target.closest(LOCKSEL)){e.preventDefault();e.stopPropagation()}},{capture:true,passive:false}));
+ map.on('popupopen',e=>{if(e.popup===pop){follow=null;mapLock(true)}});
+ map.on('popupclose',e=>{if(e.popup===pop)mapLock(false)});
+ map.on('zoomend',()=>{if(pop&&pop.isOpen()&&$('#map').classList.contains('locked'))popPlace()});
+ // zamčená mapa: tažení se nepočítá jako klepnutí (jinak by okénko zavřelo), zavře jen opravdové klepnutí na mapu
+ let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);
+ map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop)});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen())){selVeh=null;const t=stack.at(-1);if(selStop>=0&&!(t.v==='stop'&&t.i===selStop))markStop(-1)}markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
