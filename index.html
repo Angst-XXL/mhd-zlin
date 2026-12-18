@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218002551">
+<meta name="build" content="20261218003604">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -236,7 +236,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop h3{margin:0 34px 2px 0;font-size:17px;line-height:1.2;font-weight:800}
 .tpop .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
 .tpop .b{min-width:30px;height:24px;font-size:13px}
-.tpop .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tpop .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.tpop .r[data-pop]{cursor:pointer;border-radius:8px}.tpop .r[data-pop]:active{background:var(--card)}@media(hover:hover){.tpop .r[data-pop]:hover{background:var(--card)}}
 .tpop .r .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .tpop .r .m{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tpop .in{color:var(--mute);font-weight:600;font-size:13px}.tpop .in.now{color:var(--ink);font-weight:800}.tpop .in.now.rt{color:#0a7d4a}
@@ -1370,7 +1370,7 @@ function tipHTML(si,pf){
  // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
  const fv=favs.includes(si),wm=walkMin(si),wk=wm!=null&&wm<=NEAR_MIN?wm:null;
  const band=fv||wk!=null?`<div class="sband${fv?' fav':''}">${fv?'<span class="st">★</span> Oblíbená zastávka':''}${fv&&wk!=null?'<i>·</i>':''}${wk!=null?`<span class="wk">${WALKI}${wk} min pěšky</span>`:''}</div>`:'';
- return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0],mx=g.miss?g.miss.at(-1):null;return (mx?`<div class="r">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(mx.t)}</b>${vehNo(mx.i,mx.s)}</span></span>${minLabel(mx)}</div>`:'')+`<div class="r">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
+ return `${band}<h3>${esc(stName(si))}${pf!=null?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3><div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0],mx=g.miss?g.miss.at(-1):null;return (mx?`<div class="r" data-pop="trip" data-i="${mx.i}" data-s="${mx.s}" data-k="${mx.k}">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(mx.t)}</b>${vehNo(mx.i,mx.s)}</span></span>${minLabel(mx)}</div>`:'')+`<div class="r" data-pop="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
@@ -1818,7 +1818,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.pop==='line'){const r=+b.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  if(b.dataset.pop==='fav'){const i=+b.dataset.i,on=!favs.includes(i);favs=on?[...favs,i]:favs.filter(x=>x!==i);store.set('mhdzl-favs2',favs);applyFilter();drawVehicles();popRefresh();toast(on?'Uloženo mezi oblíbené':'Odebráno z oblíbených');return}
  map.closePopup();
- if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,-1);
+ if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(lineSet()==null&&miniMode()&&mFoc()!=null&&!favStopMode()){setFocus(null);renderMini();drawVehicles()}else if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
@@ -2103,7 +2103,7 @@ async function start(){
  const LOCKH=['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
  function mapLock(on){LOCKH.forEach(h=>map[h]&&(on?map[h].disable():map[h].enable()));$('#map').classList.toggle('locked',on);document.body.classList.toggle('poplock',on)}
  // otevřené okénko: ovládací lišta a tlačítka mapy nereagují (Petr), zavírá se křížkem nebo klepnutím na mapu
- const LOCKSEL='#tabs,.fab,#lf,#side';['pointerdown','mousedown','touchstart','click'].forEach(t=>document.addEventListener(t,e=>{if(document.body.classList.contains('poplock')&&e.target.closest&&e.target.closest(LOCKSEL)){e.preventDefault();e.stopPropagation()}},{capture:true,passive:false}));
+ const LOCKSEL='#tabs,.fab,#lf,#side';['pointerdown','mousedown','touchstart','click'].forEach(t=>document.addEventListener(t,e=>{if(e.isTrusted&&document.body.classList.contains('poplock')&&e.target.closest&&e.target.closest(LOCKSEL)){e.preventDefault();e.stopPropagation()}},{capture:true,passive:false}));
  map.on('popupopen',e=>{if(e.popup===pop){follow=null;mapLock(true)}});
  map.on('popupclose',e=>{if(e.popup===pop)mapLock(false)});
  map.on('zoomend',()=>{if(pop&&pop.isOpen()&&$('#map').classList.contains('locked'))popPlace()});
