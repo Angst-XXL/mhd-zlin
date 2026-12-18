@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218013052">
+<meta name="build" content="20261218133821">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1217,9 +1217,9 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
  return {svg:`<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${defs.length?'<defs>'+defs.join('')+'</defs>':''}${out.join('')}</svg>`,w:Math.round(w),h:Math.round(h),ax:Math.round(-x0),ay:Math.round(-y0)};
 }
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
-// NÁHLED (Petr 18. 12.): na mapě jen vozy, které posílají polohu; žádná simulace jízdy – vůz stojí tam, kde naposledy hlásil GPS,
-// a u vozu se ukáže, jak stará ta poloha je a u které zastávky byla hlášena. ?gv=a štítek stáří od z15 / b jen stará poloha bledne + štítek / c mapa beze změny
-const GV=['a','b','c'].includes(new URLSearchParams(location.search).get('gv'))?new URLSearchParams(location.search).get('gv'):'b';
+// Petr 18. 12.: na mapě jen vozy, které posílají polohu; žádná simulace jízdy – vůz stojí tam, kde naposledy hlásil GPS,
+// a u vozu se ukáže, jak stará ta poloha je a u které zastávky byla hlášena.
+const GV='b'; // volba: stará poloha (≥ 2 min) bledne a dostane oranžový štítek; čerstvé vozy beze změny
 const REP_MAX=600,REP_OLD=120;
 const repAge=v=>v&&v.ts&&!v.park?Math.max(0,Date.now()/1000-v.ts):null;
 const ageTxt=s=>s<55?`před ${Math.max(10,Math.round(s/10)*10)} s`:`před ${Math.max(1,Math.round(s/60))} min`;
@@ -1234,7 +1234,7 @@ const PIN='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0
 function repLine(i,v){const a=repAge(v);if(a==null)return '';const w=repWhere(i,v);if(!w)return '';const nm=esc(stName(stOf(P(D.trips[i])[0][w.k])));
  // zpoždění posílá IDZK spolu s polohou (jedno číslo pro příští zastávku), proto patří do stejné věty
  const dl=delayAt(i,Math.min(w.k+1,P(D.trips[i])[0].length-1)),r=dl==null?null:Math.round(dl);
- const dt=r==null?'':r>=1?` · <b class="dl">zpoždění +${r} min</b>`:r<=-1?` · <b class="er">o ${-r} min dřív</b>`:' · <b class="ok">jel včas</b>';
+ const dt=r==null?'':r>=1?` · <b class="dl">zpoždění +${r} min</b>`:r<=-1?` · <b class="er">o ${-r} min dřív</b>`:' · <b class="ok">jede včas</b>';
  return `<div class="vrep${a>=REP_OLD?' old':''}">${PIN}<span>Poloha hlášena <b class="ag">${ageTxt(a)}</b> ${w.at?'u zastávky':'za zastávkou'} <b>${nm}</b>${dt}</span></div>`}
 const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 // štítek vozu stojícího na konečné: barevné číslo linky dalšího spoje + čas odjezdu
@@ -1319,7 +1319,7 @@ function drawVehicles(){
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
-   openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;
+   openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;if(sh===0)m._i=i;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  if(!at)drawDepot(lf,live);
@@ -1610,7 +1610,12 @@ function sTimeAt(tr,pt,d){const n=pt[0].length,Ds=pt[2];let k=0;while(k<n-2&&Ds[
 // plynulý pohyb živého vozu: GPS chodí jen asi jednou za 30 s a bývá stará i minutu.
 // Z poslední polohy se spočítá zpoždění proti JŘ a vůz pak jede po trase podle JŘ posunutého o toto zpoždění.
 // Zobrazená poloha k odhadu plynule dojíždí (nikdy necouvá, jen při velké chybě skočí).
-const anim=new Map();
+const anim=new Map(),MOVE_MS=1000;
+// přejezd vozů na novou polohu běží po snímcích (drawVehicles jde jen 1× za s)
+let animRaf=0,animEnd=0;
+function kickAnim(){animEnd=Date.now()+MOVE_MS+60;if(!animRaf)animRaf=requestAnimationFrame(animStep)}
+function animStep(){animRaf=0;for(const k in vehMarkers){const m=vehMarkers[k];if(m._i==null)continue;const v=RT.vp.get(D.tids[m._i]);if(!v||v.park||!v.lat)continue;const p=livePos(m._i,v);if(p)m.setLatLng(p)}
+ if(Date.now()<animEnd)animRaf=requestAnimationFrame(animStep)}
 function liveD(i,v){const tr=D.trips[i],pt=P(tr),tid=D.tids[i];if(pt[1]<0)return null;
  const S=D.shapes[pt[1]],Ds=pt[2],end=Ds[Ds.length-1],nowMs=Date.now();let st=anim.get(tid);
  if(!st||st.ts!==v.ts){const fixT=v.ts?new Date(v.ts*1000):new Date(),tm=fixT.getHours()*60+fixT.getMinutes()+fixT.getSeconds()/60;
@@ -1618,8 +1623,9 @@ function liveD(i,v){const tr=D.trips[i],pt=P(tr),tid=D.tids[i];if(pt[1]<0)return
   if(dg==null){return st?st.d:null}
   const off=tm-sTimeAt(tr,pt,dg);
   if(!st)st={d:dg,t:nowMs};
-  Object.assign(st,{ts:v.ts,dg,off,fixMs:fixT.getTime()});anim.set(tid,st)}
- st.d=st.dg;return st.d;
+  // nová poloha: krátký přejezd po trase z dosud zobrazeného místa přesně na nahlášené (nikdy dál)
+  const from=st.d;Object.assign(st,{ts:v.ts,dg,off,fixMs:fixT.getTime(),from,t0:nowMs});anim.set(tid,st);if(Math.abs(from-dg)>1)kickAnim()}
+ const u=Math.min(1,(nowMs-(st.t0||0))/MOVE_MS);st.d=st.dg<st.from?st.dg:st.from+(st.dg-st.from)*u;return st.d;
  const now=nowMin(),age=(nowMs-st.fixMs)/1000;
  // odhad: JŘ posunutý o zpoždění, ale ne dál než 18 m/s od poslední polohy a ne za konec
  let est=Math.max(st.dg,sDistAt(tr,pt,now-st.off));est=Math.min(est,st.dg+12*Math.max(0,age),end);
