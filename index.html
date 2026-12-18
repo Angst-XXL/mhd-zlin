@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218153938">
+<meta name="build" content="20261218154157">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2081,7 +2081,8 @@ function pvTarget(f){const top=stack.at(-1);
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
- if(top.v==='trip')return .52; // panel spoje: hlavička stojí, roluje jen seznam
+ // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
+ if(top.v==='trip'){const ts=$('#view .tscroll'),ov=ts?Math.max(0,ts.scrollHeight-ts.clientHeight):0;return Math.min(.52,Math.max(.2,needH()+ov/innerHeight))}
  const cap=top.v==='line'?.44:.6;return Math.min(cap,Math.max(.2,needH()))}
 if(PV){
  const _ss=setSheet;
