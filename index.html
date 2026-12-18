@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218005140">
+<meta name="build" content="20261218010147">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -517,7 +517,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#side){opacity:.55;filter:grayscale(1)}
 
 /* offline: jen štítek u nadpisu, detaily v okénku (volba A Petra 18. 12.) */
-.offpop{position:fixed;z-index:3100;width:min(320px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 6px 28px #0004;padding:14px 14px 12px;font-size:14px}
+.offpop{position:fixed;z-index:5000;width:min(320px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 6px 28px #0004;padding:14px 14px 12px;font-size:14px}
 .offpop[hidden]{display:none}.offpop h3{margin:0 30px 8px 0;font-size:17px;display:flex;align-items:center;gap:8px}
 .offpop .ox{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--mute);font-size:20px;width:32px;height:32px;cursor:pointer}
 .offpop dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}.offpop dt{color:var(--mute)}.offpop dd{margin:0;font-weight:650;text-align:right}
@@ -764,7 +764,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-o]')
  else if(o==='dlg'){const d=$('#offpop');if(d)d.hidden=true;offDialog()}
  else if(o==='upd'){b.disabled=true;b.textContent='Stahuji…';try{await offDownload();toast('Data aktualizována.');setTimeout(()=>location.reload(),900)}catch(err){b.disabled=false;b.textContent='Aktualizovat';toast('Bez připojení, aktualizace se nepovedla.')}}});
 document.addEventListener('pointerdown',e=>{const d=$('#offpop');if(d&&!d.hidden&&!e.target.closest('#offpop,#live,.boff2'))d.hidden=true},true);
-$('#live').addEventListener('click',e=>{if(OV&&offMode()&&e.isTrusted){const d=$('#offpop');if(d&&!d.hidden)d.hidden=true;else offPopShow();return}if(offForced){offForced=false;store.set('mhdzl-forceoff',false);toast('Živá data zapnuta.');loadRT().then(tick)}
+$('#live').addEventListener('click',e=>{const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur(); // Hledat: klávesnice by okénko odsunula mimo obrazovku
+ if(OV&&offMode()&&e.isTrusted){const d=$('#offpop');if(d&&!d.hidden)d.hidden=true;else offPopShow();return}if(offForced){offForced=false;store.set('mhdzl-forceoff',false);toast('Živá data zapnuta.');loadRT().then(tick)}
  else{offForced=true;store.set('mhdzl-forceoff',true);RT.ok=false;renderLive();tick();toast(offOK?'Offline: nic se nestahuje, časy podle jízdního řádu.':'Offline režim. Data pro offline zatím nejsou stažená.');if(!offOK)offDialog()}});
 addEventListener('online',()=>{netFail=false;renderLive();if(!offForced)loadRT().then(tick)});
 addEventListener('offline',()=>{RT.ok=false;renderLive();tick()});
