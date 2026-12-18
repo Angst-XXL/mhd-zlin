@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218142948">
+<meta name="build" content="20261218144250">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1230,8 +1230,6 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
 // Petr 18. 12.: na mapě jen vozy, které posílají polohu; žádná simulace jízdy – vůz stojí tam, kde naposledy hlásil GPS,
 // a u vozu se ukáže, jak stará ta poloha je a u které zastávky byla hlášena.
-const TV=(new URLSearchParams(location.search).get('tv')||'a').toLowerCase(); // náhled: a = rolování, panel 50 %, b = rolování, panel 40 %, c = zkrácený seznam bez rolování
-document.documentElement.dataset.tv=TV;
 const GV='b'; // volba: stará poloha (≥ 2 min) bledne a dostane oranžový štítek; čerstvé vozy beze změny
 const REP_MAX=600,REP_OLD=120;
 const repAge=v=>v&&v.ts&&!v.park?Math.max(0,Date.now()/1000-v.ts):null;
@@ -1611,17 +1609,9 @@ function tripView(top){
  // kde vůz je (bez živé polohy podle času): první nadcházející zastávka
  let at=cur;if(at<0){at=0;while(at<n-1){const t=tTime(tr,at)+top.s,dl=!fut&&top.s===0?delayAt(i,at):null;if(t+(dl||0)>=now-0.5)break;at++}}
  const lp=Math.max(0,at-1); // poslední projetá
- const fold=(cnt,lbl,key)=>`<li class="fold"><span class="tm"></span><span class="dot"><i></i></span><button data-a="fold" data-f="${key}">${top[key]?'▾ Sbalit':'▸ '+cnt+' '+lbl(cnt)}</button></li>`;
- const lpast=c=>plur(c,'projetá zastávka','projeté zastávky','projetých zastávek'),lnext=c=>plur(c,'další zastávka','další zastávky','dalších zastávek');
  const tl=(cls,ks)=>`<ol class="tl ${cls}" style="--c:${lcv(tr[0])}">${ks}</ol>`;
  const rng=(a,b)=>{let o='';for(let k=a;k<=b;k++)o+=row(k);return o};
- // projeté zastávky mezi první a poslední projetou se sbalí do jednoho řádku
- const pastF=()=>{const c=lp-1;if(c<2)return rng(1,lp);return fold(c,lpast,'open')+(top.open?rng(1,lp-1):'')+row(lp)};
- if(TV==='c'){ // bez rolování: první · projeté · poslední projetá · vůz · 2 další · ▸ další · konečná
-  if(n<=2)return `<div class="tfix">${head}</div>`+tl('',rng(0,n-1));
-  const e2=Math.min(n-2,at+2),c2=n-2-e2;
-  return `<div class="tfix">${head}</div>`+tl('tc',row(0)+(lp>=1?pastF():'')+rng(Math.max(1,lp+1),e2)+(c2>=2?fold(c2,lnext,'open2')+(top.open2?rng(e2+1,n-2):''):rng(e2+1,n-2))+row(n-1))}
- // A / B: pevná hlavička, první a konečná připnuté, mezi nimi se roluje; na začátku je nahoře poslední projetá (projeté nad ní jsou vidět posunutím dolů)
+ // pevná hlavička (volba Petra 18. 12.), první a konečná připnuté, mezi nimi se roluje; na začátku je nahoře poslední projetá (projeté nad ní jsou vidět posunutím dolů)
  if(n<=2)return `<div class="tfix">${head}</div>`+tl('',rng(0,n-1));
  top._lp=lp;return `<div class="tfix">${head}</div>`+tl('tpin tst',row(0))+tl('tscroll',rng(1,n-2))+tl('tpin tend',row(n-1));
 }
@@ -2081,7 +2071,7 @@ function pvTarget(f){const top=stack.at(-1);
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
- if(top.v==='trip'&&TV!=='c')return TV==='b'?.44:.52;
+ if(top.v==='trip')return .52; // panel spoje: hlavička stojí, roluje jen seznam
  const cap=top.v==='line'?.44:.6;return Math.min(cap,Math.max(.2,needH()))}
 if(PV){
  const _ss=setSheet;
