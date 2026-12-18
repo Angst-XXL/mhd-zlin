@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218165546">
+<meta name="build" content="20261218172234">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -987,7 +987,9 @@ function drawStops(){
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:TOUCH,keyboard:false});m._side='r';if(TOUCH)m._lbl.on('click',()=>m.fire('click'));
  });
- map.on('zoomend',applyFilter);map.on('zoomend',()=>{if(vehLayer)drawVehicles()});map.on('moveend',()=>{if(map.getZoom()>=14)applyFilter()});applyFilter();
+ // po přiblížení přijde zoomend i moveend hned po sobě: zastávky se přepočítají jen jednou (v příštím snímku)
+ let afR=0;const afSoon=()=>{if(!afR)afR=requestAnimationFrame(()=>{afR=0;applyFilter()})};
+ map.on('zoomend',afSoon);map.on('zoomend',()=>{if(vehLayer)drawVehicles()});map.on('moveend',()=>{if(map.getZoom()>=14)afSoon()});applyFilter();
 }
 // volná viditelná část mapy (souřadnice mapy): bez nadpisu, filtrů, štítků, tlačítek vpravo, spodního panelu a okénka odjezdů
 function freeRect(){const mr=$('#map').getBoundingClientRect(),sz=map.getSize();let top=10,bottom=sz.y-10,left=10,right=sz.x-66;
@@ -1919,9 +1921,12 @@ function openPop(ll,fn,btn,si){
  selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,closeOnClick:false,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);h=h.replace('</h3>',`</h3><div class="pfresh">${freshTxt()}</div>`);return `<div class="${lf!=null?'lfon':''}">${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
- pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);popPlace();if(pcShut)setTimeout(()=>{if(pop.isOpen())popPlace()},60);
- // pojistka: když mapa zrovna dojíždí animaci, umístění se zopakuje
- setTimeout(()=>{if(pop.isOpen())popPlace()},450);
+ pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);
+ // PC se sbaleným panelem: okénko se umístí až v dalším snímku, kdy už mapa zná novou šířku – jeden plynulý posun místo tří přerušovaných
+ const place=()=>{popPlace();
+  // pojistka: když mapa zrovna dojížděla jinou animaci, umístění se zopakuje (až po doběhnutí vlastního posunu)
+  setTimeout(()=>{if(pop.isOpen()&&!map._panAnim?._inProgress)popPlace()},450)};
+ if(pcShut)requestAnimationFrame(()=>{if(!pop.isOpen())return;map.invalidateSize();place()});else place();
 }
 // umístění okénka: nad zastávku, když se tam vejde; jinak pod ni; když ani tam, do větší části se zmenšenou výškou a posouváním uvnitř.
 // mapa se svisle neposouvá (u okraje mapy by se vracela a okénko by poskakovalo)
