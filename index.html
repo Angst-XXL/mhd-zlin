@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218175620">
+<meta name="build" content="20261218181312">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -557,7 +557,8 @@ body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#s
 .tpop:has(.sband:not(.fav)) a.leaflet-popup-close-button{color:#fff;background:#fff3}
 /* zaměření klávesnicí / pole hledání: zelený rámeček místo červeného (červená = chyba/zpoždění) */
 :focus-visible{outline-color:#00a05a}.brand .home:focus-visible{outline-color:#00a05a}
-@media(max-width:899px){[data-sv=b] .hd>.pfav{width:38px;padding:0}[data-sv=b] .hd>.pfav span{display:none}[data-sv=b] .hd>.pfav .sti{margin:0;width:20px;height:20px}}
+/* detail zastávky na mobilu: stejné tlačítko Uložit, jen hvězdička (volba Petra 18. 12., B) – celý název zastávky zůstane vidět */
+@media(max-width:899px){.hd>.pfav{width:38px;padding:0}.hd>.pfav span{display:none}.hd>.pfav .sti{margin:0;width:20px;height:20px}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
@@ -1511,7 +1512,6 @@ const backBtn=()=>{const [ic,t]=backFrom();return `<button class="bk2" data-a="b
 // hledání žije JEN v záložce Hledat (Petr 17. 12.): jinde se rozepsaný text nikdy neukáže
 const sq=()=>tab==='search'?(stack[0].q||'').trim():'';
 // hledání = pole nahoře nad mapou s výsledky v kartě pod ním (volba Petra 17. 12., B)
-document.documentElement.dataset.sv=new URLSearchParams(location.search).get('sv')||'a'; // NÁHLED: tlačítko Uložit v detailu zastávky na mobilu a = s textem, b = jen hvězdička
 document.documentElement.dataset.nb='a'; // nadpis = štítek s logem (volba Petra 17. 12., A)
 let recent=store.get('mhdzl-recent',[]);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
