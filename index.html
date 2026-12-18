@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218010147">
+<meta name="build" content="20261218011238">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -178,12 +178,10 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .filt button{border:0;background:none;height:38px;padding:0 12px;border-radius:9px;font-weight:650;font-size:14px}
 .filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ask{position:absolute;left:12px;right:68px;top:calc(104px + env(safe-area-inset-top,0px));z-index:650;max-width:440px;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600;font-size:15px}
-.ask[hidden],.toast[hidden],.lf[hidden]{display:none}
+.ask[hidden],.lf[hidden]{display:none}
 .askb{display:flex;gap:8px;margin-left:auto}
 .ask button{height:40px;border-radius:10px;border:0;padding:0 14px;font-weight:700;background:var(--card)}
 .ask #askY{background:var(--red);color:#fff}
-.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:700;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90%}
-@media(max-width:899px){.toast{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}}
 .tip .in{color:var(--mute);font-weight:600;font-size:13px}.tip .in.now{color:var(--ink);font-weight:800}.tip .in.now.rt{color:#0a7d4a}
 .rs{position:absolute;top:0;bottom:0;right:0;width:10px;cursor:col-resize;z-index:5;touch-action:none}
 .rs::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line)}
@@ -542,7 +540,6 @@ body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#s
   <div id="filt" class="filt" role="group" aria-label="Zastávky na mapě"><button data-f="near" aria-pressed="false" aria-label="V okolí"><svg class="fi" viewBox="2 2 18 20" aria-hidden="true"><path fill="currentColor" d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z"/></svg><span class="ft">V okolí</span></button><button data-f="fav" aria-pressed="false" aria-label="Oblíbené"><span class="fi">★</span><span class="ft">Oblíbené</span></button><button data-f="all" aria-pressed="true" aria-label="Všechny"><span class="fi">Vše</span><span class="ft">Všechny</span></button></div>
   <button id="lf" class="lf" hidden aria-label="Zobrazit vozy všech linek"><span id="lfT"></span><span class="x">✕</span></button>
   <div id="ask" class="ask" hidden><span id="askT"></span><span class="askb"><button id="askY">Ano</button><button id="askN">Teď ne</button></span></div>
-  <div id="toast" class="toast" hidden role="status"></div>
   <div id="mini" class="mini" hidden></div>
   <div class="fab"><button id="bMore" aria-label="Další ovládání" aria-expanded="false">⋯</button><button id="theme" aria-label="Vzhled"></button><button id="bVeh" aria-pressed="true" aria-label="Zobrazit vozy" title="Vozy na mapě"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/><path d="M6.5 21v1.5M17.5 21v1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button id="bIn" aria-label="Přiblížit">+</button><button id="bOut" aria-label="Oddálit">−</button><button id="bMe" aria-label="Moje poloha" title="Moje poloha"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="bFav" aria-pressed="false" aria-label="Odjezdy z oblíbených zastávek" title="Odjezdy z oblíbených zastávek">★</button><button id="bShow" aria-pressed="false" aria-label="Panel s hledáním a odjezdy" title="Zobrazit nebo schovat panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></div>
  </main>
@@ -754,19 +751,19 @@ async function offDialog(){if($('#offdlg'))return;const d=document.createElement
  offSizes().then(z=>{$('#osJ').textContent=fmtMB(z.jr);$('#osM').textContent=fmtMB(z.map);$('#osA').textContent=fmtMB(z.app);$('#osT').textContent=fmtMB(z.all)});
  try{const e=await navigator.storage.estimate();if(e&&e.quota)$('#osF').textContent='Volné místo pro aplikaci: '+(e.quota-e.usage>1073741824?((e.quota-e.usage)/1073741824).toFixed(1).replace('.',',')+' GB':fmtMB(e.quota-e.usage))}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
- if(o==='later'){store.set('mhdzl-offask',Date.now());$('#offdlg').remove();toast('Nabídnu znovu za týden. Stáhnout jde i klepnutím na štítek u nadpisu.')}
+ if(o==='later'){store.set('mhdzl-offask',Date.now());$('#offdlg').remove();}
  else if(o==='dl'){const bar=$('#offdlg .opr');bar.hidden=false;b.disabled=true;b.textContent='Stahuji…';
-  try{await offDownload(p=>bar.firstChild.style.width=Math.round(p*100)+'%');store.set('mhdzl-offask',Date.now());$('#offdlg').remove();toast('Hotovo, aplikace funguje i bez internetu.')}
-  catch(err){b.disabled=false;b.textContent='Zkusit znovu';toast('Stažení se nepovedlo, zkontrolujte připojení.')}}
+  try{await offDownload(p=>bar.firstChild.style.width=Math.round(p*100)+'%');store.set('mhdzl-offask',Date.now());$('#offdlg').remove();}
+  catch(err){b.disabled=false;b.textContent='Zkusit znovu';}}
  else if(o==='pop'){const d=$('#offpop');if(d&&!d.hidden)d.hidden=true;else offPopShow()}
  else if(o==='popx')$('#offpop').hidden=true;
  else if(o==='golive'){$('#offpop').hidden=true;$('#live').click()}
  else if(o==='dlg'){const d=$('#offpop');if(d)d.hidden=true;offDialog()}
- else if(o==='upd'){b.disabled=true;b.textContent='Stahuji…';try{await offDownload();toast('Data aktualizována.');setTimeout(()=>location.reload(),900)}catch(err){b.disabled=false;b.textContent='Aktualizovat';toast('Bez připojení, aktualizace se nepovedla.')}}});
+ else if(o==='upd'){b.disabled=true;b.textContent='Stahuji…';try{await offDownload();setTimeout(()=>location.reload(),900)}catch(err){b.disabled=false;b.textContent='Aktualizovat';}}});
 document.addEventListener('pointerdown',e=>{const d=$('#offpop');if(d&&!d.hidden&&!e.target.closest('#offpop,#live,.boff2'))d.hidden=true},true);
 $('#live').addEventListener('click',e=>{const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))ae.blur(); // Hledat: klávesnice by okénko odsunula mimo obrazovku
- if(OV&&offMode()&&e.isTrusted){const d=$('#offpop');if(d&&!d.hidden)d.hidden=true;else offPopShow();return}if(offForced){offForced=false;store.set('mhdzl-forceoff',false);toast('Živá data zapnuta.');loadRT().then(tick)}
- else{offForced=true;store.set('mhdzl-forceoff',true);RT.ok=false;renderLive();tick();toast(offOK?'Offline: nic se nestahuje, časy podle jízdního řádu.':'Offline režim. Data pro offline zatím nejsou stažená.');if(!offOK)offDialog()}});
+ if(OV&&offMode()&&e.isTrusted){const d=$('#offpop');if(d&&!d.hidden)d.hidden=true;else offPopShow();return}if(offForced){offForced=false;store.set('mhdzl-forceoff',false);loadRT().then(tick)}
+ else{offForced=true;store.set('mhdzl-forceoff',true);RT.ok=false;renderLive();tick();if(!offOK)offDialog()}});
 addEventListener('online',()=>{netFail=false;renderLive();if(!offForced)loadRT().then(tick)});
 addEventListener('offline',()=>{RT.ok=false;renderLive();tick()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -826,7 +823,7 @@ let theme=localStorage.getItem('mhdzl-theme')||'auto';
 function applyTheme(){const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;
  const b=$('#theme');if(b){b.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${THEMES[theme][1]}</svg>`;b.title='Vzhled: '+THEMES[theme][0]+' (klepnutím změníte)';b.setAttribute('aria-label',b.title)}
  if(typeof D!=='undefined'&&D)render()}
-$('#theme').addEventListener('click',()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];localStorage.setItem('mhdzl-theme',theme);applyTheme();toast('Vzhled: '+THEMES[theme][0])});
+$('#theme').addEventListener('click',()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];localStorage.setItem('mhdzl-theme',theme);applyTheme();});
 applyTheme();
 new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
@@ -1745,7 +1742,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='filt'){const l=+i,ls=top.lines||[];top.lines=i===''?[]:ls.includes(l)?ls.filter(x=>x!==l):[...ls,l].sort((a,b)=>a-b);showAll=false;mapLine=null;
   if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
  else if(a==='fav'){const on=!favs.includes(top.i);favs=on?[...favs,top.i]:favs.filter(x=>x!==top.i);store.set('mhdzl-favs2',favs);
-  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();drawVehicles();if(on&&top.pl!=null)toast('Uloženo i se směrem '+plLabel(top.pl))}
+  if(on&&top.pl!=null)favPl[top.i]=top.pl;else delete favPl[top.i];store.set('mhdzl-favpl',favPl);if(on&&top.lines&&top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines);applyFilter();render();drawVehicles();}
  else if(a==='pl'){top.pl=i===''?null:+i;top.dd=null;if(favs.includes(top.i)){if(top.pl==null)delete favPl[top.i];else favPl[top.i]=top.pl;store.set('mhdzl-favpl',favPl);renderMini()}render();applyFilter();drawVehicles()}
 });
 // hledání je v liště nahoře; psaní odkudkoli vrátí panel na úvodní obrazovku s výsledky
@@ -1841,7 +1838,7 @@ document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
  if(b.dataset.pop==='line'){const r=+b.dataset.r;setMapLine(lineFilter()===r?null:r);return}
- if(b.dataset.pop==='fav'){const i=+b.dataset.i,on=!favs.includes(i);favs=on?[...favs,i]:favs.filter(x=>x!==i);store.set('mhdzl-favs2',favs);applyFilter();drawVehicles();popRefresh();toast(on?'Uloženo mezi oblíbené':'Odebráno z oblíbených');return}
+ if(b.dataset.pop==='fav'){const i=+b.dataset.i,on=!favs.includes(i);favs=on?[...favs,i]:favs.filter(x=>x!==i);store.set('mhdzl-favs2',favs);applyFilter();drawVehicles();popRefresh();return}
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
@@ -1874,13 +1871,13 @@ function gotPos(la,lo,fly){
  stack[0].geoErr='';showMe(la,lo);
  const moved=!nearC||Math.hypot((nearC[0]-la)*111,(nearC[1]-lo)*72.6)>.4;
  if(!near||moved){const first=!near;near=computeNear(la,lo);nearC=[la,lo];store.set('mhdzl-nearc',nearC);stack[0].near=near;
-  if(!first&&filt==='near')toast('Jste jinde, zastávky v okolí jsem aktualizoval.');}
+  }
  applyFilter();render();renderMini();drawVehicles();
  if(fly)setFilter(filt==='near'?'near':filt);
  return true;
 }
 function locate(asNear,then){
- if(!('geolocation' in navigator)){toast('Tento prohlížeč polohu nepodporuje.');return}
+ if(!('geolocation' in navigator)){return}
  stack[0].geoErr='Zjišťuji polohu…';render();
  const ok=p=>{
   if(gotPos(p.coords.latitude,p.coords.longitude,false)){
@@ -1892,7 +1889,7 @@ function locate(asNear,then){
   stack[0].geoErr=e&&e.code===1
    ?(ios?'Poloha je zakázaná. V Nastavení → Soukromí a zabezpečení → Polohové služby → Weby Safari zvolte „Při používání aplikace“'+(app?'. Pokud to nepomůže, odeberte ikonu z plochy a přidejte ji znovu.':'.'):'Poloha je zakázaná. Povolte ji pro tuto stránku v nastavení prohlížeče.')
    :'Polohu se nepodařilo zjistit. Zkuste to znovu venku nebo se zapnutou Wi‑Fi.';
-  toast(stack[0].geoErr);if(filt==='near'){filt='all';store.set('mhdzl-filter','all')}applyFilter();render()};
+  if(filt==='near'){filt='all';store.set('mhdzl-filter','all')}applyFilter();render()};
  // přesná poloha; když nepřijde včas, zkusí se méně přesná (uvnitř budov)
  navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)return fail(e);navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:15000,maximumAge:300000})},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
@@ -1902,9 +1899,8 @@ function silentPos(){if(!('geolocation' in navigator))return;navigator.geolocati
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!store.get('mhdzl-geook',0))return;if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}silentPos()});
 function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;watchId=navigator.geolocation.watchPosition(p=>gotPos(p.coords.latitude,p.coords.longitude,false),()=>{},{enableHighAccuracy:false,maximumAge:60000})}
 // nečekaná chyba se ukáže na obrazovce, ať se dá nahlásit
-addEventListener('error',e=>{try{toast('Chyba: '+(e.message||'neznámá')+(e.lineno?' (ř. '+e.lineno+')':''))}catch(_){}});
-addEventListener('unhandledrejection',e=>{try{toast('Chyba: '+(e.reason&&e.reason.message||e.reason))}catch(_){}});
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(4000,t.length*70))}
+addEventListener('error',e=>{try{}catch(_){}});
+addEventListener('unhandledrejection',e=>{try{}catch(_){}});
 function hideAsk(){$('#ask').hidden=true}
 async function smartAsk(){
  // nabídne zastávky v okolí: když je poloha povolená rovnou, jinak jednou s dotazem
@@ -1919,7 +1915,7 @@ function showAsk(t){$('#askT').textContent=t;$('#ask').hidden=false}
 $('#askY').addEventListener('click',()=>{store.set('mhdzl-asked',Date.now());hideAsk();locate(true)});
 $('#askN').addEventListener('click',()=>{store.set('mhdzl-asked',Date.now());hideAsk()});
 $('#bMore').addEventListener('click',()=>{const f=$('.fab'),o=f.classList.toggle('ext');$('#bMore').textContent=o?'✕':'⋯';$('#bMore').setAttribute('aria-expanded',o);fitFab()});
-document.querySelectorAll('#filt button').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;if(f==='fav'&&!favs.length){toast('Zatím nemáte oblíbené zastávky. Přidejte je hvězdičkou v detailu zastávky.');return}setFilter(f)}));
+document.querySelectorAll('#filt button').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;if(f==='fav'&&!favs.length){return}setFilter(f)}));
 const DN=['ne','po','út','st','čt','pá','so'];
 function whenLabel(){if(!when)return 'teď';const d=when.d,t=new Date(),tm=new Date(t);tm.setDate(t.getDate()+1);
  const day=ymd(d)===ymd(t)?'dnes':ymd(d)===ymd(tm)?'zítra':DN[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.';return day+' od '+hm(when.m)}
@@ -2124,7 +2120,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]'
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
- map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
+ map.on('dragstart',()=>{if(follow){follow=null;}});
  const LOCKH=['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
  function mapLock(on){LOCKH.forEach(h=>map[h]&&(on?map[h].disable():map[h].enable()));$('#map').classList.toggle('locked',on);document.body.classList.toggle('poplock',on)}
  // otevřené okénko: ovládací lišta a tlačítka mapy nereagují (Petr), zavírá se křížkem nebo klepnutím na mapu
