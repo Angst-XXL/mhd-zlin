@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218163154">
+<meta name="build" content="20261218165546">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -108,9 +108,12 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .lines .b{min-width:44px;height:36px;font-size:17px}
 .vi{position:relative}
 
-.vi.selv::before{content:"";position:absolute;left:var(--ax,50%);top:var(--ay,55%);width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
-@keyframes vpulse{0%{box-shadow:0 0 0 0 #00a05a88}100%{box-shadow:0 0 0 14px #00a05a00}}
-@media(prefers-reduced-motion:reduce){.vi.selv::before{animation:none}}
+.vi.selv::before{content:"";position:absolute;left:var(--ax,50%);top:var(--ay,55%);width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#00a05a33;border:3px solid #00a05a;box-sizing:border-box;z-index:-1;pointer-events:none}
+/* pulzování jen přes transform a průhlednost: běží mimo hlavní vlákno (dřív animovaný stín překresloval stránku 60× za sekundu) */
+.vi.selv::after{content:"";position:absolute;left:var(--ax,50%);top:var(--ay,55%);width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;border:4px solid #00a05a88;box-sizing:border-box;z-index:-1;pointer-events:none;animation:vpulse 1.6s ease-out infinite}
+@keyframes vpulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.38);opacity:0}}
+.tl li.cur .dot i::after,.tl .dot b::after,.vbt b::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #00a05a66;box-sizing:border-box;pointer-events:none;animation:pulse 1.6s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.vi.selv::after,.tl li.cur .dot i::after,.tl .dot b::after,.vbt b::after{animation:none;display:none}}
 #ltip{position:fixed;z-index:1000;max-width:300px;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 6px 24px #0004;padding:10px 12px;font-size:14px;line-height:1.35;pointer-events:none}
 #ltip[hidden]{display:none}#ltip .lt-h{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:4px}#ltip .lt-r{color:var(--mute)}#ltip .lt-s{margin-top:6px;font-weight:700;color:var(--mute)}#ltip .lt-s.on{color:#00a05a}#ltip .lt-s.est{color:var(--ink)}#ltip .lt-e{font-weight:400;color:var(--mute)}
 .lines button.off .b{opacity:.28;filter:grayscale(.6)}.lines button.est .b{outline:2px dashed var(--mute);outline-offset:2px}
@@ -148,11 +151,11 @@ i.rlx{font-style:normal}
 .tl li{grid-template-columns:54px 22px minmax(0,1fr) auto}
 .tl li.cur{background:#00a05a1f;border-radius:10px}
 .tl li.cur>button{font-weight:800}
-.tl li.cur .dot i{width:16px;height:16px;background:#00a05a;border-color:var(--bg);box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 2px #00a05a,0 0 0 2px #00a05a66}100%{box-shadow:0 0 0 2px #00a05a,0 0 0 10px #00a05a00}}
+.tl li.cur .dot i{width:16px;height:16px;background:#00a05a;border-color:var(--bg);box-shadow:0 0 0 2px #00a05a}
+@keyframes pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
 /* vůz mezi zastávkami: zelená tečka na čáře nad příští zastávkou podle ujeté vzdálenosti */
 .tl li.cur.mv .dot i{width:12px;height:12px;background:var(--bg);border:3px solid var(--c);box-shadow:none;animation:none}
-.tl .dot b{transition:top 1s linear;position:absolute;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite;z-index:1}
+.tl .dot b{transition:top 1s linear;position:absolute;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;z-index:1}
 @media(prefers-reduced-motion:reduce){.tl li.cur .dot i,.tl .dot b{animation:none}}
 .vp{background:#00a05a;color:#fff;display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:800;white-space:nowrap;margin-right:6px}
 .vp.jr{background:#6b7280}.vp.ic{padding:4px;border-radius:50%;margin-right:4px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.vp.ic svg{width:15px;height:15px;display:block}.tl li.jrrow{background:light-dark(#eceef1,#23272d);border-radius:10px}.jrp{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:8px;border:1.5px dashed light-dark(#6b7178,#a3a9b0);color:var(--mute);font-size:11.5px;font-weight:800;white-space:nowrap}.vp small{font-size:10px;opacity:.8}.vps{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
@@ -234,7 +237,7 @@ i.rlx{font-style:normal}
 .vbl>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.vbl>span.m{-webkit-line-clamp:4}.vbl>span.e{display:block;hyphens:none;-webkit-hyphens:none;letter-spacing:-.1px}#view>.vband{margin:6px auto 14px}.vbl .e{font-size:10px;font-style:italic;opacity:.85}.vbt s{position:absolute;top:7px;height:4px;background:var(--c);border-radius:2px}
 .vbt i{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--c);box-sizing:border-box}
 .vbt i.m{top:1px;width:16px;height:16px;margin-left:-8px}
-.vbt b{transition:left 1s linear;position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite}
+.vbt b{transition:left 1s linear;position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a}
 .vbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:5px;font-size:12px;line-height:1.25;text-align:center;color:var(--mute);font-weight:600}
 .vbl .m{color:var(--ink);font-weight:800;font-size:13.5px}.vbl small{display:block;margin-top:2px;color:#00a05a;font-weight:800;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.vbt b{animation:none}}
@@ -822,6 +825,9 @@ function baseStyle(){
 // jediné plátno pro podklad i síť linek, s malým okrajem: na velkém monitoru s vysokým rozlišením měla dvě plátna s okrajem 30 %
 // dohromady přes 60 Mpx a prohlížeč je překresloval a kopíroval při každém kliknutí (Petr 18. 12.: pomalá odezva na počítači);
 // dvojnásobné rozlišení plátna jen u displejů s hustotou od 1,75 (telefony), monitor se škálováním 125–150 % kreslí podklad v 1×
+// značky (zastávky, popisky, vozy) posouvat 2D transformací: translate3d dělal z každé z několika set značek samostatnou vrstvu
+// a prohlížeč je při každém snímku (pulzující vybraný vůz, posun mapy) všechny přepočítával
+L.Marker.prototype._setPos=function(t){const tf=`translate(${t.x}px,${t.y}px)`;if(this._icon){this._icon._leaflet_pos=t;this._icon.style.transform=tf}if(this._shadow){this._shadow._leaflet_pos=t;this._shadow.style.transform=tf}this._zIndex=t.y+this.options.zIndexOffset;this._resetZIndex()};
 let RND=null;L.Browser.retina=devicePixelRatio>=1.75;const rnd0=()=>RND||(RND=L.canvas({padding:.15}));
 function drawBase(B){
  const rnd=rnd0(),st=baseStyle();
@@ -1009,7 +1015,7 @@ const lblIcon=(i,side)=>{const tf={r:'translate(10px,-50%)',l:'translate(calc(-1
  return L.divIcon({className:'',html:`<div class="lbl" style="transform:${tf}">${esc(stName(i))}</div>`,iconSize:[0,0]})};
 const lblMeasure=document.createElement('canvas').getContext('2d');
 function placeLabels(cand){
- lblMeasure.font='700 12px Archivo,sans-serif';
+ lblMeasure.font='700 12px Archivo,sans-serif';const keep=new Set();
  const boxes=[],sz=map.getSize(),hit=(a,me)=>boxes.some(b=>b.o!==me&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
  // tečky zastávek jsou překážky
  // u V okolí je překážkou celý štítek s minutami (vede od zastávky doprava)
@@ -1025,8 +1031,9 @@ function placeLabels(cand){
   const side=Object.keys(opts).find(k=>!hit(opts[k],i));if(!side)continue;
   boxes.push(opts[side]);const m=stopMarkers[i];
   if(m._side!==side){m._lbl.setIcon(lblIcon(i,side));m._side=side}
-  labelLayer.addLayer(m._lbl);
+  keep.add(m._lbl);if(!labelLayer.hasLayer(m._lbl))labelLayer.addLayer(m._lbl);
  }
+ labelLayer.eachLayer(l=>{if(!keep.has(l))labelLayer.removeLayer(l)});
 }
 // při velkém přiblížení se zastávka s více nástupišti rozdělí na tečky jednotlivých nástupišť
 let platLayer=null;const platMarkers={};
@@ -1035,23 +1042,25 @@ function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.
  if(HOVER){m.bindTooltip(()=>tipHTML(si,o.p),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
  return platMarkers[o.p]=m}
 function applyFilter(){
- const z=map.getZoom(),cand=[],split=z>=15;labelLayer.clearLayers();
- if(!platLayer)platLayer=L.layerGroup().addTo(map);platLayer.clearLayers();
+ // při každém posunu mapy (i sekundové sledování vozu) se mění jen to, co se opravdu změnilo – ikony, vrstvy a popisky se nevytvářejí znovu (Petr 18. 12.: rychlost na PC)
+ const z=map.getZoom(),cand=[],split=z>=15,big=BIGZ(),plNew=new Set();
+ if(!platLayer)platLayer=L.layerGroup().addTo(map);
  const K=stopKinds();
  stopMarkers.forEach((m,i)=>{if(!m)return;const on=inFilter(i),sel=i===selStop,k=K.get(i),hl=k==='gold'||k==='star'||k==='walk';
-  m.setIcon(kindIcon(i,k));
+  const ks=k+(k==='gold'||k==='walk'?'|'+(WG?walkMin(i):'-')+'|'+big:'');if(m._ks!==ks){m.setIcon(kindIcon(i,k));m._ks=ks;m._op=null}
   // vozy jsou vždy nad zastávkami (uživatel: vozy se všemi informacemi jsou důležitější)
-  m.setZIndexOffset(sel?400:hl?300:on?100:0);
+  const zo=sel?400:hl?300:on?100:0;if(m._zo!==zo){m.setZIndexOffset(zo);m._zo=zo}
   // náhled odjezdů po najetí myší u všech zastávek
   const tip=HOVER;
   if(tip&&!m.getTooltip()){m.bindTooltip(()=>tipHTML(i),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
   if(!tip&&m.getTooltip())m.unbindTooltip();
   if(z>=16||(hl&&z>=14))cand.push(i);
   const sp=split&&(k==='dot'||sel)?stPlats(i):[];
-  if(sp.length>1){m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
-   sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?400:100);platLayer.addLayer(pm)})}
-  else{m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
+  if(sp.length>1){m._op=0;m.setOpacity(0);m.getElement()&&(m.getElement().style.pointerEvents='none');const t=stack.at(-1),sp1=sel&&t.v==='stop'&&t.i===i?t.pl:undefined;
+   sp.forEach(o=>{const pm=platMarker(i,o),ps=sel&&(sp1==null||sp1===o.p);if(pm._ps!==ps){pm.setIcon(ps?dot(true):dot(false));pm.setZIndexOffset(ps?400:100);pm._ps=ps}plNew.add(pm);if(!platLayer.hasLayer(pm))platLayer.addLayer(pm)})}
+  else if(m._op!==1){m._op=1;m.setOpacity(1);m.getElement()&&(m.getElement().style.pointerEvents='')}
  });
+ platLayer.eachLayer(pm=>{if(!plNew.has(pm))platLayer.removeLayer(pm)});
  placeLabels(cand);
  labelLayer.addTo(map);
  document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filt));
@@ -1399,7 +1408,9 @@ function startFollow(key){follow=key;followHold=Date.now()+1300;selVeh=null;mark
   // spoj ještě nevyjel a vůz není na mapě: střed na výchozí zastávce; až se vůz objeví, sledování ho převezme samo
   const pl=D.plats[P(D.trips[+key.split(':')[0]])[0][0]];followHold=Date.now()+900;centerFree(m?m.getLatLng():L.latLng(pl[1],pl[2]),Math.max(map.getZoom(),16))},320)}
 let followHold=0; // během přiblížení (flyTo) sekundové posuny mapy počkají
-function followTick(){if(!follow||Date.now()<followHold)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(m)centerFree(m.getLatLng(),undefined,'lin')}
+function followTick(){if(!follow||Date.now()<followHold)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(!m)return;
+ // vůz se od minula neposunul o víc než 2 px: mapu nehýbat (prázdný posun by každou sekundu překresloval celou mapu)
+ const ll=m.getLatLng(),c=map.project(ll).subtract(freeCenter().subtract(map.getSize().divideBy(2))),d=c.distanceTo(map.project(map.getCenter()));if(d<2)return;centerFree(ll,undefined,'lin')}
 function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
   if(m._on!==on){m._on=on;m.setZIndexOffset(on?9000:5000)}}}
