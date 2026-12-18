@@ -1,0 +1,44 @@
+# MHD Zlín – předávací shrnutí (stav 18. 12. 2026, 20:30)
+
+**Jediná platná verze kódu je v tomto repozitáři na GitHubu (Angst-XXL/mhd-zlin, větev `main`).** Kopie jinde (např. projektové soubory) jsou neplatné a mohou být zastaralé.
+
+**K čemu to je:** webová aplikace (PWA, jde přidat na plochu iPhonu) s mapou zastávek a vozů DSZO (trolejbusy i autobusy, Zlín + Otrokovice, 37 linek) a s odjezdy včetně živého zpoždění. Inspirace aplikací Catch. Používá se hlavně na iPhonu, dál na PC s Windows a MacBooku.
+
+**Živý web:** https://angst-xxl.github.io/mhd-zlin/ – GitHub Pages z větve `main` (kořen) repa **Angst-XXL/mhd-zlin**. Poslední nasazená verze: PR #49 (8c073d0). Žádné otevřené PR.
+
+## Pravidla uživatele (platí vždy)
+- **Nikdy nenasazovat** (merge do `main`) bez výslovného souhlasu – vždy se zeptat. Náhled = jen náhled na větvi `claude/…`, s variantami `?xx=a|b|c`, a čekat na volbu.
+- Každá změna platí **pro trolejbusy i autobusy** a **pro mobil i PC** – nepřipomínat, rovnou tak dělat.
+- S uživatelem si **tykat**, psát česky. Náhledy = každá varianta vlastní obrázek s velkým nadpisem (DNES / A / B).
+- Žádné toasty (krátké zprávy), žádné animace přes `box-shadow`, vozy nikdy bokem mimo silnici, uživatel nikdy neběží (jen chůze 90 m/min + 2,5 min).
+
+## Důležité soubory
+- `index.html` – celá aplikace (HTML+CSS+JS, ruční dekodér GTFS-RT). Před commitem spustit `scripts/stamp.sh` (nová verze → stránka se sama obnoví).
+- `sw.js` – offline (síť napřed, záloha v cache). `tt.json` – jízdní řády, `walk.json` – pěší síť, `base.json` – mapový podklad (Overture), `w/` – data pro iPhone widgety.
+- `scripts/build_idzk.py`, `build_widget.py`, `walk.py`; `.github/workflows/update-timetable.yml` denně 4:30 UTC přegeneruje `tt.json` a `w/`.
+- Mimo repo (projektové soubory Claude): `base_fetch.py`, `base.py` (generování podkladu), `navrhy/` a `nahledy/` (obrázky variant). Tamní `index.html` je starší – vždy pracovat z repa.
+- Podrobná historie rozhodnutí je v paměti projektu Claude (`mhd-zlin-data.md`).
+
+## Data
+IDZK Data Hub (datahub.idzk.cz, CC BY 4.0, KOVED): GTFS denně, GTFS-RT polohy/zpoždění každých 20 s. DSZO = `route_id` s prefixem `mhd_zlin_otrokovice_`.
+
+## Platná rozhodnutí (výběr, dnešní PR 30–49)
+- **Ovládání:** lišta záložek Hledat · Oblíbené · V okolí · Linky · Tabule (mobil dole, PC svislá vlevo). Okénko zastávky (Uložit / Detail zastávky ›) zamyká mapu a lištu, na PC klik sbalí panel (#30), řádky spojů v okénku klikatelné (#31).
+- **Jen živé vozy, bez simulace jízdy (#38):** na mapě jen vozy s GPS ≤ 10 min, poloha starší než 2 min bledne s oranžovým štítkem, plynulý 1s přejezd na novou polohu. Spoj bez polohy = jen „Podle JŘ“.
+- **Konečná / točna (#39):** bez zpoždění a stáří; točna „odjezd v HH:MM“ (po čase „čeká N min“), konečná „další spoj“.
+- **Panel spoje, varianta A (#40, #43–45):** pevná hlavička, roluje jen seznam (první a konečná připnuté), mobil max 52 %. Zelený řádek = další zastávka, šedý řádek se štítkem „Podle JŘ“ = kde má vůz být podle JŘ; seznam se po nové GPS vrátí k vozu.
+- **Zrychlení PC (#46–48):** jedno sdílené plátno, retina jen od DPR 1,75, pulzování jen transform/opacity, filtr zastávek jen změny.
+- **Sjednocená tlačítka (#49):** jedno tlačítko Uložit (hvězdička, uložená = zlatý rámeček), v detailu na mobilu jen hvězdička; kulaté křížky 32 px, tlačítka 38 px, rohy 12 px.
+- Dřív: offline info v okénku u štítku (#33), číslo linky vlevo v seznamech (#34), zpoždění = červený štítek ⏳, minuty a časy podle JŘ, stihnu/nestihnu jen do 10 min pěšky.
+
+## Rozdělané / otevřené
+- Mapové podklady (Mapbox / Mapy.cz) – náhledy v `navrhy/podklady-*.png`, uživatel zatím nerozhodl.
+- Mrtvý kód variant B/C Tabule (`tb-b`, `TB==='c'`) lze smazat (jen s náhledem a souhlasem).
+- `README.md` v repu je zastaralý (popisuje starý panel a filtry).
+
+## Známé chyby a omezení
+- IDZK RT chybí zhruba u poloviny vozů (např. celá linka 8) → jen „Podle JŘ“. GPS je stará 40–60 s, mění se ~1× za 30 s. Po dojetí vůz z dat zmizí.
+- Vůz čekající na výchozí hlásí staré zpoždění (ošetřeno v `delayAt`).
+- Pages občas nezveřejní commit → nový stamp + push.
+- iOS: widgety otevírají Safari, ne aplikaci z plochy; aplikace z plochy hlásí polohu „prompt“ i po povolení (obejito).
+- Ze session nejde otevřít github.io → testovat lokálně Playwrightem (`timezoneId: 'Europe/Prague'`, safe area přes sed na 34 px).
