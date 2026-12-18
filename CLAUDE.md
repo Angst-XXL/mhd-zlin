@@ -33,7 +33,6 @@ IDZK Data Hub (datahub.idzk.cz, CC BY 4.0, KOVED): GTFS denně, GTFS-RT polohy/z
 
 ## Rozdělané / otevřené
 - Mapové podklady (Mapbox / Mapy.cz) – náhledy v `navrhy/podklady-*.png`, uživatel zatím nerozhodl.
-- Mrtvý kód variant B/C Tabule (`tb-b`, `TB==='c'`) lze smazat (jen s náhledem a souhlasem).
 - `README.md` v repu je zastaralý (popisuje starý panel a filtry).
 
 ## Známé chyby a omezení
