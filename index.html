@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218172234">
+<meta name="build" content="20261218181312">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -123,8 +123,6 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;height:38px;font-weight:600;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.star{margin-left:auto;border:0;background:var(--card);border-radius:12px;height:44px;padding:0 14px;font-weight:700;font-size:14px;flex:none}
-.star[aria-pressed=true]{background:var(--red);color:#fff}
 .hd{display:flex;align-items:flex-start;gap:12px}
 .tl{list-style:none;margin:6px 0 0;padding:0}
 .tl li{display:grid;grid-template-columns:54px 22px minmax(0,1fr);align-items:center;min-height:40px}
@@ -266,7 +264,7 @@ i.rlx{font-style:normal}
 .lf{max-width:calc(100% - 92px);box-sizing:border-box}#lfT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf.open #lfT{white-space:normal}.park{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:light-dark(#f2f3f5,#1c1f24);display:flex;flex-direction:column;gap:4px;font-size:15px}.park .b{min-width:28px;height:22px;font-size:12px}.park .pk{border:0;background:none;padding:4px 0 0;font:inherit;font-weight:700;color:#e30613;text-align:left;cursor:pointer}
 .lf .b{min-width:30px;height:24px;font-size:13px}.lf .x{color:var(--mute);flex:none;padding:2px 2px 2px 6px}
 .pbr{display:flex;gap:8px}.pbr .pbtn{flex:1}
-.pact{display:flex;gap:8px;margin-top:10px}.pdd{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;height:38px;padding:0 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.pdd:last-child{flex:1}.pdd svg{flex:none}.pdd .ps{font-size:17px;line-height:1;color:#e0a000;margin-right:2px}.pdd.pfav.on{border-color:#f5b400;background:color-mix(in srgb,#f5b400 16%,var(--bg))}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
+.pact{display:flex;gap:8px;margin-top:10px}.pdd{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;height:38px;padding:0 12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.pact .pdd:last-child{flex:1}.pdd svg{flex:none}.pdd .sti{width:18px;height:18px;flex:none;margin-right:2px}.pdd.pfav:not(.on) .sti{color:#c99000}.pdd.pfav.on{border-color:#f5b400;background:color-mix(in srgb,#f5b400 16%,var(--bg))}.pbtn.sec{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
 .pbtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
 #panel.mini #view{visibility:hidden}
 @media(max-width:899px){#panel.gone{transform:translateY(calc(100% + 20px));box-shadow:none}}
@@ -477,7 +475,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 
 /* menší nadpis zastávky/spoje a seznam zastávek spoje (přání uživatele 17. 12.) */
 .title{font-size:20px;line-height:1.2;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>div:has(>.title){flex:1;min-width:0}.hd .sub{overflow-wrap:anywhere}
-@media(max-width:899px){[data-pv] #view .hd{padding-right:40px}[data-pv] .hd .star .stt{display:none}[data-pv] .hd .star{min-width:44px;padding-left:0;padding-right:0;font-size:20px}}
+@media(max-width:899px){[data-pv] #view .hd{padding-right:40px}}
 .tl li{min-height:33px;font-size:15px}.tl li button{padding:5px 0}.tl .tm{font-size:14px}.tl .dot i{width:10px;height:10px;border-width:2.5px}
 
 /* horní filtry zrušeny – štítek „Jen …“ / „Oblíbené zastávky“ na jejich místě */
@@ -541,6 +539,26 @@ body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#s
 .offpop .ob2 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .boff2{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:10px;padding:4px 10px;font:inherit;font-size:13px;font-weight:700;margin-right:10px;cursor:pointer;white-space:nowrap}
 .b.bph{background:none;visibility:hidden}
+
+/* === sjednocená tlačítka (18. 12.) === */
+.sti{width:18px;height:18px;display:inline-block;vertical-align:-3px;flex:none}
+.hd>.pfav{margin-left:auto;flex:none;align-self:flex-start;margin-top:2px}
+.bk2 .bst .sti,.bk2 .bst svg{width:19px;height:19px;display:block}.bk2 .bst.bn{color:var(--ink)}
+.ctit .sti{width:20px;height:20px}
+/* tlačítka s obrysem (Uložit, Detail, Směr ▾, Linky ▾): jedna výška */
+.pdd,.frow3 .dd,.mini .mdd{height:38px}
+.iseg{border-radius:12px}.iseg button{height:32px;border-radius:9px}
+/* plná tlačítka a pole: jeden poloměr rohů */
+.pbtn,.wgo,.wbtn,header.top #q,.offdlg .obt button{border-radius:12px}.offdlg .obt button{height:44px}
+/* zavírací křížky: všude stejné kulaté tlačítko */
+.tpop a.leaflet-popup-close-button,.mini .mx,.offpop .ox{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:400 20px/1 system-ui,sans-serif;text-decoration:none}
+.tpop a.leaflet-popup-close-button{top:8px;right:8px}.tpop a.leaflet-popup-close-button span{line-height:1}
+.tpop:has(.sband) a.leaflet-popup-close-button{top:4px;right:6px}
+.tpop:has(.sband:not(.fav)) a.leaflet-popup-close-button{color:#fff;background:#fff3}
+/* zaměření klávesnicí / pole hledání: zelený rámeček místo červeného (červená = chyba/zpoždění) */
+:focus-visible{outline-color:#00a05a}.brand .home:focus-visible{outline-color:#00a05a}
+/* detail zastávky na mobilu: stejné tlačítko Uložit, jen hvězdička (volba Petra 18. 12., B) – celý název zastávky zůstane vidět */
+@media(max-width:899px){.hd>.pfav{width:38px;padding:0}.hd>.pfav span{display:none}.hd>.pfav .sti{margin:0;width:20px;height:20px}}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hgT"><path d="M7.5 4h9v1.7c0 1.6-1.1 3-4.5 6-3.4-3-4.5-4.4-4.5-6z"/></clipPath><clipPath id="hgB"><path d="M7.5 20v-1.7c0-1.6 1.1-3 4.5-6 3.4 3 4.5 4.4 4.5 6V20z"/></clipPath></defs></svg>
@@ -863,6 +881,11 @@ const TOUCH=!matchMedia('(hover:hover)').matches;
 const sicon=(cls,px)=>L.divIcon({className:TOUCH?'hitw':'',html:`<div class="${cls}"></div>`,iconSize:TOUCH?[40,40]:[px,px]});
 const dot=(sel)=>sicon('stopm'+(sel?' sel':''),sel?20:10);
 // V okolí / Oblíbené jen zvýrazňují: vybrané větší, ostatní menší a tlumené, ale dál klikatelné (na počítači větší plocha pro myš)
+// sjednocené ikony (18. 12.): jedna hvězdička všude – plná zlatá = oblíbená, obrys = uložit
+const STAR_ON='<svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const STAR_OFF='<svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+// jedno tlačítko Uložit/Oblíbená pro okénko zastávky i detail zastávky (mobil i PC)
+const favBtn=(on,attr)=>`<button class="pdd pfav${on?' on':''}" ${attr} aria-pressed="${on}" aria-label="${on?'Odebrat z oblíbených':'Uložit mezi oblíbené'}">${on?STAR_ON:STAR_OFF}<span>${on?'Oblíbená':'Uložit'}</span></button>`;
 const STAR='<svg class="stfav" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4 1.3-7.1L1.8 9.2l7.1-.9z" fill="#ffb800" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const WALK='<path d="M13 4.5a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0zM9.6 8.2l-2.4 1.3-1 3.1 1.3.4.8-2.4 1-.5-1.1 5.3-2.4 3.4 1.2.9 2.7-3.7.6-2.3 1.8 1.8v4.6h1.5v-5.3l-2-2.1.6-2.7.7 1.4 2.6 1.4.7-1.3-2.2-1.2-1.2-2.4c-.4-.7-1.1-1-1.9-.9z" fill="#fff"/>';
 // ---------- pěší vzdálenost po ulicích a chodnících ----------
@@ -1484,7 +1507,7 @@ function backFrom(){const pr=stack.at(-2)||{v:'home'};
  if(pr.v==='line')return [badge(pr.i).replace('class="b','class="b bk'),'linka '+D.routes[pr.i][0]];
  if(pr.v==='stop')return ['<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>','zastávka '+stName(pr.i)];
  if(pr.v==='trip')return ['<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3" fill="currentColor"/><rect x="7" y="5.5" width="10" height="5" rx="1" fill="var(--card)"/><circle cx="8.5" cy="14.5" r="1.3" fill="var(--card)"/><circle cx="15.5" cy="14.5" r="1.3" fill="var(--card)"/><path d="M7 18v2.5M17 18v2.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>','spoj'];
- return ['<span class="bst">★</span>','Oblíbené a okolí']}
+ return ['<span class="bst">'+STAR_ON+'</span>','Oblíbené a okolí']}
 const backBtn=()=>{const [ic,t]=backFrom();return `<button class="bk2" data-a="back" aria-label="Zpět na ${esc(t)}" title="Zpět na ${esc(t)}">${CHEV}${ic}</button>`};
 // hledání žije JEN v záložce Hledat (Petr 17. 12.): jinde se rozepsaný text nikdy neukáže
 const sq=()=>tab==='search'?(stack[0].q||'').trim():'';
@@ -1502,7 +1525,7 @@ function homeView(){
   return rc.length?`<section class="hsec rec"><h2 class="sh"><span>Naposledy hledané</span><button class="recclr" data-a="recclr">Smazat</button></h2>${rc.map(i=>stopRow(i,0,null,'rec')).join('')}</section>`:`<p class="empty chint">Napište název zastávky${MOB()?'':' do pole nahoře'}. Výsledky se ukážou tady.</p>`}
  return ` ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok||offMode()?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
- <section class="hsec"><h2 class="sh"><span>★ Oblíbené</span></h2>${favsByPos().map(([i,km])=>stopRow(i,1,km,'fav')).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
+ <section class="hsec"><h2 class="sh"><span>${STAR_ON} Oblíbené</span></h2>${favsByPos().map(([i,km])=>stopRow(i,1,km,'fav')).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
  ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?stack[0].near.slice(0,6).map(i=>stopRow(i,0,0,'near')).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
@@ -1518,7 +1541,7 @@ function stopView(top){
  const deps0=time?departures(i,refMin(),9999,ls,pf):[],deps=visDeps(deps0),gs=time?[]:groups(i,ls,pf),mo=top.more||(top.more={});
  const rn=reachNote(i,time?deps0:departures(i,refMin(),40,ls,pf).filter(d=>d.t<=refMin()+60));
  const row=(d,inner)=>`<button class="row${inner?' grp':''}" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">`;
- return `<div class="hd">${backBtn()}<div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div><button class="star" data-a="fav" aria-pressed="${fav}">${fav?'★<span class="stt"> Oblíbená</span>':'☆<span class="stt"> Uložit</span>'}</button></div>
+ return `<div class="hd">${backBtn()}<div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div>${favBtn(fav,'data-a="fav"')}</div>
  ${stopFilters(sp,pf,lines,soon,ls,time,top)}
  ${rn}${!time?(gs.map(g=>lineGroup(g,row,mo)).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>'):(timeList(deps,row,mo)||'<p class="empty">Dnes už odtud nic nejede.</p>')}`;
 }
@@ -1783,7 +1806,7 @@ function lineVehicles(ri){
  const row=([i,sh],live)=>{const p=P(D.trips[i])[0],k=Math.max(0,vehStop(i,sh));return {i,sh,live,dl:sh===0?delayAt(i,k):null,nx:stName(stOf(p[Math.min(k,p.length-1)]))}};
  const rows=[...o.live.map(t=>row(t,1)),...o.jr.map(t=>row(t,0))],L=o.live.length,J=o.jr.length;
  const cnt=!rows.length?'':!RT.ok?` · ${vozu(J)} <small class="hest">podle JŘ</small>`:J?` · ${L?vozu(L)+' + ':''}${J} podle JŘ`:' · '+vozu(L);
- const dlTxt=r=>!r.live&&RT.ok?'<span class="dl">podle JŘ · bez polohy</span>':r.dl==null?'<span class="dl">podle JŘ</span>':Math.round(r.dl)>=1?`<span class="tdl2">+${Math.round(r.dl)} min</span>`:Math.round(r.dl)<=-1?`<span class="dl early">${Math.round(r.dl)} min</span>`:'<span class="dl ok">včas</span>';
+ const dlTxt=r=>!r.live&&RT.ok?'<span class="dl">podle JŘ · bez polohy</span>':r.dl==null?'<span class="dl">podle JŘ</span>':Math.abs(Math.round(r.dl))>=1?dlTag(r.dl,1):'<span class="dl ok">včas</span>';
  return `<h2>Na trase teď${cnt}</h2>${rows.length?rows.map(r=>`<button class="row" data-a="trip" data-i="${r.i}" data-s="${r.sh}" data-k="-1">${badge(ri)}<span class="t"><span class="n">→ ${esc(dest(r.i))}</span><span class="s">další zastávka ${esc(r.nx)}</span></span>${dlTxt(r)}</button>`).join(''):`<p class="empty">Linka teď nejede${next?`, nejbližší spoj vyjíždí v ${hm(next.t)} směr ${esc(dest(next.i))}`:' a dnes už nepojede'}.</p>`}`;
 }
 function lineView(top){
@@ -1910,7 +1933,7 @@ function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 // ---------- okénka po klepnutí (dotykové displeje) ----------
 let pop=null;
 // okénko zastávky (volba Petra 17. 12., A): vždy podle obsahu, panel záložek se zavře, místo „Všechny odjezdy“ tlačítka ve stylu aplikace
-const popAct=(i,pl)=>`<div class="pact"><button class="pdd pfav${favs.includes(i)?' on':''}" data-pop="fav" data-i="${i}" aria-pressed="${favs.includes(i)}"><span class="ps">${favs.includes(i)?'★':'☆'}</span>${favs.includes(i)?'Oblíbená':'Uložit'}</button><button class="pdd" data-pop="stop" data-i="${i}"${pl!=null?` data-pl="${pl}"`:''}>Detail zastávky<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>`;
+const popAct=(i,pl)=>`<div class="pact">${favBtn(favs.includes(i),`data-pop="fav" data-i="${i}"`)}<button class="pdd" data-pop="stop" data-i="${i}"${pl!=null?` data-pl="${pl}"`:''}>Detail zastávky<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>`;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
 function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
 function openPop(ll,fn,btn,si){
@@ -2123,7 +2146,7 @@ if(PV){
  render=function(){_render();pvRender();if(MOB()&&sheetH>0){const t=pvTarget(sheetH);if(Math.abs(t-sheetH)>.005)_ss(t)}};
  const _go=go;go=function(v){const pf=!MOB()&&document.body.classList.contains('pfav');if(pf){$('#map').appendChild($('#mini'));document.body.classList.remove('pfav');miniOn=false;store.set('mhdzl-mini',false);renderMini()}_go(v);if(pf){stack.at(-1).fm=1;render();tabState()}};
  const _bf=backFrom;
- backFrom=function(){const t=stack.at(-1);if(t.fm)return ['<span class="bst">★</span>','Odjezdy z oblíbených'];if(PV==='c'&&stack.length<=2&&tab&&tab!=='fav')return [{near:'<span class="bst bn">🚶</span>',lines:'<span class="bst bn">🚎</span>',search:'<span class="bst bn">🔍</span>'}[tab]||'<span class="bst">★</span>',{near:'V okolí',lines:'Linky',search:'Hledání'}[tab]||'Oblíbené'];return _bf()};
+ backFrom=function(){const t=stack.at(-1);if(t.fm)return ['<span class="bst">'+STAR_ON+'</span>','Odjezdy z oblíbených'];if(PV==='c'&&stack.length<=2&&tab&&tab!=='fav')return [{near:'<span class="bst bn">'+WALK_I+'</span>',lines:'<span class="bst bn">'+BUS_I+'</span>',search:'<span class="bst bn">'+SRCH_I+'</span>'}[tab]||'<span class="bst">'+STAR_ON+'</span>',{near:'V okolí',lines:'Linky',search:'Hledání'}[tab]||'Oblíbené'];return _bf()};
  // ‹★ ze spoje otevřeného z okénka: zpět do okénka a panel zmizí
  $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);
   if(!MOB()){if(t.fm){e.stopImmediatePropagation();stack.length=1;tab='fav';pcFav(true);render();syncMap(false);drawVehicles();tabState()}return}
@@ -2152,8 +2175,8 @@ function pvRender(){const top=stack.at(-1),v=$('#view');fitTitle();
  const nRows=el=>el?el.querySelectorAll('.row').length:0;
  const r0=fav?.querySelector('.row');const sumFav=r0?`${esc(r0.querySelector('.n')?.firstChild?.textContent||'')} · ${r0.querySelector('.b')?.outerHTML||''} ${esc((r0.querySelector('.min')?.textContent||'').replace(/(\d)(min)/,'$1 $2'))}`:'zatím žádné';
   if(PV==='c'){const k=MOB()?(tab&&tab!=='board'&&tab!=='-'?tab:lastTab):(tab||'fav');
-  if(!MOB())v.innerHTML=(PC==='1'?tabsHTML(k):`<h2 class="ctit">${{near:WALK_I+' V okolí <small>do 10 min pěšky</small>',lines:BUS_I+' Linky'}[k]||'<span class="st">★</span> Oblíbené'}</h2>`)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
-  else v.innerHTML=k==='fav'?`<h2 class="ctit"><span class="st">★</span> Oblíbené</h2><div class="tsec">${fav?fav.innerHTML:''}</div>`:k==='near'?`<h2 class="ctit">${WALK_I} V okolí <small>do 10 min pěšky</small></h2><div class="tsec">${near?near.innerHTML:''}</div>`:`<h2 class="ctit">${BUS_I} Linky</h2><div class="tsec">${linesH}</div>`;
+  if(!MOB())v.innerHTML=(PC==='1'?tabsHTML(k):`<h2 class="ctit">${{near:WALK_I+' V okolí <small>do 10 min pěšky</small>',lines:BUS_I+' Linky'}[k]||STAR_ON+' Oblíbené'}</h2>`)+(k==='near'?`<div class="tsec">${near?near.innerHTML:''}</div>`:k==='lines'?`<div class="tsec">${linesH}${foot?foot.outerHTML:''}</div>`:`<div class="tsec">${fav?fav.innerHTML:''}</div>`);
+  else v.innerHTML=k==='fav'?`<h2 class="ctit">${STAR_ON} Oblíbené</h2><div class="tsec">${fav?fav.innerHTML:''}</div>`:k==='near'?`<h2 class="ctit">${WALK_I} V okolí <small>do 10 min pěšky</small></h2><div class="tsec">${near?near.innerHTML:''}</div>`:`<h2 class="ctit">${BUS_I} Linky</h2><div class="tsec">${linesH}</div>`;
   v.querySelectorAll('.tsec > h2.sh').forEach(h=>h.remove());
   // „teď“ je jen u pole v Hledat; když je zvolený jiný čas, ukáže se tady s návratem na teď
   if(when){const t=v.querySelector('.tsec');if(t)t.insertAdjacentHTML('beforebegin',`<button class="wnote" data-a="wnow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Odjezdy ${esc(whenLabel())}<u>Zpět na teď</u></button>`)}}
