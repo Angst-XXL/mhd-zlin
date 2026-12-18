@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218150805">
+<meta name="build" content="20261218153436">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -155,7 +155,7 @@ i.rlx{font-style:normal}
 .tl .dot b{transition:top 1s linear;position:absolute;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a;animation:pulse 1.6s ease-out infinite;z-index:1}
 @media(prefers-reduced-motion:reduce){.tl li.cur .dot i,.tl .dot b{animation:none}}
 .vp{background:#00a05a;color:#fff;display:inline-flex;align-items:center;gap:3px;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:800;white-space:nowrap;margin-right:6px}
-.vp.jr{background:#6b7280}.vp.ic{padding:4px;border-radius:50%;margin-right:4px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.vp.ic svg{width:15px;height:15px;display:block}.jrp{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:8px;border:1.5px dashed light-dark(#6b7178,#a3a9b0);color:var(--mute);font-size:11.5px;font-weight:800;white-space:nowrap}.vp small{font-size:10px;opacity:.8}.vps{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.vp.jr{background:#6b7280}.vp.ic{padding:4px;border-radius:50%;margin-right:4px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.vp.ic svg{width:15px;height:15px;display:block}.tl li.jrrow{background:light-dark(#eceef1,#23272d);border-radius:10px}.jrp{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:8px;border:1.5px dashed light-dark(#6b7178,#a3a9b0);color:var(--mute);font-size:11.5px;font-weight:800;white-space:nowrap}.vp small{font-size:10px;opacity:.8}.vps{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .tl li button.vpb{padding:2px 0;cursor:pointer}
 .veh{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:13px;color:#fff;font:800 12px/1 Archivo,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .veh.tr{border-radius:6px}
@@ -1606,7 +1606,7 @@ function tripView(top){
  top._cur=fut||!liveV(i,top.s)?-1:vehStop(i,top.s);top._jk=fut?-1:jrStop(i,top.s);const w=fut?null:vehPos(i,top.s);top._mv=w&&w.stop<0&&top._cur>0?Math.min(1,Math.max(0,w.f-(top._cur-1))):null;
  const cur=top._cur;
  const row=k=>{const pl=p[k],t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0),past=cur>=0?k<cur:e<now-0.5;
-  return `<li class="${past?'past':''}${k===cur?' cur':''}${k===cur&&top._mv!=null?' mv':''}${k===top.k?' here':''}" data-k="${k}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0&&cur>=0&&k>=cur&&cur<n-1?`<small class="${dl>0?'late':'early'}" title="Odhad: jízdní řád + poslední hlášené zpoždění">≈${hm(e)}</small>`:''}</span><span class="dot"><i></i>${k===cur&&top._mv!=null?`<b style="top:calc(50% - ${Math.round((1-top._mv)*40)}px)"></b>`:''}</span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v,i,top.s):''}${k===top._jk&&k!==cur?jrPill(i,top.s,cur):''}</li>`};
+  return `<li class="${past?'past':''}${k===cur?' cur':''}${k===cur&&top._mv!=null?' mv':''}${k===top.k?' here':''}${JV==='a'&&k===top._jk&&k!==cur?' jrrow':''}" data-k="${k}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0&&cur>=0&&k>=cur&&cur<n-1?`<small class="${dl>0?'late':'early'}" title="Odhad: jízdní řád + poslední hlášené zpoždění">≈${hm(e)}</small>`:''}</span><span class="dot"><i></i>${k===cur&&top._mv!=null?`<b style="top:calc(50% - ${Math.round((1-top._mv)*40)}px)"></b>`:''}</span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===top._jk&&k!==cur?jrPill(i,top.s,cur):''}</li>`};
  // kde vůz je (bez živé polohy podle času): první nadcházející zastávka
  let at=cur;if(at<0){at=0;while(at<n-1){const t=tTime(tr,at)+top.s,dl=!fut&&top.s===0?delayAt(i,at):null;if(t+(dl||0)>=now-0.5)break;at++}}
  const lp=Math.max(0,at-1); // poslední projetá
@@ -1712,7 +1712,9 @@ const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" d
 // zastávka, ke které vůz podle jízdního řádu (bez zpoždění) právě jede nebo na ní stojí; -1 = podle JŘ ještě nevyjel / už dojel
 function jrStop(i,sh){const tr=D.trips[i],n=P(tr)[0].length,t0=tr[3]+sh,now=nowMin();if(now<t0||now>t0+(tr[n+2]||0))return -1;const f=schedFrac(tr,n,t0,now),k=Math.round(f);return Math.abs(f-k)<.04?k:Math.min(n-1,Math.ceil(f))}
 // štítek „Podle JŘ“: tady by vůz měl být podle jízdního řádu (vůz má zpoždění, jede napřed, nebo neposílá polohu)
-const jrPill=(i,sh,cur)=>`<span class="jrp" title="Tady by vůz měl být podle jízdního řádu">${cur>=0?(cur<jrStop(i,sh)?'Podle JŘ už tady':'Podle JŘ teprve tady'):'Podle JŘ tady'}</span>`;
+// volba Petra (A): řádek podle JŘ šedě podbarvený + štítek
+const JV='a';
+const jrPill=(i,sh,cur)=>`<span class="jrp" title="Tady by vůz měl být podle jízdního řádu (vůz sám ukazuje zelená tečka)">Podle JŘ</span>`;
 // linky, které mají teď na trase aspoň jeden vůz
 // náhled linky po najetí myší v seznamu linek
 function lineTip(ri){const r=D.routes[ri];let st='';
