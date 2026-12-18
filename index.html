@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218001734">
+<meta name="build" content="20261218002551">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1786,10 +1786,12 @@ function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPadding
 function openPop(ll,fn,btn,si){
  // okénko zastávky má vždy velikost podle obsahu: vysunutý panel záložek se zavře (Petr 17. 12.)
  if(MOB()&&sheetH>0){stack.length=1;tab=null;mapLine=null;render();setSheet(0);tabState()}
+ // PC: rozbalený panel vedle lišty se taky sbalí, jinak klik na záložku hýbe mapou pod okénkem (Petr 18. 12.)
+ let pcShut=false;if(!MOB()&&!$('#app').classList.contains('noside')){stack.length=1;mapLine=null;pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();pcShut=true}
  selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,closeOnClick:false,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);h=h.replace('</h3>',`</h3><div class="pfresh">${freshTxt()}</div>`);return `<div class="${lf!=null?'lfon':''}">${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
- pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);popPlace();
+ pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);popPlace();if(pcShut)setTimeout(()=>{if(pop.isOpen())popPlace()},60);
  // pojistka: když mapa zrovna dojíždí animaci, umístění se zopakuje
  setTimeout(()=>{if(pop.isOpen())popPlace()},450);
 }
