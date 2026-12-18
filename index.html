@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218140131">
+<meta name="build" content="20261218141839">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1827,13 +1827,18 @@ function fitFab(){const f=$('.fab');if(!f)return;const bs=[...f.querySelectorAll
  const ptop=sheetH>0?innerHeight*(1-sheetH):innerHeight,lim=ptop-10;
  for(const id of ['bOut','bIn','bVeh','theme','bMore','bFav','bMe']){if(f.getBoundingClientRect().bottom<=lim)break;$('#'+id).classList.add('fh')}}
 addEventListener('resize',fitFab);
-function setSheet(f){const p=$('#panel'),gone=f<=0;
+function setSheet(f){const p=$('#panel'),gone=f<=0,h0=sheetH;
  if(!gone)sheetH=Math.min(maxSheet(),Math.max(.05,f));else sheetH=0;
  const px=gone?0:Math.round(sheetH*innerHeight);
  p.classList.toggle('gone',gone);document.body.classList.toggle('sheetgone',gone);$('#bShow')?.setAttribute('aria-pressed',!gone);
  if(!gone)p.style.setProperty('--h',px+'px');document.documentElement.style.setProperty('--sh',px+'px');
  // obsah pod hledáním schovat jen, když se do panelu nevejde (malá poloha bez hledání)
- p.classList.toggle('mini',!gone&&tab!=='search'&&!sq()&&px<=topBottom()-p.getBoundingClientRect().top+Math.max(6,safe().b)+16);fitFab()}
+ p.classList.toggle('mini',!gone&&tab!=='search'&&!sq()&&px<=topBottom()-p.getBoundingClientRect().top+Math.max(6,safe().b)+16);fitFab()
+ // panel se zmenšil / zavřel: mapa dřív mohla pod panelem sahat za okraj podkladu → po odkrytí by tam zůstal prázdný pruh (Petr 18. 12.)
+ if(sheetH<h0&&map&&MOB()){clearTimeout(keepT);keepT=setTimeout(keepIn,300)}}
+let keepT=0;
+function keepIn(){if(!map||!MOB())return;updMB();const c0=map.getCenter(),z0=map.getZoom(),[c,z]=inData(c0,z0);
+ if(z!==z0||map.project(c,z0).distanceTo(map.project(c0,z0))>1)map.flyTo(c,z,{duration:.4})}
 function sheetSmall(){if(innerWidth<900)setSheet(sheetSnaps()[0])}
 {
  const p=$('#panel');let y0=null,h0,moved,src;
