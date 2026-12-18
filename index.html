@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218160200">
+<meta name="build" content="20261218163114">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -819,8 +819,12 @@ function baseStyle(){
  wp:{fillColor:css('--water'),fillOpacity:1,stroke:false},wl:{color:css('--water'),weight:5},ws:{color:css('--water'),weight:1.5},
  rail:{color:css('--rail'),weight:1.5,dashArray:'4 3'},r3:{color:css('--road'),weight:2},r2:{color:css('--road2'),weight:4},r1:{color:css('--road1'),weight:6}};
 }
+// jediné plátno pro podklad i síť linek, s malým okrajem: na velkém monitoru s vysokým rozlišením měla dvě plátna s okrajem 30 %
+// dohromady přes 60 Mpx a prohlížeč je překresloval a kopíroval při každém kliknutí (Petr 18. 12.: pomalá odezva na počítači);
+// dvojnásobné rozlišení plátna jen u displejů s hustotou od 1,75 (telefony), monitor se škálováním 125–150 % kreslí podklad v 1×
+let RND=null;L.Browser.retina=devicePixelRatio>=1.75;const rnd0=()=>RND||(RND=L.canvas({padding:.15}));
 function drawBase(B){
- const rnd=L.canvas({padding:.3}),st=baseStyle();
+ const rnd=rnd0(),st=baseStyle();
  for(const k of ['forest','park','res','ind','wp','ws','wl','rail','r3','r2','r1']){
   if(!B[k])continue;
   const poly=['forest','park','res','ind','wp'].includes(k);
@@ -845,7 +849,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
 
 const shapeLL=si=>D.shapes[si].map(p=>[p[0],p[1]]);
 function drawLines(){
- const rnd=L.canvas({padding:.3});lineLayer=L.layerGroup().addTo(map);
+ const rnd=rnd0();lineLayer=L.layerGroup().addTo(map);
  D.shapes.forEach((s,i)=>L.polyline(shapeLL(i),{color:css('--net'),weight:3,opacity:.5,renderer:rnd,interactive:false}).addTo(lineLayer));
 }
 // na dotykovém displeji má tečka neviditelnou větší plochu, aby se do ní dalo trefit prstem
