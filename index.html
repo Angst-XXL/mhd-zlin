@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218003604">
+<meta name="build" content="20261218003853">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2038,7 +2038,7 @@ function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
  if(on){if(!inP)$('#panel').insertBefore(mi,$('#view'));document.body.classList.add('pfav');mi.style.transform='';if(!miniOn)_smRaw(true);else renderMini()}
  else{if(inP)$('#map').appendChild(mi);document.body.classList.remove('pfav');if(miniOn){_closeMini();drawVehicles()}}}
 function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),cur=tab||'fav';
-  if(!shut&&cur===k&&k!=='search'&&stack.length===1){pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
+  if(!shut&&cur===k&&stack.length===1){if(k==='search')document.activeElement?.blur();pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
   if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);tabState();return}
  const same=tab===k;
  if(same){closeAll();return}
