@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218153436">
+<meta name="build" content="20261218154157">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -132,7 +132,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tl li:first-child .dot::before{top:50%}.tl li:last-child .dot::before{bottom:50%}
 /* panel spoje: hlavička (zpět, linka, osa, poloha) stojí, roluje jen seznam zastávek mezi první a konečnou */
 #view:has(> .tscroll){overflow:hidden;display:flex;flex-direction:column}#view:has(> .tscroll)>*{flex:none}
-#view>.tl.tscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;-webkit-mask:linear-gradient(#000 calc(100% - 14px),#0000)}
+#view>.tl.tscroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}#view>.tl.tscroll.ovf{-webkit-mask:linear-gradient(#000 calc(100% - 14px),#0000)}
 #view>.tl.tpin{margin:0}#view>.tl.tst{margin-top:6px}
 .tl.tst li:last-child .dot::before,.tl.tscroll li:last-child .dot::before{bottom:0}.tl.tscroll li:first-child .dot::before,.tl.tend li:first-child .dot::before{top:0}
 .tl.tend li:first-child .dot::before{bottom:50%}
@@ -1455,7 +1455,8 @@ function render(){
  // seznam drží poslední projetou nahoře, dokud ho člověk sám neposune; s každou novou polohou z GPS se vrátí k vozu (přání Petra)
  const gv=top.v==='trip'&&!top.w?liveV(top.i,top.s):null,gnew=!!gv&&gv.ts!==top._gts;if(gv)top._gts=gv.ts;
  const ts=v.querySelector('.tscroll');if(ts){const li=ts.querySelector(`li[data-k="${top._lp}"]`),y=li?li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop:0;
-  if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2&&!gnew){ts.scrollTop=tsc}else if(top._tsi&&gnew&&tsc!=null){ts.scrollTop=tsc;ts.scrollTo({top:y,behavior:'smooth'});top._tsA=y}else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}}
+  if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2&&!gnew){ts.scrollTop=tsc}else if(top._tsi&&gnew&&tsc!=null){ts.scrollTop=tsc;ts.scrollTo({top:y,behavior:'smooth'});top._tsA=y}else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}
+  ts.classList.toggle('ovf',ts.scrollHeight>ts.clientHeight+1)} // konečná hned pod seznamem; dole připnutá jen, když se seznam nevejde
  $('#clock').textContent=hm(nowMin());
 }
 // rozbalovací řádek pro pozdější odjezdy (stejně jako sbalené projeté zastávky v trase)
@@ -2080,7 +2081,8 @@ function pvTarget(f){const top=stack.at(-1);
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
- if(top.v==='trip')return .52; // panel spoje: hlavička stojí, roluje jen seznam
+ // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
+ if(top.v==='trip'){const ts=$('#view .tscroll'),ov=ts?Math.max(0,ts.scrollHeight-ts.clientHeight):0;return Math.min(.52,Math.max(.2,needH()+ov/innerHeight))}
  const cap=top.v==='line'?.44:.6;return Math.min(cap,Math.max(.2,needH()))}
 if(PV){
  const _ss=setSheet;
