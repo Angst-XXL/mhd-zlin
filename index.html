@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218010147">
+<meta name="build" content="20261218010851">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -182,7 +182,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .askb{display:flex;gap:8px;margin-left:auto}
 .ask button{height:40px;border-radius:10px;border:0;padding:0 14px;font-weight:700;background:var(--card)}
 .ask #askY{background:var(--red);color:#fff}
-.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:700;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90%}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:4000;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:90%}
 @media(max-width:899px){.toast{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}}
 .tip .in{color:var(--mute);font-weight:600;font-size:13px}.tip .in.now{color:var(--ink);font-weight:800}.tip .in.now.rt{color:#0a7d4a}
 .rs{position:absolute;top:0;bottom:0;right:0;width:10px;cursor:col-resize;z-index:5;touch-action:none}
@@ -1904,7 +1904,9 @@ function startWatch(){if(watchId!=null||!('geolocation' in navigator))return;wat
 // nečekaná chyba se ukáže na obrazovce, ať se dá nahlásit
 addEventListener('error',e=>{try{toast('Chyba: '+(e.message||'neznámá')+(e.lineno?' (ř. '+e.lineno+')':''))}catch(_){}});
 addEventListener('unhandledrejection',e=>{try{toast('Chyba: '+(e.reason&&e.reason.message||e.reason))}catch(_){}});
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(4000,t.length*70))}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;
+ // mobil s otevřeným Hledat: zpráva pod kartou hledání, ne za ní (Petr 18. 12.)
+ if(innerWidth<900&&document.body.classList.contains('csearch')){const r=$('#panel').getBoundingClientRect(),m=$('#map').getBoundingClientRect();e.style.top=(r.bottom-m.top+10)+'px'}else e.style.top='';clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,Math.max(4000,t.length*70))}
 function hideAsk(){$('#ask').hidden=true}
 async function smartAsk(){
  // nabídne zastávky v okolí: když je poloha povolená rovnou, jinak jednou s dotazem
