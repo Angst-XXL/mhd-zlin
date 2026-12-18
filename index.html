@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218163114">
+<meta name="build" content="20261218163154">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1459,7 +1459,7 @@ function render(){
  // seznam drží poslední projetou nahoře, dokud ho člověk sám neposune; s každou novou polohou z GPS se vrátí k vozu (přání Petra)
  const gv=top.v==='trip'&&!top.w?liveV(top.i,top.s):null,gnew=!!gv&&gv.ts!==top._gts;if(gv)top._gts=gv.ts;
  const ts=v.querySelector('.tscroll');if(ts){const li=ts.querySelector(`li[data-k="${top._lp}"]`),y=li?li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop:0;
-  if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2&&!gnew){ts.scrollTop=tsc}else if(top._tsi&&gnew&&tsc!=null){ts.scrollTop=tsc;ts.scrollTo({top:y,behavior:'smooth'});top._tsA=y}else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}
+  if(top._tsi&&gnew)tsGo(top,ts);else if(top._tsGo&&Date.now()<top._tsGo.until)ts.scrollTop=tsY(top,ts);else if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2){ts.scrollTop=tsc}else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}
   ts.classList.toggle('ovf',ts.scrollHeight>ts.clientHeight+1)} // konečná hned pod seznamem; dole připnutá jen, když se seznam nevejde
  $('#clock').textContent=hm(nowMin());
 }
@@ -1704,13 +1704,20 @@ function bandData(i,sh){const w=vehPos(i,sh);if(!w||!w.live)return null;const lv
  return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt">${hasO?`<s class="${a>1?'gap':''}" style="left:9.26%;right:72.22%"></s><i class="e" style="left:9.26%"></i>`:''}${hasT?`<s class="${b<n-2?'gap':''}" style="left:72.22%;right:9.26%"></s><i class="e" style="left:90.74%"></i>`:''}<s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?'<i style="left:27.78%"></i>':''}<i class="m" style="left:50%"></i>${b<n?'<i style="left:72.22%"></i>':''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl"><span class="e">${hasO?nm(0):''}</span><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span><span class="e">${hasT?nm(n-1):''}</span></div>${rl}</div>`}}
 // každou sekundu: zelená tečka na osách zastávek (bublina vozu, hlavička trasy) a v seznamu zastávek plynule popojede;
 // když vůz dojede k další zastávce, osa se překreslí
+// cíl rolování seznamu zastávek: poslední projetá zastávka nahoře (je-li připnutá první zastávka, pak úplně nahoru)
+function tsY(top,ts){const li=ts.querySelector(`li[data-k="${top._lp}"]`)||(top._lp>0?ts.querySelector('li.cur'):null);if(!li)return 0;return Math.max(0,Math.min(ts.scrollHeight-ts.clientHeight,li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop))}
+function tsGo(top,ts){const y=tsY(top,ts);ts.scrollTop=y;top._tsA=y;top._tsGo={until:Date.now()+6000}}
+// nové sáhnutí do seznamu zruší čekající návrat k vozu
+['touchstart','wheel','mousedown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.tscroll')){const t=stack.at(-1);if(t)t._tsGo=null}},{passive:true,capture:true}));
 function bandTick(){
  for(const el of document.querySelectorAll('.vband[data-i]')){const d=bandData(+el.dataset.i,+el.dataset.s);if(!d){el.remove();continue}
   if(d.sig!==el.dataset.sig)el.outerHTML=d.html;else{const b=el.querySelector('.vbt b');if(b)b.style.left=d.x.toFixed(1)+'%'}}
  const top=stack.at(-1);if(top.v!=='trip'||top.w||document.activeElement?.id==='q')return;
  const cur=liveV(top.i,top.s)?vehStop(top.i,top.s):-1,w=vehPos(top.i,top.s),mv=w&&w.stop<0&&cur>0?Math.min(1,Math.max(0,w.f-(cur-1))):null;
  if(cur!==top._cur||jrStop(top.i,top.s)!==top._jk||(mv==null)!==(top._mv==null)){render();return}
- {const gv=liveV(top.i,top.s);if(gv&&gv.ts!==top._gts){top._gts=gv.ts;const ts=document.querySelector('#view .tscroll'),li=ts&&ts.querySelector(`li[data-k="${top._lp}"]`);if(li){const y=li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop;if(Math.abs(ts.scrollTop-y)>2){ts.scrollTo({top:y,behavior:'smooth'})}top._tsA=y}}}
+ {const gv=liveV(top.i,top.s),ts=document.querySelector('#view .tscroll');if(gv&&gv.ts!==top._gts){top._gts=gv.ts;if(ts)tsGo(top,ts)}
+  // iOS po dojetí setrvačného rolování nastavení posunu občas ignoruje: opakovat, dokud seznam u vozu opravdu není (max 6 s)
+  else if(ts&&top._tsGo){const y=tsY(top,ts);if(Date.now()>top._tsGo.until||Math.abs(ts.scrollTop-y)<=2){if(Math.abs(ts.scrollTop-y)<=2)top._tsA=ts.scrollTop;top._tsGo=null}else ts.scrollTop=y}}
  const b=document.querySelector('#view .tl li.mv .dot b');if(b&&mv!=null){top._mv=mv;b.style.top=`calc(50% - ${Math.round((1-mv)*40)}px)`}}
 // u zastávky, kde vůz podle GPS je: jen malé tlačítko „ukázat na mapě“ (typ vozu i zpoždění už jsou v záhlaví)
 const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" data-s="${sh}" data-st="${stOf(P(D.trips[i])[0][Math.max(0,vehStop(i,sh))])}" title="Ukázat vůz na mapě" aria-label="Ukázat vůz na mapě"><span class="vp ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span></button>`;
