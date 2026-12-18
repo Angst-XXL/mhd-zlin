@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261217234524">
+<meta name="build" content="20261218000640">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -233,7 +233,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop .leaflet-popup-content-wrapper{position:relative;border-radius:16px;box-shadow:0 6px 24px #0004;background:var(--bg);color:var(--ink)}
 .tpop .leaflet-popup-tip{background:var(--bg)}
 .tpop .leaflet-popup-content{margin:14px 16px;font:inherit;font-size:15px;line-height:1.4}
-.tpop h3{margin:0 64px 2px 0;font-size:17px;line-height:1.2;font-weight:800}
+.tpop h3{margin:0 34px 2px 0;font-size:17px;line-height:1.2;font-weight:800}
 .tpop .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
 .tpop .b{min-width:30px;height:24px;font-size:13px}
 .tpop .r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
@@ -244,7 +244,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tpop .h{font-size:13px;color:var(--mute);margin-top:6px}
 .tpop .vline{font-size:15px;font-weight:700;margin:4px 0}
 .tpop a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;top:6px;right:6px;color:var(--mute)}
-.tpop .pfresh{position:absolute;top:14px;right:42px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;pointer-events:none}
+.tpop .pfresh{display:block;margin:0 0 2px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
 .tpop .b[data-r]{cursor:pointer}.tpop .lfon .b[data-r]:not([data-on]){opacity:.35}
 .lf{position:absolute;left:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:600;display:flex;align-items:center;gap:8px;border:0;background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 2px 8px #0003;padding:6px 10px;font:inherit;font-weight:700;font-size:15px}
 .lf{max-width:calc(100% - 92px);box-sizing:border-box}#lfT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lf.open #lfT{white-space:normal}.park{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:light-dark(#f2f3f5,#1c1f24);display:flex;flex-direction:column;gap:4px;font-size:15px}.park .b{min-width:28px;height:22px;font-size:12px}.park .pk{border:0;background:none;padding:4px 0 0;font:inherit;font-weight:700;color:#e30613;text-align:left;cursor:pointer}
@@ -270,7 +270,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .leaflet-tooltip-pane{z-index:700}
 .leaflet-tooltip.tip{z-index:700}
 .sband{display:flex;align-items:center;gap:8px;margin:-12px -14px 8px;padding:8px 14px;border-radius:14px 14px 0 0;background:#1a1a1a;color:#fff;font:800 13px/1 system-ui,sans-serif}.sband.fav{background:#ffb800;color:#1a1a1a}.sband{flex-wrap:wrap;row-gap:5px}.sband>span{white-space:nowrap}.sband .st{font-size:15px}.sband i{font-style:normal;opacity:.5}.sband .wk{display:inline-flex;align-items:center;gap:3px}.sband svg{width:14px;height:14px}
-.tpop .leaflet-popup-content:has(.sband){margin:0;padding:0 16px 14px}.tpop .sband{margin:0 -16px 10px;padding:11px 40px 11px 16px;border-radius:16px 16px 0 0}.tpop:has(.sband:not(.fav)) .leaflet-popup-close-button{color:#fff}.tpop:has(.sband) .pfresh{top:50px;right:16px}
+.tpop .leaflet-popup-content:has(.sband){margin:0;padding:0 16px 14px}.tpop .sband{margin:0 -16px 10px;padding:11px 40px 11px 16px;border-radius:16px 16px 0 0}.tpop:has(.sband:not(.fav)) .leaflet-popup-close-button{color:#fff}
 .tip h3{margin:0 0 2px;font-size:17px;line-height:1.2;font-weight:800}
 .tip .bl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
 .tip .b{min-width:30px;height:24px;font-size:13px}
@@ -935,7 +935,7 @@ function drawStops(){
  stopLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup();
  D.stations.forEach((s,i)=>{
   if(!byStop[i].length)return;
-  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>HOVER?openStop(i):openPop([s[1],s[2]],()=>tipHTML(i),()=>popAct(i)));
+  const m=L.marker([s[1],s[2]],{icon:dot(false),keyboard:false}).on('click',()=>{m.closeTooltip();openPop([s[1],s[2]],()=>tipHTML(i),()=>popAct(i),i)});
   m.addTo(stopLayer);stopMarkers[i]=m;
   m._lbl=L.marker([s[1],s[2]],{icon:lblIcon(i,'r'),interactive:TOUCH,keyboard:false});m._side='r';if(TOUCH)m._lbl.on('click',()=>m.fire('click'));
  });
@@ -944,10 +944,13 @@ function drawStops(){
 // volná viditelná část mapy (souřadnice mapy): bez nadpisu, filtrů, štítků, tlačítek vpravo, spodního panelu a okénka odjezdů
 function freeRect(){const mr=$('#map').getBoundingClientRect(),sz=map.getSize();let top=10,bottom=sz.y-10,left=10,right=sz.x-66;
  for(const s of ['.brand','#filt','#lf','#ask']){const e=$(s);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom-mr.top+8)}}
+ if(innerWidth<900){const tb=$('#tabs');if(tb&&tb.getClientRects().length)bottom=Math.min(bottom,tb.getBoundingClientRect().top-mr.top-8)}
  if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone'))bottom=Math.min(bottom,p.getBoundingClientRect().top-mr.top-8);const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.min(bottom,mi.getBoundingClientRect().top-mr.top-8)}
  return {top,bottom,left,right}}
 // náhled (bublina po najetí myší) se umístí tam, kde je volné místo; když se nikam celý nevejde, posune se dovnitř
 function placeTip(e){
+ // u zastávky s otevřeným okénkem se náhled neukazuje (byl by pod okénkem podruhé)
+ if(pop&&pop.isOpen()&&pop.getLatLng().equals(e.target.getLatLng())){setTimeout(()=>e.target.closeTooltip(),0);return}
  const t=e.tooltip,p=map.latLngToContainerPoint(e.target.getLatLng()),el=t.getElement(),h=el?el.offsetHeight:260,w=el?el.offsetWidth:300,F=freeRect();
  const box={top:[p.x-w/2,p.y-10-h],bottom:[p.x-w/2,p.y+10],right:[p.x+12,p.y-h/2],left:[p.x-12-w,p.y-h/2]};
  const over=([x,y])=>Math.max(0,F.left-x)+Math.max(0,x+w-F.right)+Math.max(0,F.top-y)+Math.max(0,y+h-F.bottom);
@@ -986,7 +989,7 @@ function placeLabels(cand){
 // při velkém přiblížení se zastávka s více nástupišti rozdělí na tečky jednotlivých nástupišť
 let platLayer=null;const platMarkers={};
 function platMarker(si,o){if(platMarkers[o.p])return platMarkers[o.p];const x=D.plats[o.p];
- const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>HOVER?openStop(si,o.p):openPop([x[1],x[2]],()=>tipHTML(si,o.p),()=>popAct(si,o.p)));
+ const m=L.marker([x[1],x[2]],{icon:sicon('stopm',12),keyboard:false}).on('click',()=>{m.closeTooltip();openPop([x[1],x[2]],()=>tipHTML(si,o.p),()=>popAct(si,o.p),si)});
  if(HOVER){m.bindTooltip(()=>tipHTML(si,o.p),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}
  return platMarkers[o.p]=m}
 function applyFilter(){
@@ -1779,31 +1782,33 @@ let pop=null;
 const popAct=(i,pl)=>`<div class="pact"><button class="pdd pfav${favs.includes(i)?' on':''}" data-pop="fav" data-i="${i}" aria-pressed="${favs.includes(i)}"><span class="ps">${favs.includes(i)?'★':'☆'}</span>${favs.includes(i)?'Oblíbená':'Uložit'}</button><button class="pdd" data-pop="stop" data-i="${i}"${pl!=null?` data-pl="${pl}"`:''}>Detail zastávky<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>`;
 // okénko se drží mimo nadpis, filtry, štítky „Jen …“, tlačítka vpravo, spodní panel i okénko odjezdů
 function popPad(){const F=freeRect(),sz=map.getSize();pop.options.autoPanPaddingTopLeft=L.point(F.left+2,F.top);pop.options.autoPanPaddingBottomRight=L.point(sz.x-F.right,sz.y-F.bottom)}
-function openPop(ll,fn,btn){
+function openPop(ll,fn,btn,si){
  // okénko zastávky má vždy velikost podle obsahu: vysunutý panel záložek se zavře (Petr 17. 12.)
  if(MOB()&&sheetH>0){stack.length=1;tab=null;mapLine=null;render();setSheet(0);tabState()}
  selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
- pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);return `<div class="${lf!=null?'lfon':''}"><span class="pfresh">${freshTxt()}</span>${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
- pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);popPlace();
+ pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);h=h.replace('</h3>',`</h3><div class="pfresh">${freshTxt()}</div>`);return `<div class="${lf!=null?'lfon':''}">${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
+ pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);popPlace();
  // pojistka: když mapa zrovna dojíždí animaci, umístění se zopakuje
  setTimeout(()=>{if(pop.isOpen())popPlace()},450);
 }
 // umístění okénka: nad zastávku, když se tam vejde; jinak pod ni; když ani tam, do větší části se zmenšenou výškou a posouváním uvnitř.
 // mapa se svisle neposouvá (u okraje mapy by se vracela a okénko by poskakovalo)
-function popPlace(){const el=pop.getElement();if(!el)return;const F=freeRect(),p=map.latLngToContainerPoint(pop.getLatLng());
- const c=el.querySelector('.leaflet-popup-content'),w=el.querySelector('.leaflet-popup-content-wrapper');c.style.maxHeight='';c.style.overflowY='';
- const H=w.offsetHeight,up=p.y-F.top-30,dn=F.bottom-p.y-16;let below=false,mh=null;
- if(H<=up){}else if(H<=dn)below=true;else{below=dn>up;mh=Math.max(150,below?dn:up)}
- if(mh!=null){c.style.maxHeight=(mh-28)+'px';c.style.overflowY='auto'}
- el.classList.toggle('below',below);pop._below=below;
- pop.options.offset=below?L.point(0,14+w.offsetHeight):L.point(0,7);
- popPad();pop.options.autoPan=true;pop.update();pop.options.autoPan=false}
+// okénko je vždy celé (nikdy se neroluje, Petr 18. 12.): když se nevejde, ubere se nápověda a pak odjezdy od konce
+function popFit(){const el=pop.getElement();if(!el)return;const F=freeRect(),c=el.querySelector('.leaflet-popup-content'),w=el.querySelector('.leaflet-popup-content-wrapper');
+ c.style.maxHeight='';c.style.overflowY='';const avail=F.bottom-F.top-14,rows=[...c.querySelectorAll('.r')],hint=c.querySelector(':scope > div > .h');
+ if(w.offsetHeight>avail&&hint)hint.style.display='none';
+ while(w.offsetHeight>avail&&rows.length>2)rows.pop().style.display='none'}
+// okénko nad zastávkou, vycentrované ve volné části mapy (mezi nadpisem a lištou záložek / panelem): posune se celá mapa
+function popPlace(){const el=pop.getElement();if(!el)return;
+ el.classList.remove('below');pop._below=false;pop.options.offset=L.point(0,7);pop.update();popFit();
+ const F=freeRect(),sz=map.getSize(),H=el.querySelector('.leaflet-popup-content-wrapper').offsetHeight+18,p=map.latLngToContainerPoint(pop.getLatLng());
+ const tx=MOB()?sz.x/2:(F.left+F.right)/2,ty=F.top+(F.bottom-F.top-H)/2+H;
+ const dx=p.x-tx,dy=p.y-ty;if(Math.abs(dx)>2||Math.abs(dy)>2)map.panBy([dx,dy],{animate:true,duration:.35})}
 // obnova obsahu (živá data) bez posunu mapy a bez změny místa okénka
 function popRefresh(){if(!pop||!pop.isOpen()||!pop._fn)return;const el=pop.getElement(),c=el&&el.querySelector('.leaflet-popup-content'),st=c?c.scrollTop:0;
  pop.options.autoPan=false;pop.setContent(pop._fn());
- if(pop._below){const w=el.querySelector('.leaflet-popup-content-wrapper');pop.options.offset=L.point(0,14+w.offsetHeight);pop.update()}
- if(c)c.scrollTop=st}
+ popFit();if(c)c.scrollTop=st}
 document.addEventListener('click',async e=>{
  const lb=e.target.closest('.tpop .b[data-r]');if(lb){const r=+lb.dataset.r;setMapLine(lineFilter()===r?null:r);return}
  const b=e.target.closest('[data-pop]');if(!b)return;
@@ -2092,7 +2097,7 @@ async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
  map.on('dragstart',()=>{if(follow){follow=null;toast('Sledování vozu vypnuto. Zapnete ho klepnutím na vůz.')}});
- map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen()))selVeh=null;markSel()},0));
+ map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen())){selVeh=null;const t=stack.at(-1);if(selStop>=0&&!(t.v==='stop'&&t.i===selStop))markStop(-1)}markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
  $('#bVeh').setAttribute('aria-pressed',showVeh);
