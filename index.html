@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218141839">
+<meta name="build" content="20261218142948">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -130,6 +130,17 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tl .dot{position:relative;height:100%;display:grid;place-items:center}
 .tl .dot::before{content:"";position:absolute;top:0;bottom:0;width:4px;background:var(--c)}
 .tl li:first-child .dot::before{top:50%}.tl li:last-child .dot::before{bottom:50%}
+/* panel spoje: hlavička (zpět, linka, osa, poloha) stojí, roluje jen seznam zastávek mezi první a konečnou */
+#view:has(> .tscroll){overflow:hidden;display:flex;flex-direction:column}#view:has(> .tscroll)>*{flex:none}
+#view>.tl.tscroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;-webkit-mask:linear-gradient(#000 calc(100% - 14px),#0000)}
+#view>.tl.tpin{margin:0}#view>.tl.tst{margin-top:6px}
+.tl.tst li:last-child .dot::before,.tl.tscroll li:last-child .dot::before{bottom:0}.tl.tscroll li:first-child .dot::before,.tl.tend li:first-child .dot::before{top:0}
+.tl.tend li:first-child .dot::before{bottom:50%}
+i.rlx{font-style:normal}
+/* úsporná hlavička spoje: bez „Linka N“ a „z výchozí“ (je v seznamu), kratší věta o poloze, nižší osa */
+.tfix i.rlx{display:none}.tfix .hd{gap:10px}.tfix .hd .title{font-size:19px}.tfix .hd .sub{margin-top:1px}
+.tfix .vband{margin:8px auto 0}.tfix .vbl{margin-top:3px;font-size:11.5px}.tfix .vbl>span{-webkit-line-clamp:2}.tfix .vbl>span.m{-webkit-line-clamp:3}.tfix .vbl small{margin-top:0}
+.tfix .vrep{margin:6px 0 0;padding:5px 9px}.tfix>.vrep,.tfix .vband+.vrep{margin-top:6px}
 .tl .dot i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
 .tl li.past{color:var(--mute)}.tl li.past .dot::before{opacity:.35}
 .tl li.here button{color:var(--red)}
@@ -1219,6 +1230,8 @@ function veh3d(o){const id='v3'+(++v3id),dk=!!o.dark,defs=[];
 // ikona vozu na mapě: 3D model natočený podle směru jízdy; v tmavém tématu svítí světla. Na mobilu o něco větší (prst).
 // Petr 18. 12.: na mapě jen vozy, které posílají polohu; žádná simulace jízdy – vůz stojí tam, kde naposledy hlásil GPS,
 // a u vozu se ukáže, jak stará ta poloha je a u které zastávky byla hlášena.
+const TV=(new URLSearchParams(location.search).get('tv')||'a').toLowerCase(); // náhled: a = rolování, panel 50 %, b = rolování, panel 40 %, c = zkrácený seznam bez rolování
+document.documentElement.dataset.tv=TV;
 const GV='b'; // volba: stará poloha (≥ 2 min) bledne a dostane oranžový štítek; čerstvé vozy beze změny
 const REP_MAX=600,REP_OLD=120;
 const repAge=v=>v&&v.ts&&!v.park?Math.max(0,Date.now()/1000-v.ts):null;
@@ -1240,7 +1253,7 @@ function repLine(i,v){const a=repAge(v);if(a==null)return '';
  // zpoždění posílá IDZK spolu s polohou (jedno číslo pro příští zastávku), proto patří do stejné věty
  const dl=delayAt(i,Math.min(w.k+1,P(D.trips[i])[0].length-1)),r=dl==null?null:Math.round(dl);
  const dt=r==null?'':r>=1?` · <b class="dl">zpoždění +${r} min</b>`:r<=-1?` · <b class="er">o ${-r} min dřív</b>`:' · <b class="ok">jede včas</b>';
- return `<div class="vrep${a>=REP_OLD?' old':''}">${PIN}<span>Poloha hlášena <b class="ag">${ageTxt(a)}</b> ${w.at?'u zastávky':'za zastávkou'} <b>${nm}</b>${dt}</span></div>`}
+ return `<div class="vrep${a>=REP_OLD?' old':''}">${PIN}<span><i class="rlx">Poloha hlášena </i><b class="ag">${ageTxt(a)}</b> ${w.at?'u<i class="rlx"> zastávky</i>':'za<i class="rlx"> zastávkou</i>'} <b>${nm}</b>${dt}</span></div>`}
 const dlTier=()=>{const z=map?map.getZoom():14;return z<15?0:z<16?1:2};
 // štítek vozu stojícího na konečné: barevné číslo linky dalšího spoje + čas odjezdu
 function parkTag(i,lab){const n=parkNext(i);return `<span class="pkt z${dlTier()}">${n!=null?badge(D.trips[n][0])+'<em>odj.</em>'+hm(D.trips[n][3]):'<em>další spoj ?</em>'}${lab?`<em>· vůz</em>${esc(lab)}`:''}</span>`}
@@ -1434,13 +1447,16 @@ function tipHTML(si,pf){
 
 // ---------- pohledy ----------
 function render(){
- const top=stack.at(-1),v=$('#view'),sc=v.scrollTop;
+ const top=stack.at(-1),v=$('#view'),sc=v.scrollTop,ts0=v.querySelector('.tscroll'),tsc=ts0?ts0.scrollTop:null;
  if(top.v==='home')v.innerHTML=homeView();
  else if(top.v==='stop')v.innerHTML=stopView(top);
  else if(top.v==='trip')v.innerHTML=tripView(top);
  else if(top.v==='line')v.innerHTML=lineView(top);
  else if(top.v==='favs')v.innerHTML=favsView(top);
  fitDirs();fitFrow();v.scrollTop=sc;fitPanel();
+ // seznam drží poslední projetou nahoře, dokud ho člověk sám neposune
+ const ts=v.querySelector('.tscroll');if(ts){const li=ts.querySelector(`li[data-k="${top._lp}"]`),y=li?li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop:0;
+  if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2)ts.scrollTop=tsc;else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}}
  $('#clock').textContent=hm(nowMin());
 }
 // rozbalovací řádek pro pozdější odjezdy (stejně jako sbalené projeté zastávky v trase)
@@ -1584,15 +1600,30 @@ function favsView(top){
  ${deps.map(d=>`<button class="row" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(D.trips[d.i][0])}<span class="t"><span class="n">${esc(dest(d.i))}</span><span class="s">${list.length>1&&sel==null?`<b class="fst">${esc(stName(d.st))}</b> · `:''}<b class="jr">${hm(d.t)}</b>${dlTag(d.dl)}${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</button>`).join('')||'<p class="empty">Z oblíbených zastávek teď nic nejede.</p>'}`}`;
 }
 function tripView(top){
- const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null;
- const dl0=!fut&&top.s===0&&!(v&&v.park)&&endAt(i,top.s)!==p.length-1?delayAt(i,Math.max(0,vehStop(i,top.s))):null;
- return `<div class="hd">${backBtn()}${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub">Linka ${esc(D.routes[tr[0]][0])} · odjezd <b class="jr">${hm(tr[3]+top.s)}</b> z ${esc(stName(stOf(p[0])))}${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0,1)}</p></div></div>${v&&v.park?parkInfo(i):''}${fut?'':vehBand(i,top.s)}
- ${!fut&&!v&&vehPos(i,top.s)?`<div class="vrep none">${PIN}<span>${RT.ok?'Tento vůz neposílá polohu – kde právě je, nevíme. Časy podle jízdního řádu.':'Bez živých dat – poloha vozu není známá. Časy podle jízdního řádu.'}</span></div>`:''}
- ${(()=>{top._cur=fut||!liveV(i,top.s)?-1:vehStop(i,top.s);const w=fut?null:vehPos(i,top.s);top._mv=w&&w.stop<0&&top._cur>0?Math.min(1,Math.max(0,w.f-(top._cur-1))):null;return ''})()}<ol class="tl" style="--c:${lcv(tr[0])}">${p.map((pl,k)=>{const cur=top._cur,nf=cur-1;
-  // projeté zastávky mezi první a aktuální se sbalí do jednoho řádku
-  let fold='';if(nf>=2&&k===1)fold=`<li class="fold"><span class="tm"></span><span class="dot"><i></i></span><button data-a="fold">${top.open?'▾ Sbalit projeté zastávky':`▸ ${nf} ${plur(nf,'projetá zastávka','projeté zastávky','projetých zastávek')}`}</button></li>`;
-  if(nf>=2&&!top.open&&k>=1&&k<cur)return fold;
-  const t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0);return fold+`<li class="${(cur>=0?k<cur:e<now-0.5)?'past':''}${k===cur?' cur':''}${k===cur&&top._mv!=null?' mv':''}${k===top.k?' here':''}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0&&cur>=0&&k>=cur&&cur<p.length-1?`<small class="${dl>0?'late':'early'}" title="Odhad: jízdní řád + poslední hlášené zpoždění">≈${hm(e)}</small>`:''}</span><span class="dot"><i></i>${k===cur&&top._mv!=null?`<b style="top:calc(50% - ${Math.round((1-top._mv)*40)}px)"></b>`:''}</span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v,i,top.s):''}</li>`}).join('')}</ol>`;
+ const fut=!!top.w,i=top.i,tr=D.trips[i],p=P(tr)[0],now=fut?-1e9:nowMin(),v=!fut&&RT.ok&&top.s===0?RT.vp.get(D.tids[i]):null,n=p.length;
+ const dl0=!fut&&top.s===0&&!(v&&v.park)&&endAt(i,top.s)!==n-1?delayAt(i,Math.max(0,vehStop(i,top.s))):null;
+ const head=`<div class="hd">${backBtn()}${badge(tr[0])}<div><h1 class="title">${esc(dest(i))}</h1><p class="sub"><i class="rlx">Linka ${esc(D.routes[tr[0]][0])} · </i>odjezd <b class="jr">${hm(tr[3]+top.s)}</b><i class="rlx"> z ${esc(stName(stOf(p[0])))}</i>${v&&v.label?' · vůz '+esc(v.label):''} ${dlTag(dl0,1)}</p></div></div>${v&&v.park?parkInfo(i):''}${fut?'':vehBand(i,top.s)}
+ ${!fut&&!v&&vehPos(i,top.s)?`<div class="vrep none">${PIN}<span>${RT.ok?'Tento vůz neposílá polohu – kde právě je, nevíme. Časy podle jízdního řádu.':'Bez živých dat – poloha vozu není známá. Časy podle jízdního řádu.'}</span></div>`:''}`;
+ top._cur=fut||!liveV(i,top.s)?-1:vehStop(i,top.s);const w=fut?null:vehPos(i,top.s);top._mv=w&&w.stop<0&&top._cur>0?Math.min(1,Math.max(0,w.f-(top._cur-1))):null;
+ const cur=top._cur;
+ const row=k=>{const pl=p[k],t=tTime(tr,k)+top.s,dl=!fut&&top.s===0?delayAt(i,k):null,e=t+(dl||0),past=cur>=0?k<cur:e<now-0.5;
+  return `<li class="${past?'past':''}${k===cur?' cur':''}${k===cur&&top._mv!=null?' mv':''}${k===top.k?' here':''}" data-k="${k}"><span class="tm">${hm(t)}${dl!=null&&Math.round(dl)!==0&&cur>=0&&k>=cur&&cur<n-1?`<small class="${dl>0?'late':'early'}" title="Odhad: jízdní řád + poslední hlášené zpoždění">≈${hm(e)}</small>`:''}</span><span class="dot"><i></i>${k===cur&&top._mv!=null?`<b style="top:calc(50% - ${Math.round((1-top._mv)*40)}px)"></b>`:''}</span><button data-a="stop" data-i="${stOf(pl)}">${esc(stName(stOf(pl)))}</button>${k===cur?vpill(tr[0],dl0,!!v,i,top.s):''}</li>`};
+ // kde vůz je (bez živé polohy podle času): první nadcházející zastávka
+ let at=cur;if(at<0){at=0;while(at<n-1){const t=tTime(tr,at)+top.s,dl=!fut&&top.s===0?delayAt(i,at):null;if(t+(dl||0)>=now-0.5)break;at++}}
+ const lp=Math.max(0,at-1); // poslední projetá
+ const fold=(cnt,lbl,key)=>`<li class="fold"><span class="tm"></span><span class="dot"><i></i></span><button data-a="fold" data-f="${key}">${top[key]?'▾ Sbalit':'▸ '+cnt+' '+lbl(cnt)}</button></li>`;
+ const lpast=c=>plur(c,'projetá zastávka','projeté zastávky','projetých zastávek'),lnext=c=>plur(c,'další zastávka','další zastávky','dalších zastávek');
+ const tl=(cls,ks)=>`<ol class="tl ${cls}" style="--c:${lcv(tr[0])}">${ks}</ol>`;
+ const rng=(a,b)=>{let o='';for(let k=a;k<=b;k++)o+=row(k);return o};
+ // projeté zastávky mezi první a poslední projetou se sbalí do jednoho řádku
+ const pastF=()=>{const c=lp-1;if(c<2)return rng(1,lp);return fold(c,lpast,'open')+(top.open?rng(1,lp-1):'')+row(lp)};
+ if(TV==='c'){ // bez rolování: první · projeté · poslední projetá · vůz · 2 další · ▸ další · konečná
+  if(n<=2)return `<div class="tfix">${head}</div>`+tl('',rng(0,n-1));
+  const e2=Math.min(n-2,at+2),c2=n-2-e2;
+  return `<div class="tfix">${head}</div>`+tl('tc',row(0)+(lp>=1?pastF():'')+rng(Math.max(1,lp+1),e2)+(c2>=2?fold(c2,lnext,'open2')+(top.open2?rng(e2+1,n-2):''):rng(e2+1,n-2))+row(n-1))}
+ // A / B: pevná hlavička, první a konečná připnuté, mezi nimi se roluje; na začátku je nahoře poslední projetá (projeté nad ní jsou vidět posunutím dolů)
+ if(n<=2)return `<div class="tfix">${head}</div>`+tl('',rng(0,n-1));
+ top._lp=lp;return `<div class="tfix">${head}</div>`+tl('tpin tst',row(0))+tl('tscroll',rng(1,n-2))+tl('tpin tend',row(n-1));
 }
 // ---------- kde přesně vůz je ----------
 // GPS vozu se promítne na trasu spoje; „stojí“ jen u zastávky (do 35 m) a bez pohybu mezi dvěma polohami.
@@ -1785,7 +1816,7 @@ $('#view').addEventListener('click',e=>{
  else if(a==='favf'){top.f=i===''?null:+i;render()}
  else if(a==='showmiss'){showMiss=!showMiss;render();renderMini()}
  else if(a==='more'){const m=top.more||(top.more={});m[i]=!m[i];render()}
- else if(a==='fold'){top.open=!top.open;render();if(top.open)$('#view li.cur')?.scrollIntoView({block:'center'})}
+ else if(a==='fold'){const f=b.dataset.f||'open';top[f]=!top[f];render()}
  else if(a==='veh'){const key=i+':'+b.dataset.s,m=vehMarkers[key],s=D.stations[+b.dataset.st];if(innerWidth<900&&sheetH>.6)setSheet(.52);if(top.v==='trip'&&top.i+':'+top.s===key&&m){showPanel();startFollow(key);return}flyCenter(m?m.getLatLng():L.latLng(s[1],s[2]))}
  else if(a==='filt'){const l=+i,ls=top.lines||[];top.lines=i===''?[]:ls.includes(l)?ls.filter(x=>x!==l):[...ls,l].sort((a,b)=>a-b);showAll=false;mapLine=null;
   if(top.v==='stop'&&favs.includes(top.i)){if(top.lines.length)favLines[top.i]=top.lines;else delete favLines[top.i];store.set('mhdzl-favlines',favLines)}render();drawVehicles()}
@@ -2050,6 +2081,7 @@ function pvTarget(f){const top=stack.at(-1);
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
+ if(top.v==='trip'&&TV!=='c')return TV==='b'?.44:.52;
  const cap=top.v==='line'?.44:.6;return Math.min(cap,Math.max(.2,needH()))}
 if(PV){
  const _ss=setSheet;
