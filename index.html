@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218153116">
+<meta name="build" content="20261218153436">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1712,8 +1712,8 @@ const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" d
 // zastávka, ke které vůz podle jízdního řádu (bez zpoždění) právě jede nebo na ní stojí; -1 = podle JŘ ještě nevyjel / už dojel
 function jrStop(i,sh){const tr=D.trips[i],n=P(tr)[0].length,t0=tr[3]+sh,now=nowMin();if(now<t0||now>t0+(tr[n+2]||0))return -1;const f=schedFrac(tr,n,t0,now),k=Math.round(f);return Math.abs(f-k)<.04?k:Math.min(n-1,Math.ceil(f))}
 // štítek „Podle JŘ“: tady by vůz měl být podle jízdního řádu (vůz má zpoždění, jede napřed, nebo neposílá polohu)
-// náhled: ?jv=a řádek podle JŘ šedě podbarvený + štítek, b jen štítek
-const JV=new URLSearchParams(location.search).get('jv')==='b'?'b':'a';
+// volba Petra (A): řádek podle JŘ šedě podbarvený + štítek
+const JV='a';
 const jrPill=(i,sh,cur)=>`<span class="jrp" title="Tady by vůz měl být podle jízdního řádu (vůz sám ukazuje zelená tečka)">Podle JŘ</span>`;
 // linky, které mají teď na trase aspoň jeden vůz
 // náhled linky po najetí myší v seznamu linek
