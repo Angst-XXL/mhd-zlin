@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261218154157">
+<meta name="build" content="20261218160200">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -434,7 +434,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
  [data-pv=c] .leaflet-bottom{bottom:calc(var(--sh,0px) + 58px + env(safe-area-inset-bottom,0px))}
  [data-pv=c] body:not(.csearch) header.top{display:none}
  [data-pv=c] body.cmini .leaflet-bottom{display:none}
- [data-pv=c] #view{padding-top:12px}
+ [data-pv=c] #view{padding-top:12px;padding-bottom:14px} /* panel končí nad lištou záložek, ta už spodní okraj iPhonu (safe area) má – nepřičítat ho podruhé */
  [data-pv=c] .fab #bFav,[data-pv=c] .fab #bShow{display:none!important}
  [data-pv=c] #mini{left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;min-width:0;max-height:60vh;border-radius:18px 18px 0 0;transform:none!important;box-shadow:0 -6px 24px #0003;padding:6px 14px 6px}
  [data-pv=c] #mini .mgrip{display:none}[data-pv=c] #mini .mh{cursor:auto;padding-top:6px}
@@ -2073,7 +2073,7 @@ const MOB=()=>innerWidth<900;
 let lastTab='fav',_ssRaw=null,_smRaw=null;
 // výška obsahu panelu (od horní hrany panelu po konec posledního prvku)
 function needH(){const p=$('#panel'),v=$('#view'),pt=p.getBoundingClientRect().top;const last=[...v.children].filter(e=>e.offsetParent).at(-1);
- const vb=last?last.getBoundingClientRect().bottom+v.scrollTop:v.getBoundingClientRect().top;return (vb-pt+16+Math.max(6,safe().b))/innerHeight}
+ const vb=last?last.getBoundingClientRect().bottom+v.scrollTop:v.getBoundingClientRect().top;return (vb-pt+16+(PV&&MOB()?0:Math.max(6,safe().b)))/innerHeight}
 // nejvyšší panel nad lištou záložek (až pod stavový řádek)
 const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offsetHeight:0)-safe().t-8)/innerHeight)};
 function pvTarget(f){const top=stack.at(-1);
