@@ -29,6 +29,7 @@ IDZK Data Hub (datahub.idzk.cz, CC BY 4.0, KOVED): GTFS denně, GTFS-RT polohy/z
 - **Panel spoje, varianta A (#40, #43–45):** pevná hlavička, roluje jen seznam (první a konečná připnuté), mobil max 52 %. Zelený řádek = další zastávka, šedý řádek se štítkem „Podle JŘ“ = kde má vůz být podle JŘ; seznam se po nové GPS vrátí k vozu.
 - **Zrychlení PC (#46–48):** jedno sdílené plátno, retina jen od DPR 1,75, pulzování jen transform/opacity, filtr zastávek jen změny.
 - **Sjednocená tlačítka (#49):** jedno tlačítko Uložit (hvězdička, uložená = zlatý rámeček), v detailu na mobilu jen hvězdička; kulaté křížky 32 px, tlačítka 38 px, rohy 12 px.
+- **Oblíbené po směrech (19. 12.):** každý směr (nástupiště) zastávky je samostatná oblíbená (`favPls`, `mhdzl-favpls`; staré `favPl` se převede). Okénko zastávky má přepínač směrů a Uložit ukládá jen vybraný směr; od z15 se ★/🚶 zastávky dělí na nástupiště; Oblíbené i V okolí mají řádek za každý směr; Tabule bere jen uložené směry.
 - Dřív: offline info v okénku u štítku (#33), číslo linky vlevo v seznamech (#34), zpoždění = červený štítek ⏳, minuty a časy podle JŘ, stihnu/nestihnu jen do 10 min pěšky.
 
 ## Rozdělané / otevřené
