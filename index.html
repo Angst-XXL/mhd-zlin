@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220182132">
+<meta name="build" content="20261220183619">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1501,7 +1501,7 @@ function updGap(ts){const sr=ts.getBoundingClientRect();let above=0,below=0;
  const gt=$('#tgapT'),gb=$('#tgapB'),txt=n=>`⋮ ${plur(n,'další','další','dalších')} ${n} ${plur(n,'zastávka','zastávky','zastávek')}`;
  if(gt){gt.hidden=!above;gt.textContent=txt(above)}if(gb){gb.hidden=!below;gb.textContent=txt(below)}}
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('tscroll'))updGap(e.target)},true);
-function render(){
+function render(){syncVseg();
  const top=stack.at(-1),v=$('#view'),sc=v.scrollTop,ts0=v.querySelector('.tscroll'),tsc=ts0?ts0.scrollTop:null,vs0=v.querySelector('.vscroll'),vsc=vs0?vs0.scrollTop:null;
  if(top.v==='home')v.innerHTML=homeView();
  else if(top.v==='stop')v.innerHTML=stopView(top);
