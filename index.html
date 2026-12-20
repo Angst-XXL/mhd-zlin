@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220185851">
+<meta name="build" content="20261220192222">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2286,7 +2286,7 @@ async function start(){
  map.on('zoomend',()=>{if(pop&&pop.isOpen()&&$('#map').classList.contains('locked'))popPlace()});
  // zamčená mapa: tažení se nepočítá jako klepnutí (jinak by okénko zavřelo), zavře jen opravdové klepnutí na mapu
  let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);
- map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop)});
+ map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop);if(follow&&!mv){follow=null;syncVseg()}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen())){selVeh=null;const t=stack.at(-1);if(selStop>=0&&!(t.v==='stop'&&t.i===selStop))markStop(-1)}markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
