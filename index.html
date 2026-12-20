@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220211409">
+<meta name="build" content="20261220212339">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1991,7 +1991,7 @@ document.addEventListener('click',async e=>{
  map.closePopup();
  if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else{openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);startFollow(b.dataset.i+':'+b.dataset.s)}stack.at(-1).mp=1;render();syncMap(true);drawVehicles();
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
-$('#vseg').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-a=vehshow]');if(!b)return;vehShow=b.dataset.i;store.set('mhdzl-vehshow',vehShow);syncVseg();drawVehicles();const t=stack.at(-1);if(t.v==='trip'&&vehShow!=='one'){const pts=[];for(const [i,sh] of dayTrips()){if(sh!==0)continue;if(vehShow==='line'&&D.trips[i][0]!==D.trips[t.i][0])continue;const m=vehMarkers[i+':'+sh];if(m)pts.push(m.getLatLng())}if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(.15))}else if(t.v==='trip'&&vehShow==='one'){const m=vehMarkers[t.i+':'+t.s];if(m)map.flyTo(m.getLatLng(),Math.max(map.getZoom(),16))}});['pointerdown','pointerup','mousedown','touchstart'].forEach(ev=>$('#vseg').addEventListener(ev,e=>e.stopPropagation(),true));
+$('#vseg').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-a=vehshow]');if(!b)return;vehShow=b.dataset.i;store.set('mhdzl-vehshow',vehShow);syncVseg();drawVehicles();const t=stack.at(-1);if(t.v==='trip'&&vehShow!=='one'){const pts=[];for(const [i,sh] of dayTrips()){if(sh!==0)continue;if(vehShow==='line'&&D.trips[i][0]!==D.trips[t.i][0])continue;const m=vehMarkers[i+':'+sh];if(m)pts.push(m.getLatLng())}if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(.15))}else if(t.v==='trip'&&vehShow==='one'){const m=vehMarkers[t.i+':'+t.s];if(m)map.setView(m.getLatLng(),17)}});['pointerdown','pointerup','mousedown','touchstart'].forEach(ev=>$('#vseg').addEventListener(ev,e=>e.stopPropagation(),true));
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(lineSet()==null&&miniMode()&&mFoc()!=null&&!favStopMode()){setFocus(null);renderMini();drawVehicles()}else if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
  else if(b.dataset.m==='dd'){const i=+b.dataset.i;miniDD=miniDD===i?null:i;renderMini()}
