@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220101823">
+<meta name="build" content="20261220104148">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -311,7 +311,7 @@ i.rlx{font-style:normal}
  .side{display:none}
  #app{display:block}
  #map{position:absolute;inset:0}
- #panel{position:absolute;left:0;right:0;bottom:0;height:var(--h,52%);border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003;padding-right:env(safe-area-inset-right,0px);transition:height .25s ease,transform .25s ease}
+ #panel{position:absolute;left:0;right:0;bottom:0;height:var(--h,52%);border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0003;padding-right:env(safe-area-inset-right,0px);transition:none}
  #panel{z-index:800}
  #panel.drag{transition:none}
  .leaflet-bottom{bottom:var(--sh,52%);transition:bottom .25s ease}
@@ -392,7 +392,7 @@ i.rlx{font-style:normal}
 @media(max-width:899px){
    [data-pv=c] #grab{display:none}
  [data-pv=c] header.top{touch-action:auto;cursor:auto;padding-top:14px}
- [data-pv=c] #panel{transition:height .28s cubic-bezier(.3,.7,.2,1),transform .25s ease}
+ [data-pv=c] #panel{transition:none}
 }
 .acb .lsub,.tsec .lsub{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 6px;text-transform:none}
 .tsec .lines{margin-bottom:4px}
