@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220011444">
+<meta name="build" content="20261220012838">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -478,7 +478,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 }
 
 /* menší nadpis zastávky/spoje a seznam zastávek spoje (přání uživatele 17. 12.) */
-.title{font-size:20px;line-height:1.2;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>div:has(>.title){flex:1;min-width:0}.hd .sub{overflow-wrap:anywhere}.sub.route{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);line-height:1.7}.sub.route b,.lt-r b{color:var(--ink);font-weight:800}
+.title{font-size:20px;line-height:1.2;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>div:has(>.title){flex:1;min-width:0}.hd .sub{overflow-wrap:anywhere}.sub.route{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);line-height:1.55;font-size:13px}.sub.route b,.lt-r b{color:var(--ink);font-weight:800}
 @media(max-width:899px){[data-pv] #view .hd{padding-right:40px}}
 .tl li{min-height:33px;font-size:15px}.tl li button{padding:5px 0}.tl .tm{font-size:14px}.tl .dot i{width:10px;height:10px;border-width:2.5px}
 
@@ -1158,7 +1158,8 @@ function highlight(pi,ri){
  if(hiLayer)hiLayer.remove();hiLayer=null;if(pi==null)return;
  const pt=D.patterns[pi],sh=pt[1];
  const ll=sh>=0?shapeLL(sh):pt[0].map(p=>[D.plats[p][1],D.plats[p][2]]);
- hiLayer=L.layerGroup([L.polyline(ll,{color:css('--bg'),weight:10,opacity:.9,interactive:false}),L.polyline(ll,{color:lcv(ri),weight:6,interactive:false,_ri:ri})]).addTo(map);
+ const dots=pt[0].map(p=>L.circleMarker([D.plats[p][1],D.plats[p][2]],{radius:5,color:css('--ink'),weight:2,fillColor:css('--bg'),fillOpacity:1,interactive:false}));
+ hiLayer=L.layerGroup([L.polyline(ll,{color:css('--ink'),weight:11,opacity:.95,interactive:false}),L.polyline(ll,{color:lcv(ri),weight:6,interactive:false,_ri:ri}),...dots]).addTo(map);
  return L.latLngBounds(ll);
 }
 
@@ -1809,7 +1810,7 @@ function lineVehicles(ri){
  const row=([i,sh],live)=>{const p=P(D.trips[i])[0],k=Math.max(0,vehStop(i,sh));return {i,sh,live,dl:sh===0?delayAt(i,k):null,nx:stName(stOf(p[Math.min(k,p.length-1)]))}};
  const rows=[...o.live.map(t=>row(t,1)),...o.jr.map(t=>row(t,0))],L=o.live.length,J=o.jr.length;
  const cnt=!rows.length?'':!RT.ok?` · ${vozu(J)} <small class="hest">podle JŘ</small>`:J?` · ${L?vozu(L)+' + ':''}${J} podle JŘ`:' · '+vozu(L);
- const dlTxt=r=>!r.live&&RT.ok?'<span class="dl">podle JŘ · bez polohy</span>':r.dl==null?'<span class="dl">podle JŘ</span>':Math.abs(Math.round(r.dl))>=1?dlTag(r.dl,1):'<span class="dl ok">včas</span>';
+ const dlTxt=r=>!r.live&&RT.ok?(L?'<span class="dl">podle JŘ · bez polohy</span>':''):r.dl==null?'':Math.abs(Math.round(r.dl))>=1?dlTag(r.dl,1):'<span class="dl ok">včas</span>';
  return `<h2>Na trase teď${cnt}</h2>${rows.length?rows.map(r=>`<button class="row" data-a="trip" data-i="${r.i}" data-s="${r.sh}" data-k="-1">${badge(ri)}<span class="t"><span class="n">→ ${esc(dest(r.i))}</span><span class="s">další zastávka ${esc(r.nx)}</span></span>${dlTxt(r)}</button>`).join(''):`<p class="empty">Linka teď nejede${next?`, nejbližší spoj vyjíždí v ${hm(next.t)} směr ${esc(dest(next.i))}`:' a dnes už nepojede'}.</p>`}`;
 }
 // trasa linky: výchozí a konečná zastávka tučně, ostatní normálně
@@ -2130,7 +2131,7 @@ function pvTarget(f){const top=stack.at(-1);
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
  if(top.v==='trip'){const ts=$('#view .tscroll'),ov=ts?Math.max(0,ts.scrollHeight-ts.clientHeight):0;return Math.min(.52,Math.max(.2,needH()+ov/innerHeight))}
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
- const cap=top.v==='line'?.44:.6,scEl=$('#view .tscroll,#view .vscroll'),ov=scEl?Math.max(0,scEl.scrollHeight-scEl.clientHeight):0;
+ const cap=top.v==='line'?.58:.6,scEl=$('#view .tscroll,#view .vscroll'),ov=scEl?Math.max(0,scEl.scrollHeight-scEl.clientHeight):0;
  return Math.min(cap,Math.max(.2,needH()+ov/innerHeight))}
 if(PV){
  const _ss=setSheet;
