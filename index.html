@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220095313">
+<meta name="build" content="20261220101004">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -418,6 +418,7 @@ header.top .qw{flex:1;min-width:96px;position:relative;display:flex}header.top .
 /* hledání JEN v záložce Hledat – i na počítači */
 @media(min-width:900px){[data-pv=c] body:not(.csearch) header.top{display:none}}
 /* zvolený čas odjezdů je vidět i v ostatních záložkách */
+.retryb{display:block;margin:12px auto 4px;border:0;border-radius:999px;padding:10px 22px;background:var(--acc,#00a05a);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.retryb:active{opacity:.85}
 .wnote{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 8px;border:0;border-radius:10px;background:color-mix(in srgb,#00a05a 14%,var(--card));color:var(--ink);font:inherit;font-size:14px;font-weight:650;padding:8px 10px;text-align:left;cursor:pointer}.wnote u{margin-left:auto;color:light-dark(#00804a,#3ccf8a);text-decoration:none;font-weight:700;white-space:nowrap}
 /* Hledat: pole nahoře nad mapou, výsledky v kartě pod ním (volba B; panel dole se při hledání nepoužije) */
 @media(max-width:899px){
@@ -1478,7 +1479,7 @@ function groups(si,line,pf){
 const dlTag=(dl,f)=>{if(dl==null||!f)return '';const r=Math.round(dl);return r>=1?`<span class="dlh" title="Zpoždění ${r} min">${HGA}+${r}<small> min</small></span>`:r<=-1?`<span class="dlh early" title="Jede o ${-r} min dřív – může odjet před časem z jízdního řádu">${HGE}−${-r}<small> min</small></span>`:''};
 const mins=t=>{if(when)return hm(t);const d=Math.round(t-nowMin());return d<=0?'teď':d<60?d+' min':hm(t)};
 // čas i minuty vždy podle JŘ (přání uživatele – zpoždění nemusí sedět, ať mu spoj neujede); zpoždění jen jako štítek pod minutami
-function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' rt':'';let j;if(when)j=`<span class="min">${hm(d.t)}</span>`;else{const m=Math.round(d.t-nowMin());j=m<=0?`<span class="min now${ok}">teď</span>`:m<60?`<span class="min${ok}">${m}<small>min</small></span>`:`<span class="min${ok}">${hm(d.t)}</span>`}
+function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' rt':'';let j;{const m=Math.round(d.t-refMin());j=m<=0?`<span class="min now${ok}">teď</span>`:`<span class="min${ok}">${m}<small>min</small></span>`}
  const x=rTag(d);return r||x?`<span class="mcol">${j}${dlTag(d.dl,1)}${x}</span>`:j}
 function depTime(d){if(when)return `<b>${hm(d.t)}</b>`;const m=Math.round(d.t-nowMin());const ok=d.dl!=null&&Math.round(d.dl)===0?' rt':'';return `<b>${hm(d.t)}</b>${m<=0?` <span class="in now${ok}">teď</span>`:m<60?` <span class="in${ok}">za ${m} min</span>`:''}`}
 function tipHTML(si,pf){
@@ -1538,7 +1539,7 @@ function homeView(){
  return ` ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok||offMode()?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
  <section class="hsec"><h2 class="sh"><span>${STAR_ON} Oblíbené</span></h2>${favsByPos().flatMap(([i,km])=>stPlats(i).length>1?[...favSet(i)].map(p=>stopRow(i,1,km,'fav',p)):[stopRow(i,1,km,'fav')]).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
- ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?(stack[0].near.slice(0,6).flatMap(i=>{const sp=stPlats(i);return sp.length>1?sp.map(o=>[i,o.p,walkMinPl(o.p)]):[[i,null,walkMin(i)]]}).sort((a,b)=>(a[2]??99)-(b[2]??99)).slice(0,10).map(([i,p])=>stopRow(i,0,null,'near',p))).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)}</p>`:''}</section>`:''}
+ ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?(stack[0].near.slice(0,6).flatMap(i=>{const sp=stPlats(i);return sp.length>1?sp.map(o=>[i,o.p,walkMinPl(o.p)]):[[i,null,walkMin(i)]]}).sort((a,b)=>(a[2]??99)-(b[2]??99)).slice(0,10).map(([i,p])=>stopRow(i,0,null,'near',p))).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)} <button class="retryb" data-a="near">Zkusit znovu</button></p>`:''}</section>`:''}
  <h2>Trolejbusy</h2><div class="lines">${lb(r=>r[1]===11)}</div>
  <h2>Autobusy</h2><div class="lines">${lb(r=>r[1]!==11)}</div>
  <p class="foot">Data: IDZK Data Hub (KOVED, CC BY 4.0), jízdní řád ${esc(D.feed)}${RT.ok?', živá data aktualizována '+hm(nowMin()-(Date.now()-RT.at)/60000):''}. Mapa © OpenStreetMap přes Overture Maps. Dopravce: DSZO.</p>`}`;
@@ -1554,7 +1555,7 @@ function stopView(top){
  const rn=reachNote(i,time?deps0:departures(i,refMin(),40,ls,pf).filter(d=>d.t<=refMin()+60));
  const row=(d,inner)=>`<button class="row${inner?' grp':''}" data-a="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">`;
  return `<div class="vfix"><div class="hd">${backBtn()}<div><h1 class="title">${esc(stName(i))}</h1><p class="sub">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Živé odjezdy se zpožděním':'Podle jízdního řádu'}</p></div>${favBtn(fav,'data-a="fav"')}</div>
- ${stopFilters(sp,pf,lines,soon,ls,time,top)}</div>
+ ${when?`<button class="wnote" data-a="wnow">${CLKI}Odjezdy ${esc(whenLabel())}<u>Zpět na teď</u></button>`:''}${stopFilters(sp,pf,lines,soon,ls,time,top)}</div>
  <div class="vscroll">${rn}${!time?(gs.map(g=>lineGroup(g,row,mo)).join('')||'<p class="empty">Dnes už odtud nic nejede.</p>'):(timeList(deps,row,mo)||'<p class="empty">Dnes už odtud nic nejede.</p>')}</div>`;
 }
 // filtry zastávky (směr, linky, řazení) v JEDNOM řádku – volba C uživatele (šetří místo na iPhonu): Směr ▾, Linky ▾, ikony řazení; výběr se otevře pod řádkem
@@ -2132,7 +2133,7 @@ const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offset
 // výška panelu zarovnaná na celé řádky rolovatelného seznamu, ať poslední viditelný řádek není uříznutý
 function snapRows(cap,scEl){if(!scEl)return cap;const ov=scEl.scrollHeight-scEl.clientHeight;if(ov<=0)return Math.max(.2,needH());
  const room=scEl.clientHeight+(cap-sheetH)*innerHeight;let best=0;
- const sr=scEl.getBoundingClientRect(),els=scEl.querySelectorAll('.row,h2,.lines button,.tl li');
+ const sr=scEl.getBoundingClientRect(),els=scEl.querySelectorAll('.row,h2,.lines button,.tl li,.empty');
  for(const el of (els.length?els:scEl.children)){const b=el.getBoundingClientRect().bottom-sr.top;if(b<=room+1)best=Math.max(best,b)}
  if(!best)return cap;return Math.max(.2,sheetH+(best-scEl.clientHeight)/innerHeight)}
 function pvTarget(f){const top=stack.at(-1);
