@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220101004">
+<meta name="build" content="20261220101823">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1536,7 +1536,9 @@ function homeView(){
  const lb=f=>D.routes.map((r,i)=>f(r)?`<button data-a="line" data-i="${i}" aria-label="Linka ${esc(r[0])}${run&&!run.has(i)?', teď nejede':run&&jrOnly(i)?', jede jen podle jízdního řádu, bez živé polohy':''}"${run&&!run.has(i)?` class="off"${HOVER?'':' title="Teď nejede"'}`:run&&jrOnly(i)?` class="est"${HOVER?'':' title="Jen podle JŘ, bez živé polohy"'}`:''}>${badge(i)}</button>`:'').join('');
  if(tab==='search'&&!q){const rc=recent.filter(i=>D.stations[i]&&byStop[i]&&byStop[i].length);
   return rc.length?`<section class="hsec rec"><h2 class="sh"><span>Naposledy hledané</span><button class="recclr" data-a="recclr">Smazat</button></h2>${rc.map(i=>stopRow(i,0,null,'rec')).join('')}</section>`:`<p class="empty chint">Napište název zastávky${MOB()?'':' do pole nahoře'}. Výsledky se ukážou tady.</p>`}
- return ` ${q?`<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
+ const li=q?D.routes.findIndex(r=>norm(r[0])===norm(q)):-1;
+ const lineRow=li>=0?`<h2>Linka</h2><button class="row" data-a="line" data-i="${li}">${badge(li)}<span class="t"><span class="n">Linka ${esc(D.routes[li][0])}</span><span class="s">${D.routes[li][1]===11?'Trolejbus':'Autobus'} · ${routeTxt(li)}</span></span></button>`:'';
+ return ` ${q?`${lineRow}<h2>Zastávky</h2>${res.map(i=>stopRow(i)).join('')||'<p class="empty">Nic nenalezeno.</p>'}`:`
  ${RT.ok||offMode()?'':'<p class="note">Živá data teď nejsou k dispozici, časy i vozy jsou podle jízdního řádu.</p>'}
  <section class="hsec"><h2 class="sh"><span>${STAR_ON} Oblíbené</span></h2>${favsByPos().flatMap(([i,km])=>stPlats(i).length>1?[...favSet(i)].map(p=>stopRow(i,1,km,'fav',p)):[stopRow(i,1,km,'fav')]).join('')||'<p class="empty">Klepněte na zastávku v mapě a přidejte ji hvězdičkou mezi oblíbené.</p>'}</section>
  ${'geolocation' in navigator?`<section class="hsec"><h2 class="sh"><span>◎ V okolí</span><button class="shb" data-a="near" aria-label="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}" title="${stack[0].near?'Obnovit zastávky v okolí':'Najít zastávky v okolí'}">${stack[0].near?'↻':'◎'}</button></h2>${stack[0].near?(stack[0].near.slice(0,6).flatMap(i=>{const sp=stPlats(i);return sp.length>1?sp.map(o=>[i,o.p,walkMinPl(o.p)]):[[i,null,walkMin(i)]]}).sort((a,b)=>(a[2]??99)-(b[2]??99)).slice(0,10).map(([i,p])=>stopRow(i,0,null,'near',p))).join(''):stack[0].geoErr?'':'<p class="empty">Klepněte na ◎ vpravo a ukážu zastávky kolem vás.</p>'}${stack[0].geoErr?`<p class="empty">${esc(stack[0].geoErr)} <button class="retryb" data-a="near">Zkusit znovu</button></p>`:''}</section>`:''}
