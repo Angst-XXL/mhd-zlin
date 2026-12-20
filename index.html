@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220212339">
+<meta name="build" content="20261220215534">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1447,7 +1447,7 @@ let followHold=0; // během přiblížení (flyTo) sekundové posuny mapy počka
 function followTick(){if(!follow||Date.now()<followHold)return;const t=stack.at(-1);if(t.v!=='trip'||t.i+':'+t.s!==follow){follow=null;return}const m=vehMarkers[follow];if(!m)return;
  // vůz se od minula neposunul o víc než 2 px: mapu nehýbat (prázdný posun by každou sekundu překresloval celou mapu)
  const ll=m.getLatLng(),c=map.project(ll).subtract(freeCenter().subtract(map.getSize().divideBy(2))),d=c.distanceTo(map.project(map.getCenter()));if(d<2)return;centerFree(ll,undefined,'lin')}
-function markSel(){const t=stack.at(-1),sel=t.v==='trip'?t.i+':'+t.s:selVeh;
+function markSel(){const t=stack.at(-1),sel=t.v==='trip'&&follow===t.i+':'+t.s?t.i+':'+t.s:selVeh;
  for(const k in vehMarkers){const m=vehMarkers[k],on=k===sel,el=m.getElement()?.querySelector('.vi');if(el)el.classList.toggle('selv',on);
   if(m._on!==on){m._on=on;m.setZIndexOffset(on?9000:5000)}}}
 
@@ -2285,8 +2285,8 @@ async function start(){
  map.on('popupclose',e=>{if(e.popup===pop)mapLock(false)});
  map.on('zoomend',()=>{if(pop&&pop.isOpen()&&$('#map').classList.contains('locked'))popPlace()});
  // zamčená mapa: tažení se nepočítá jako klepnutí (jinak by okénko zavřelo), zavře jen opravdové klepnutí na mapu
- let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);map.getContainer().addEventListener('pointerup',e=>{if(!follow||!downP)return;if(Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)return;if(e.target.closest&&e.target.closest('.fab,.leaflet-popup,.leaflet-tooltip'))return;setTimeout(()=>{if(follow){follow=null;syncVseg()}},50)},true);
- map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop);if(follow&&!mv){follow=null;syncVseg()}});
+ let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);map.getContainer().addEventListener('pointerup',e=>{if(!follow||!downP)return;if(Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)return;if(e.target.closest&&e.target.closest('.fab,.leaflet-popup,.leaflet-tooltip'))return;setTimeout(()=>{if(follow){follow=null;selVeh=null;syncVseg();markSel();drawVehicles()}},50)},true);
+ map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop);if(follow&&!mv){follow=null;selVeh=null;syncVseg();markSel();drawVehicles()}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen())){selVeh=null;const t=stack.at(-1);if(selStop>=0&&!(t.v==='stop'&&t.i===selStop))markStop(-1)}markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
  if(innerWidth<900)map.panBy([0,innerHeight*.2],{animate:false});
