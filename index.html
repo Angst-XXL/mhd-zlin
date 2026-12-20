@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220192410">
+<meta name="build" content="20261220193043">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2155,7 +2155,7 @@ function pvTarget(f){const top=stack.at(-1);
  // záložky Oblíbené / V okolí / Linky: panel podle obsahu, ale nejvýš 58 %, aby nezakryl zastávky na mapě; zbytek roluje uvnitř
  if(top.v==='home'){const t=snapRows(.58,$('#view'));return tab==='near'?Math.max(.52,t):t}
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
- if(top.v==='trip')return .52
+ if(top.v==='trip'){if(top._ph==null){const sc=$('#view .tscroll');top._ph=sc?snapRows(.58,sc):.58}return top._ph}
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
  const cap=top.v==='line'?.58:.6;return snapRows(cap,$('#view .tscroll,#view .vscroll'))}
 if(PV){
