@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220175442">
+<meta name="build" content="20261220182132">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1328,7 +1328,7 @@ function lineFilter(){return mapLine??(showAll?null:viewLine())}
 // sada linek pro vozy na mapě (výběr více linek v detailu zastávky)
 function lineSet(){if(mapLine!=null)return [mapLine];if(showAll)return null;const t=stack.at(-1);if(t.v==='stop'&&miniOn&&favs.includes(t.i))return null;if(t.v==='stop'&&t.lines&&t.lines.length)return t.lines;const v=viewLine();return v==null?null:[v]}
 function setMapLine(r){mapLine=r;showAll=r==null;drawVehicles();popRefresh()}
-function syncVseg(){const t=stack.at(-1),el=$('#vseg');if(t.v!=='trip'||t.w){el.hidden=true;return}el.hidden=false;const ri=D.trips[t.i][0];let ln=0,all=0;for(const [i,sh] of dayTrips()){if(sh!==0||!liveV(i,sh))continue;all++;if(D.trips[i][0]===ri)ln++}const tr='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/><path d="M6.5 21v1.5M17.5 21v1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';el.innerHTML=[['one',badge(ri)+'<span>1×</span>','Jen tento vůz'],['line',badge(ri)+'<span>'+ln+'×</span>','Vozy linky '+D.routes[ri][0]],['all',tr+'<span>'+all+'×</span>','Všechny vozy']].map(([k,x,ti])=>`<button data-a="vehshow" data-i="${k}" class="${vehShow===k?'on':''}" title="${ti}" aria-label="${ti}">${x}</button>`).join('')}
+function syncVseg(){const t=stack.at(-1),el=$('#vseg');if(t.v!=='trip'||t.w||follow!==t.i+':'+t.s){el.hidden=true;return}el.hidden=false;const ri=D.trips[t.i][0];let ln=0,all=0;for(const [i,sh] of dayTrips()){if(sh!==0||!liveV(i,sh))continue;all++;if(D.trips[i][0]===ri)ln++}const tr='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 8 1M14.5 4.4 16 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.2 4.2h11.6c1.4 0 2.4 1 2.6 2.4l.9 12.6c.1 1-.7 1.8-1.7 1.8H4.4c-1 0-1.8-.8-1.7-1.8l.9-12.6c.2-1.4 1.2-2.4 2.6-2.4zM7.2 5.6h9.6v1.6H7.2zM5.2 9.2c4.4-.9 9.2-.9 13.6 0l.5 6.3c-4.9 1-9.7 1-14.6 0zM5.4 17.6h3v1.3h-3zM15.6 17.6h3v1.3h-3z"/><path d="M6.5 21v1.5M17.5 21v1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';const html=[['one',badge(ri)+'<span>1×</span>','Jen tento vůz'],['line',badge(ri)+'<span>'+ln+'×</span>','Vozy linky '+D.routes[ri][0]],['all',tr+'<span>'+all+'×</span>','Všechny vozy']].map(([k,x,ti])=>`<button data-a="vehshow" data-i="${k}" class="${vehShow===k?'on':''}" title="${ti}" aria-label="${ti}">${x}</button>`).join('');if(el._h!==html){el._h=html;el.innerHTML=html}}
 function syncLf(){syncVseg();if(stack.at(-1).v==='trip'){$('#lf').hidden=true;return}const fs=favStopMode(),r=fs?null:lineSet(),el=$('#lf'),mm=!fs&&r==null&&miniMode();if(!fs&&r==null&&!mm)el.hidden=true;else{el.hidden=false;const f=mm?mFoc():null;$('#lfT').innerHTML=fs?lfStop(fs):r?'Jen '+r.map(badge).join(' '):f!=null?lfStop({i:f,pl:favP(f),lines:favL(f)}):'Oblíbené zastávky · moje linky'}}
 function lfDests(fs){const m=new Map();if(fs.pl==null)return m;for(const [i,k] of byStop[fs.i]||[]){const tr=D.trips[i];if(fs.lines&&fs.lines.length&&!fs.lines.includes(tr[0]))continue;const pl=P(tr)[0];if(pl[k]!==fs.pl||k===pl.length-1)continue;if(!m.has(tr[0]))m.set(tr[0],new Map());const c=m.get(tr[0]),d=dest(i);c.set(d,(c.get(d)||0)+1)}for(const [l,c] of m)m.set(l,[...c].sort((x,y)=>y[1]-x[1])[0][0]);return m}
 function lfStop(fs){const nm=esc(stName(fs.i)),ls=fs.lines&&fs.lines.length?fs.lines:null,dm=lfDests(fs),ds=[...new Set(dm.values())];
@@ -1911,7 +1911,7 @@ function sheetSnaps(){const H=innerHeight,p=$('#panel'),pt=p.getBoundingClientRe
 const minSheet=()=>sheetSnaps()[0];
 addEventListener('resize',()=>{if(innerWidth<900&&sheetH>0)setSheet(sheetH)});
 // tlačítka vpravo se při vysouvání panelu postupně schovávají (nejdřív +/−, vozy, vzhled, ⋯, ★, poloha; lupa nejdéle) a při zasouvání zase vracejí
-function fitFab(){const f=$('.fab');if(!f)return;const bs=[...f.querySelectorAll('button')];bs.forEach(b=>b.classList.remove('fh'));if(innerWidth>=900)return;
+function fitFab(){const f=$('.fab');if(!f)return;const bs=[...f.querySelectorAll(':scope>button')];bs.forEach(b=>b.classList.remove('fh'));if(innerWidth>=900)return;
  const ptop=sheetH>0?innerHeight*(1-sheetH):innerHeight,lim=ptop-10;
  for(const id of ['bOut','bIn','bVeh','theme','bMore','bFav','bMe']){if(f.getBoundingClientRect().bottom<=lim)break;$('#'+id).classList.add('fh')}}
 addEventListener('resize',fitFab);
@@ -1951,7 +1951,7 @@ function openPop(ll,fn,btn,si){
  if(MOB()&&sheetH>0){stack.length=1;tab=null;mapLine=null;render();setSheet(0);tabState()}
  // PC: rozbalený panel vedle lišty se taky sbalí, jinak klik na záložku hýbe mapou pod okénkem (Petr 18. 12.)
  let pcShut=false;if(!MOB()&&!$('#app').classList.contains('noside')){stack.length=1;mapLine=null;pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();pcShut=true}
- selVeh=null;follow=null; // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
+ selVeh=null;follow=null;syncVseg(); // otevřené okénko zastávky: mapa už nesleduje vůz, jinak by se okénko posouvalo
  if(!pop)pop=L.popup({className:'tpop',closeButton:true,autoPan:true,closeOnClick:false,maxWidth:Math.min(340,innerWidth-100),minWidth:Math.min(260,innerWidth-100)});
  pop._fn=()=>{let h=fn();const lf=lineFilter();if(lf!=null)h=h.replaceAll(`data-r="${lf}"`,`data-r="${lf}" data-on`);h=h.replace('</h3>',`</h3><div class="pfresh">${freshTxt()}</div>`);return `<div class="${lf!=null?'lfon':''}">${h}${typeof btn==='function'?'':'<div class="h">Ťuknutím na číslo linky necháte na mapě jen její vozy.</div>'}${typeof btn==='function'?btn():btn}</div>`};popPad();
  pop.options.autoPan=false;pop.setLatLng(ll).setContent(pop._fn()).openOn(map);if(si!=null)markStop(si);
@@ -2151,7 +2151,7 @@ function pvTarget(f){const top=stack.at(-1);
  // záložky Oblíbené / V okolí / Linky: panel podle obsahu, ale nejvýš 58 %, aby nezakryl zastávky na mapě; zbytek roluje uvnitř
  if(top.v==='home'){const t=snapRows(.58,$('#view'));return tab==='near'?Math.max(.52,t):t}
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
- if(top.v==='trip'){const sc=$('#view .tscroll');return sc&&sc.scrollHeight>sc.clientHeight+40?.38:snapRows(.38,sc)}
+ if(top.v==='trip'){const sc=$('#view .tscroll');return snapRows(.52,sc)}
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
  const cap=top.v==='line'?.58:.6;return snapRows(cap,$('#view .tscroll,#view .vscroll'))}
 if(PV){
@@ -2272,7 +2272,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]'
 async function start(){
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:18,maxBounds:[[49.10,17.40],[49.36,17.86]],maxBoundsViscosity:.8}).setView([49.2245,17.665],14);
  map.on('zoomend',()=>updMB());map.on('zoomstart',()=>$('#map').classList.add('nozt'));map.on('zoomend',()=>setTimeout(()=>$('#map').classList.remove('nozt'),60));
- map.on('dragstart',()=>{if(follow){follow=null;}});
+ map.on('dragstart',()=>{if(follow){follow=null;syncVseg()}});
  const LOCKH=['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
  function mapLock(on){LOCKH.forEach(h=>map[h]&&(on?map[h].disable():map[h].enable()));$('#map').classList.toggle('locked',on);document.body.classList.toggle('poplock',on)}
  // otevřené okénko: ovládací lišta a tlačítka mapy nereagují (Petr), zavírá se křížkem nebo klepnutím na mapu
