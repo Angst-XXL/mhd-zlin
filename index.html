@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220194833">
+<meta name="build" content="20261220195819">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1845,7 +1845,7 @@ function syncMap(fit){
  else if(top.v==='trip'){const tr=D.trips[top.i];markStop(top.k>=0?stOf(P(tr)[0][top.k]):-1);b=highlight(tr[2],tr[0])}
  else if(top.v==='line'){markStop(-1);const dirs=lineDirs(top.i);b=highlight(dirs[Math.min(top.d||0,dirs.length-1)].k,top.i)}
  else{markStop(-1);highlight(null)}
- if(fit&&b&&top.v!=='trip')setTimeout(()=>fitFree(b),innerWidth<900?420:80)
+ if(fit&&b&&(top.v!=='trip'||!liveV(top.i,top.s)))setTimeout(()=>fitFree(b),innerWidth<900?420:80)
 }
 // linka / spoj: celá trasa doprostřed volné části mapy (pod štítkem, nad panelem a lištou), bez prázdných okrajů za podkladem (Petr 18. 12.)
 function fitFree(b){map.invalidateSize();map.options.zoomSnap=.5;const F=freeRect(),sz=map.getSize(),pTL=L.point(F.left+20,F.top+16),pBR=L.point(sz.x-F.right+20,sz.y-F.bottom+16);
@@ -1989,7 +1989,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.pop==='pdir'){popPf=b.dataset.p===''?null:+b.dataset.p;popRefresh();popFit();return}
  if(b.dataset.pop==='fav'){favToggle(+b.dataset.i,popPf);applyFilter();drawVehicles();popRefresh();render();return}
  map.closePopup();
- if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);stack.at(-1).mp=1;render();
+ if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else{openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);startFollow(b.dataset.i+':'+b.dataset.s)}stack.at(-1).mp=1;render();syncMap(true);drawVehicles();
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#vseg').addEventListener('click',e=>{const b=e.target.closest('[data-a=vehshow]');if(!b)return;vehShow=b.dataset.i;store.set('mhdzl-vehshow',vehShow);syncVseg();drawVehicles()});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(lineSet()==null&&miniMode()&&mFoc()!=null&&!favStopMode()){setFocus(null);renderMini();drawVehicles()}else if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
