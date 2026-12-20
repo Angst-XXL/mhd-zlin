@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220114401">
+<meta name="build" content="20261220115333">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1854,7 +1854,7 @@ const openTrip=(i,s,k,w)=>go({v:'trip',i,s,k,w});
 
 $('#view').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,top=stack.at(-1);
- if(a==='back'){stack.pop();showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles()}
+ if(a==='back'){stack.pop();showAll=false;$('#view').scrollTop=0;render();syncMap(true);drawVehicles();const nt=stack.at(-1);if(nt.v==='home'&&(tab==='near'||tab==='fav'))requestAnimationFrame(()=>fitArea(tab))}
  else if(a==='stop'){const src=b.dataset.src;if(src&&filt!==src&&(src==='fav'||near)){filt=src;store.set('mhdzl-filter',src);applyFilter()}openStop(+i,b.dataset.pl!=null?+b.dataset.pl:undefined)}
  else if(a==='trip'){const sh=+b.dataset.s;openTrip(+i,sh,+b.dataset.k,!!when);
   // spoj, který už jede (nebo jeho vůz stojí na výchozí): mapa vycentruje jeho vůz; jinak výchozí zastávku a vůz převezme, až se objeví. ve volné části a sleduje ho (stejně jako klepnutí na vůz)
