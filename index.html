@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220203913">
+<meta name="build" content="20261220205432">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1382,7 +1382,7 @@ function drawVehicles(){
    pk=parts.length?`<span class="vnm">${parts.join('<i>·</i>')}</span>`:'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(GV==='b'&&old?'O':'')+(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
   if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old));m._sig=sig;m._on=null}}
-  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){showPanel();startFollow(key);return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
+  else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){if(follow===key){follow=null;syncVseg();markSel()}else{showPanel();startFollow(key)}return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
    openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;if(sh===0)m._i=i;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
@@ -2285,7 +2285,7 @@ async function start(){
  map.on('popupclose',e=>{if(e.popup===pop)mapLock(false)});
  map.on('zoomend',()=>{if(pop&&pop.isOpen()&&$('#map').classList.contains('locked'))popPlace()});
  // zamčená mapa: tažení se nepočítá jako klepnutí (jinak by okénko zavřelo), zavře jen opravdové klepnutí na mapu
- let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);map.getContainer().addEventListener('pointerup',e=>{if(!follow||!downP)return;if(Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)return;if(e.target.closest&&e.target.closest('.leaflet-marker-icon,.fab,.leaflet-popup,.leaflet-tooltip'))return;setTimeout(()=>{if(follow){follow=null;syncVseg()}},50)},true);
+ let downP=null;map.getContainer().addEventListener('pointerdown',e=>{downP=[e.clientX,e.clientY]},true);map.getContainer().addEventListener('pointerup',e=>{if(!follow||!downP)return;if(Math.hypot(e.clientX-downP[0],e.clientY-downP[1])>8)return;if(e.target.closest&&e.target.closest('.fab,.leaflet-popup,.leaflet-tooltip'))return;setTimeout(()=>{if(follow){follow=null;syncVseg()}},50)},true);
  map.on('click',e=>{const o=e.originalEvent,mv=downP&&o&&Math.hypot(o.clientX-downP[0],o.clientY-downP[1])>8;if(pop&&pop.isOpen()&&!mv)map.closePopup(pop);if(follow&&!mv){follow=null;syncVseg()}});
  map.on('popupclose',()=>setTimeout(()=>{if(!(pop&&pop.isOpen())){selVeh=null;const t=stack.at(-1);if(selStop>=0&&!(t.v==='stop'&&t.i===selStop))markStop(-1)}markSel()},0));
  map.attributionControl.setPrefix('');map.attributionControl.addAttribution('© OpenStreetMap, Overture Maps · data IDZK (CC BY 4.0)');
