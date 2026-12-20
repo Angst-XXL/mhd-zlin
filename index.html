@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220012838">
+<meta name="build" content="20261220091058">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2123,16 +2123,20 @@ function needH(){const p=$('#panel'),v=$('#view'),pt=p.getBoundingClientRect().t
  const vb=last?last.getBoundingClientRect().bottom+v.scrollTop:v.getBoundingClientRect().top;return (vb-pt+16+(PV&&MOB()?0:Math.max(6,safe().b)))/innerHeight}
 // nejvyšší panel nad lištou záložek (až pod stavový řádek)
 const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offsetHeight:0)-safe().t-8)/innerHeight)};
+// výška panelu zarovnaná na celé řádky rolovatelného seznamu, ať poslední viditelný řádek není uříznutý
+function snapRows(cap,scEl){if(!scEl)return cap;const ov=scEl.scrollHeight-scEl.clientHeight;if(ov<=0)return Math.max(.2,needH());
+ const room=scEl.clientHeight+(cap-sheetH)*innerHeight;let best=0;
+ const sr=scEl.getBoundingClientRect();for(const el of scEl.children){const b=el.getBoundingClientRect().bottom-sr.top;if(b<=room+1)best=Math.max(best,b)}
+ if(!best)return cap;return Math.max(.2,sheetH+(best-scEl.clientHeight)/innerHeight)}
 function pvTarget(f){const top=stack.at(-1);
  // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
  if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
- if(top.v==='trip'){const ts=$('#view .tscroll'),ov=ts?Math.max(0,ts.scrollHeight-ts.clientHeight):0;return Math.min(.52,Math.max(.2,needH()+ov/innerHeight))}
+ if(top.v==='trip')return snapRows(.52,$('#view .tscroll'))
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
- const cap=top.v==='line'?.58:.6,scEl=$('#view .tscroll,#view .vscroll'),ov=scEl?Math.max(0,scEl.scrollHeight-scEl.clientHeight):0;
- return Math.min(cap,Math.max(.2,needH()+ov/innerHeight))}
+ const cap=top.v==='line'?.58:.6;return snapRows(cap,$('#view .tscroll,#view .vscroll'))}
 if(PV){
  const _ss=setSheet;
  setSheet=function(f){
