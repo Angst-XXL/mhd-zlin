@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220091058">
+<meta name="build" content="20261220092203">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -133,7 +133,7 @@ h2.sh{display:flex;align-items:center;gap:8px;margin:0;padding-bottom:6px;border
 .tl li:first-child .dot::before{top:50%}.tl li:last-child .dot::before{bottom:50%}
 /* panel spoje: hlavička (zpět, linka, osa, poloha) stojí, roluje jen seznam zastávek mezi první a konečnou */
 #view:has(> .tscroll){overflow:hidden;display:flex;flex-direction:column}#view:has(> .tscroll)>*{flex:none}
-#view>.tl.tscroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}#view>.tl.tscroll.ovf{-webkit-mask:linear-gradient(#000 calc(100% - 14px),#0000)}
+#view>.tl.tscroll{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}.tgap{color:var(--mute);font-size:12.5px;font-weight:600;padding:3px 0 3px 76px}
 #view>.tl.tpin{margin:0}#view>.tl.tst{margin-top:6px}
 .tl.tst li:last-child .dot::before,.tl.tscroll li:last-child .dot::before{bottom:0}.tl.tscroll li:first-child .dot::before,.tl.tend li:first-child .dot::before{top:0}
 .tl.tend li:first-child .dot::before{bottom:50%}
@@ -1490,6 +1490,12 @@ function tipHTML(si,pf){
 }
 
 // ---------- pohledy ----------
+// předěl mezi připnutou první/konečnou a rolovatelným prostředkem: kolik zastávek je schovaných nad/pod
+function updGap(ts){const sr=ts.getBoundingClientRect();let above=0,below=0;
+ for(const li of ts.children){const r=li.getBoundingClientRect();if(r.bottom<=sr.top+1)above++;else if(r.top>=sr.bottom-1)below++}
+ const gt=$('#tgapT'),gb=$('#tgapB'),txt=n=>`⋮ dalších ${n} ${plur(n,'zastávka','zastávky','zastávek')}`;
+ if(gt){gt.hidden=!above;gt.textContent=txt(above)}if(gb){gb.hidden=!below;gb.textContent=txt(below)}}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('tscroll'))updGap(e.target)},true);
 function render(){
  const top=stack.at(-1),v=$('#view'),sc=v.scrollTop,ts0=v.querySelector('.tscroll'),tsc=ts0?ts0.scrollTop:null,vs0=v.querySelector('.vscroll'),vsc=vs0?vs0.scrollTop:null;
  if(top.v==='home')v.innerHTML=homeView();
@@ -1502,7 +1508,7 @@ function render(){
  const gv=top.v==='trip'&&!top.w?liveV(top.i,top.s):null,gnew=!!gv&&gv.ts!==top._gts;if(gv)top._gts=gv.ts;
  const ts=v.querySelector('.tscroll');if(ts){const li=ts.querySelector(`li[data-k="${top._lp}"]`),y=li?li.getBoundingClientRect().top-ts.getBoundingClientRect().top+ts.scrollTop:0;
   if(top._tsi&&gnew)tsGo(top,ts);else if(top._tsGo&&Date.now()<top._tsGo.until)ts.scrollTop=tsY(top,ts);else if(top._tsi&&tsc!=null&&Math.abs(tsc-top._tsA)>2){ts.scrollTop=tsc}else{top._tsi=1;ts.scrollTop=y;top._tsA=ts.scrollTop}
-  ts.classList.toggle('ovf',ts.scrollHeight>ts.clientHeight+1)} // konečná hned pod seznamem; dole připnutá jen, když se seznam nevejde
+  updGap(ts)} // konečná hned pod seznamem; dole připnutá jen, když se seznam nevejde
  $('#clock').textContent=hm(nowMin());
 }
 // rozbalovací řádek pro pozdější odjezdy (stejně jako sbalené projeté zastávky v trase)
@@ -1661,7 +1667,7 @@ function tripView(top){
  const rng=(a,b)=>{let o='';for(let k=a;k<=b;k++)o+=row(k);return o};
  // pevná hlavička (volba Petra 18. 12.), první a konečná připnuté, mezi nimi se roluje; na začátku je nahoře poslední projetá (projeté nad ní jsou vidět posunutím dolů)
  if(n<=2)return `<div class="tfix">${head}</div>`+tl('',rng(0,n-1));
- top._lp=lp;return `<div class="tfix">${head}</div>`+tl('tpin tst',row(0))+tl('tscroll',rng(1,n-2))+tl('tpin tend',row(n-1));
+ top._lp=lp;return `<div class="tfix">${head}</div>`+tl('tpin tst',row(0))+`<div class="tgap" id="tgapT" hidden></div>`+tl('tscroll',rng(1,n-2))+`<div class="tgap" id="tgapB" hidden></div>`+tl('tpin tend',row(n-1));
 }
 // ---------- kde přesně vůz je ----------
 // GPS vozu se promítne na trasu spoje; „stojí“ jen u zastávky (do 35 m) a bez pohybu mezi dvěma polohami.
