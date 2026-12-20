@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220112343">
+<meta name="build" content="20261220114401">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -534,7 +534,7 @@ body.poplock #tabs>*{opacity:.4;filter:grayscale(1)}body.poplock :is(.fab,#lf,#s
 /* === sjednocená tlačítka (18. 12.) === */
 .sti{width:18px;height:18px;display:inline-block;vertical-align:-3px;flex:none}
 .hd>.pfav{margin-left:auto;flex:none;align-self:flex-start;margin-top:2px}
-.bk2 .bst .sti,.bk2 .bst svg{width:19px;height:19px;display:block}.bk2 .bst.bn{color:var(--ink)}
+.bk2 .bst .sti,.bk2 .bst svg{width:19px;height:19px;display:block}.bk2 .sti path{fill:var(--ink);stroke:none}.bk2 .bst.bn{color:var(--ink)}
 .ctit .sti{width:20px;height:20px}
 /* tlačítka s obrysem (Uložit, Detail, Směr ▾, Linky ▾): jedna výška */
 .pdd,.frow3 .dd,.mini .mdd{height:38px}
@@ -1981,7 +1981,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.pop==='pdir'){popPf=b.dataset.p===''?null:+b.dataset.p;popRefresh();popFit();return}
  if(b.dataset.pop==='fav'){favToggle(+b.dataset.i,popPf);applyFilter();drawVehicles();popRefresh();render();return}
  map.closePopup();
- if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);
+ if(b.dataset.pop==='stop')openStop(+b.dataset.i,b.dataset.pl!=null?+b.dataset.pl:undefined);else openTrip(+b.dataset.i,+b.dataset.s,b.dataset.k!=null&&b.dataset.k!==''&&b.dataset.k!=='undefined'?+b.dataset.k:-1);stack.at(-1).mp=1;render();
  if(innerWidth<900&&sheetH<.45)setSheet(.52)});
 $('#lf').addEventListener('click',e=>{const el=$('#lf'),t=$('#lfT');if(!e.target.closest('.x')&&(t.scrollWidth>t.clientWidth+1||el.classList.contains('open'))){el.classList.toggle('open');return}el.classList.remove('open');if(lineSet()==null&&miniMode()&&mFoc()!=null&&!favStopMode()){setFocus(null);renderMini();drawVehicles()}else if(favStopMode()||(lineSet()==null&&miniMode())){showAll=true;drawVehicles()}else setMapLine(null)});
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='close')setMini(false);
@@ -2144,7 +2144,7 @@ function pvTarget(f){const top=stack.at(-1);
  // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel podle obsahu, ale nejvýš 58 %, aby nezakryl zastávky na mapě; zbytek roluje uvnitř
- if(top.v==='home'){const t=snapRows(.58,$('#view'));return tab==='near'||tab==='fav'?Math.max(.52,t):t}
+ if(top.v==='home'){const t=snapRows(.58,$('#view'));return tab==='near'?Math.max(.52,t):t}
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
  if(top.v==='trip')return snapRows(.52,$('#view .tscroll'))
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
@@ -2161,7 +2161,7 @@ if(PV){
  render=function(){_render();pvRender();if(MOB()&&sheetH>0){const t=pvTarget(sheetH);if(Math.abs(t-sheetH)>.005)_ss(t)}};
  const _go=go;go=function(v){const pf=!MOB()&&document.body.classList.contains('pfav');if(pf){$('#map').appendChild($('#mini'));document.body.classList.remove('pfav');miniOn=false;store.set('mhdzl-mini',false);renderMini()}_go(v);if(pf){stack.at(-1).fm=1;render();tabState()}};
  const _bf=backFrom;
- backFrom=function(){const t=stack.at(-1);if(t.fm)return ['<span class="bst">'+STAR_ON+'</span>','Odjezdy z oblíbených'];if(PV==='c'&&stack.length<=2&&tab&&tab!=='fav')return [{near:'<span class="bst bn">'+WALK_I+'</span>',lines:'<span class="bst bn">'+BUS_I+'</span>',search:'<span class="bst bn">'+SRCH_I+'</span>'}[tab]||'<span class="bst">'+STAR_ON+'</span>',{near:'V okolí',lines:'Linky',search:'Hledání'}[tab]||'Oblíbené'];return _bf()};
+ backFrom=function(){const t=stack.at(-1);if(t.mp||(stack.length<=1&&!tab&&!t.fm&&!t.fb))return ['<span class="bst bn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>','mapa'];if(t.fm)return ['<span class="bst">'+STAR_ON+'</span>','Odjezdy z oblíbených'];if(PV==='c'&&stack.length<=2&&tab&&tab!=='fav')return [{near:'<span class="bst bn">'+WALK_I+'</span>',lines:'<span class="bst bn">'+BUS_I+'</span>',search:'<span class="bst bn">'+SRCH_I+'</span>'}[tab]||'<span class="bst">'+STAR_ON+'</span>',{near:'V okolí',lines:'Linky',search:'Hledání'}[tab]||'Oblíbené'];return _bf()};
  // ‹★ ze spoje otevřeného z okénka: zpět do okénka a panel zmizí
  $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');if(!b)return;const t=stack.at(-1);
   if(!MOB()){if(t.fm){e.stopImmediatePropagation();stack.length=1;tab='fav';pcFav(true);render();syncMap(false);drawVehicles();tabState()}return}
