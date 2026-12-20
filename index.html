@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261219235408">
+<meta name="build" content="20261220011444">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -478,7 +478,7 @@ html,body,.tbar,.tbar button,#panel,#mini,.board{touch-action:manipulation}
 }
 
 /* menší nadpis zastávky/spoje a seznam zastávek spoje (přání uživatele 17. 12.) */
-.title{font-size:20px;line-height:1.2;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>div:has(>.title){flex:1;min-width:0}.hd .sub{overflow-wrap:anywhere}
+.title{font-size:20px;line-height:1.2;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd>div:has(>.title){flex:1;min-width:0}.hd .sub{overflow-wrap:anywhere}.sub.route{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);line-height:1.7}.sub.route b,.lt-r b{color:var(--ink);font-weight:800}
 @media(max-width:899px){[data-pv] #view .hd{padding-right:40px}}
 .tl li{min-height:33px;font-size:15px}.tl li button{padding:5px 0}.tl .tm{font-size:14px}.tl .dot i{width:10px;height:10px;border-width:2.5px}
 
@@ -1760,8 +1760,6 @@ function bandTick(){
   // iOS po dojetí setrvačného rolování nastavení posunu občas ignoruje: opakovat, dokud seznam u vozu opravdu není (max 6 s)
   else if(ts&&top._tsGo){const y=tsY(top,ts);if(Date.now()>top._tsGo.until||Math.abs(ts.scrollTop-y)<=2){if(Math.abs(ts.scrollTop-y)<=2)top._tsA=ts.scrollTop;top._tsGo=null}else ts.scrollTop=y}}
  const b=document.querySelector('#view .tl li.mv .dot b');if(b&&mv!=null){top._mv=mv;b.style.top=`calc(50% - ${Math.round((1-mv)*40)}px)`}}
-// u zastávky, kde vůz podle GPS je: jen malé tlačítko „ukázat na mapě“ (typ vozu i zpoždění už jsou v záhlaví)
-const vpill=(ri,dl,live,i,sh)=>`<button class="vpb" data-a="veh" data-i="${i}" data-s="${sh}" data-st="${stOf(P(D.trips[i])[0][Math.max(0,vehStop(i,sh))])}" title="Ukázat vůz na mapě" aria-label="Ukázat vůz na mapě"><span class="vp ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span></button>`;
 // zastávka, ke které vůz podle jízdního řádu (bez zpoždění) právě jede nebo na ní stojí; -1 = podle JŘ ještě nevyjel / už dojel
 function jrStop(i,sh){const tr=D.trips[i],n=P(tr)[0].length,t0=tr[3]+sh,now=nowMin();if(now<t0||now>t0+(tr[n+2]||0))return -1;const f=schedFrac(tr,n,t0,now),k=Math.round(f);return Math.abs(f-k)<.04?k:Math.min(n-1,Math.ceil(f))}
 // štítek „Podle JŘ“: tady by vůz měl být podle jízdního řádu (vůz má zpoždění, jede napřed, nebo neposílá polohu)
@@ -1776,7 +1774,7 @@ function lineTip(ri){const r=D.routes[ri];let st='';
    :L?`<div class="lt-s on">Teď ${jedou(L)} ${vozu(L)}${J?` <span class="lt-e">· ${J} další podle JŘ (bez polohy)</span>`:''}</div>`
    :J?`<div class="lt-s est">Podle JŘ ${jedou(J)} ${vozu(J)} <span class="lt-e">· žádný neposílá polohu</span></div>`:'';
   if(!st)st=`<div class="lt-s">Teď nejede${next?` · další spoj v ${hm(next.t)} směr ${esc(dest(next.i))}`:' · dnes už nepojede'}</div>`}
- return `<div class="lt-h">${badge(ri)}<b>${r[1]===11?'Trolejbus':'Autobus'} ${esc(r[0])}</b></div><div class="lt-r">${esc(nice(r[2]))}</div>${st}`}
+ return `<div class="lt-h">${badge(ri)}<b>${r[1]===11?'Trolejbus':'Autobus'} ${esc(r[0])}</b></div><div class="lt-r">${routeTxt(ri)}</div>${st}`}
 if(HOVER){const tip=document.createElement('div');tip.id='ltip';tip.hidden=true;document.body.appendChild(tip);
  $('#view').addEventListener('mouseover',e=>{const b=e.target.closest('.lines button[data-i]');if(!b){tip.hidden=true;return}
   tip.innerHTML=lineTip(+b.dataset.i);tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
@@ -1814,20 +1812,12 @@ function lineVehicles(ri){
  const dlTxt=r=>!r.live&&RT.ok?'<span class="dl">podle JŘ · bez polohy</span>':r.dl==null?'<span class="dl">podle JŘ</span>':Math.abs(Math.round(r.dl))>=1?dlTag(r.dl,1):'<span class="dl ok">včas</span>';
  return `<h2>Na trase teď${cnt}</h2>${rows.length?rows.map(r=>`<button class="row" data-a="trip" data-i="${r.i}" data-s="${r.sh}" data-k="-1">${badge(ri)}<span class="t"><span class="n">→ ${esc(dest(r.i))}</span><span class="s">další zastávka ${esc(r.nx)}</span></span>${dlTxt(r)}</button>`).join(''):`<p class="empty">Linka teď nejede${next?`, nejbližší spoj vyjíždí v ${hm(next.t)} směr ${esc(dest(next.i))}`:' a dnes už nepojede'}.</p>`}`;
 }
+// trasa linky: výchozí a konečná zastávka tučně, ostatní normálně
+const routeTxt=ri=>{const ps=nice(D.routes[ri][2]).split(' - ');return ps.map((x,j)=>j===0||j===ps.length-1?`<b>${esc(x)}</b>`:esc(x)).join(' · ')};
 function lineView(top){
- const ri=top.i,dirs=lineDirs(ri),d=Math.min(top.d||0,dirs.length-1),p=D.patterns[dirs[d].k][0];
- return `<div class="vfix"><div class="hd">${backBtn()}${badge(ri)}<div><h1 class="title">Linka ${esc(D.routes[ri][0])}</h1><p class="sub">${D.routes[ri][1]===11?'Trolejbus':'Autobus'} · ${esc(nice(D.routes[ri][2]))}</p></div></div></div>
- <div class="vscroll">${lineVehicles(ri)}
- <h2>Trasa</h2>
- ${dirs.length>1?`<div class="frow3"><button class="dd on" data-a="ldd" aria-expanded="${!!top.ddo}"><span>→ ${esc(stName(stOf(D.patterns[dirs[d].k][0].at(-1))))}</span><i>▾</i></button></div>${top.ddo?`<div class="ddp">${dirs.length>1?`<div class="dirs" role="group" aria-label="Směr">${dirs.map((x,j)=>{const n=stName(stOf(D.patterns[x.k][0].at(-1)));return `<button data-a="dir" data-i="${j}" aria-pressed="${j===d}" title="Směr ${esc(n)}" data-v="${esc(JSON.stringify(['→',n]))}">→ ${esc(n)}</button>`}).join('')}</div>`:''}</div>`:''}`:''}
-${(()=>{
-  // vozy jedoucí tímto směrem: u zastávky, ke které právě jedou
-  const end=stOf(p.at(-1)),at=new Map();
-  for(const [i,sh] of dayTrips()){const tr=D.trips[i];if(tr[0]!==ri)continue;const tp=P(tr)[0];if(stOf(tp.at(-1))!==end)continue;
-   const k=vehStop(i,sh);if(k<0)continue;const v=RT.ok&&sh===0?RT.vp.get(D.tids[i]):null,dl=sh===0?delayAt(i,k):null;
-   const st=stOf(tp[k]);if(!at.has(st))at.set(st,[]);at.get(st).push(vpill(ri,dl,!!v,i,sh))}
-  // všechny zastávky v jednom rolovatelném seznamu pod pevnou hlavičkou – připnutá první/konečná by při stropu panelu seznam smrskla na nulu
-  return `<ol class="tl" style="--c:${lcv(ri)}">${p.map(pl=>{const st=stOf(pl),vs=at.get(st);return `<li class="${vs?'cur':''}"><span class="tm"></span><span class="dot"><i></i></span><button data-a="stop" data-i="${st}">${esc(stName(st))}</button>${vs?`<span class="vps">${vs.join('')}</span>`:''}</li>`}).join('')}</ol>`})()}</div>`;
+ const ri=top.i;
+ return `<div class="vfix"><div class="hd">${backBtn()}${badge(ri)}<div><h1 class="title">Linka ${esc(D.routes[ri][0])}</h1><p class="sub">${D.routes[ri][1]===11?'Trolejbus':'Autobus'}</p></div></div><p class="sub route">${routeTxt(ri)}</p></div>
+ <div class="vscroll">${lineVehicles(ri)}</div>`;
 }
 function syncMap(fit){
  const top=stack.at(-1);let b;
