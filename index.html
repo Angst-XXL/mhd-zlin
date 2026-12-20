@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220092648">
+<meta name="build" content="20261220094105">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1023,7 +1023,7 @@ function drawStops(){
 function freeRect(){const mr=$('#map').getBoundingClientRect(),sz=map.getSize();let top=10,bottom=sz.y-10,left=10,right=sz.x-66;
  for(const s of ['.brand','#filt','#lf','#ask']){const e=$(s);if(e&&!e.hidden&&e.offsetParent){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom-mr.top+8)}}
  if(innerWidth<900){const tb=$('#tabs');if(tb&&tb.getClientRects().length)bottom=Math.min(bottom,tb.getBoundingClientRect().top-mr.top-8)}
- if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone'))bottom=Math.min(bottom,p.getBoundingClientRect().top-mr.top-8);const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.min(bottom,mi.getBoundingClientRect().top-mr.top-8)}
+ if(innerWidth<900){const p=$('#panel');if(!p.classList.contains('gone')&&sheetH>0)bottom=Math.min(bottom,sz.y-sheetH*innerHeight-(($('#tabs')?.offsetHeight)||0)-8);const mi=$('#mini');if(mi&&!mi.hidden)bottom=Math.min(bottom,mi.getBoundingClientRect().top-mr.top-8)}
  return {top,bottom,left,right}}
 // náhled (bublina po najetí myší) se umístí tam, kde je volné místo; když se nikam celý nevejde, posune se dovnitř
 function placeTip(e){
@@ -2132,13 +2132,14 @@ const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offset
 // výška panelu zarovnaná na celé řádky rolovatelného seznamu, ať poslední viditelný řádek není uříznutý
 function snapRows(cap,scEl){if(!scEl)return cap;const ov=scEl.scrollHeight-scEl.clientHeight;if(ov<=0)return Math.max(.2,needH());
  const room=scEl.clientHeight+(cap-sheetH)*innerHeight;let best=0;
- const sr=scEl.getBoundingClientRect();for(const el of scEl.children){const b=el.getBoundingClientRect().bottom-sr.top;if(b<=room+1)best=Math.max(best,b)}
+ const sr=scEl.getBoundingClientRect(),els=scEl.querySelectorAll('.row,h2,.lines button,.tl li');
+ for(const el of (els.length?els:scEl.children)){const b=el.getBoundingClientRect().bottom-sr.top;if(b<=room+1)best=Math.max(best,b)}
  if(!best)return cap;return Math.max(.2,sheetH+(best-scEl.clientHeight)/innerHeight)}
 function pvTarget(f){const top=stack.at(-1);
  // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
  if(top.v==='home'&&tab==='search')return .05;
- // záložky Oblíbené / V okolí / Linky: panel vyjede tak vysoko, aby byl vidět celý obsah (Petr 17. 12.)
- if(top.v==='home')return Math.min(tabMax(),Math.max(.15,needH()));
+ // záložky Oblíbené / V okolí / Linky: panel podle obsahu, ale nejvýš 58 %, aby nezakryl zastávky na mapě; zbytek roluje uvnitř
+ if(top.v==='home')return snapRows(.58,$('#view'));
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
  if(top.v==='trip')return snapRows(.52,$('#view .tscroll'))
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
