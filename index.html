@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220104148">
+<meta name="build" content="20261220105329">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -997,6 +997,7 @@ function stopKinds(){const z=map.getZoom(),K=new Map(),lim=z<14.5?5:NEAR_MIN,sz=
 function kindIcon(i,k){return k==='sel'?dot(true):k==='gold'?(favNearIcon(i)||STARI()):k==='star'?STARI():k==='walk'?nrIcon(i):k==='dot'?dot(false):dotOff()}
 const dotOff=()=>L.divIcon({className:'hitw',html:'<div class="stopm off"></div>',iconSize:TOUCH?[40,40]:[16,16]});
 const HOVER=matchMedia('(hover:hover)').matches;
+setTimeout(loadWalk,0);
 let filt=store.get('mhdzl-filter','all'),near=null,nearC=store.get('mhdzl-nearc',null);
 const dist=(i,la,lo)=>Math.hypot((D.stations[i][1]-la)*111,(D.stations[i][2]-lo)*72.6);
 // V okolí = zastávky do 10 min pěšky po pěší síti (chodníky, ulice; ne vzdušnou čarou). Bez načtené sítě dočasný odhad vzdušnou čarou do 600 m.
@@ -2010,6 +2011,7 @@ function gotPos(la,lo,fly){
  if(Math.min(...D.stations.map((s,i)=>dist(i,la,lo)))>5){stack[0].geoErr='Jste mimo Zlín a Otrokovice, zastávky v okolí nejde určit.';render();return false}
  stack[0].geoErr='';showMe(la,lo);
  const moved=!nearC||Math.hypot((nearC[0]-la)*111,(nearC[1]-lo)*72.6)>.4;
+ if(!WG){loadWalk().then(()=>gotPos(la,lo,fly));return true}
  if(!near||moved){const first=!near;near=computeNear(la,lo);nearC=[la,lo];store.set('mhdzl-nearc',nearC);stack[0].near=near;
   }
  applyFilter();render();renderMini();drawVehicles();
@@ -2142,7 +2144,7 @@ function pvTarget(f){const top=stack.at(-1);
  // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
  if(top.v==='home'&&tab==='search')return .05;
  // záložky Oblíbené / V okolí / Linky: panel podle obsahu, ale nejvýš 58 %, aby nezakryl zastávky na mapě; zbytek roluje uvnitř
- if(top.v==='home')return snapRows(.58,$('#view'));
+ if(top.v==='home'){const t=snapRows(.58,$('#view'));return tab==='near'||tab==='fav'?Math.max(.52,t):t}
  // panel spoje: hlavička stojí, roluje jen seznam; nejvýš 52 %, krátký spoj jen do výšky obsahu (bez prázdného místa nad lištou)
  if(top.v==='trip')return snapRows(.52,$('#view .tscroll'))
  // detail linky / zastávky / Moje odjezdy: hlavička stojí, roluje obsah – výška podle obsahu až do stropu, jako u spoje
