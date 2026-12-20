@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220185246">
+<meta name="build" content="20261220185258">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1750,13 +1750,17 @@ function vehStop(i,sh){const w=vehPos(i,sh);if(!w)return -1;const n=P(D.trips[i]
 function vehBand(i,sh){const d=bandData(i,sh);return d?d.html:''}
 function bandData(i,sh){const w=vehPos(i,sh);if(!w||!w.live)return null;const lv=liveV(i,sh),rl=lv&&!lv.park?repLine(i,lv):'';
  const tr=D.trips[i],p=P(tr)[0],n=p.length,st=w.stop>=0,mid=st?w.stop:Math.min(n-1,Math.max(1,Math.ceil(w.f-1e-6))),a=mid-1,b=mid+1;
- const now=nowMin(),dk=null,m=Math.round(tTime(tr,mid)+sh+(dk||0)-now);
- // pět míst: výchozí ··· předchozí ─ příští ─ další ··· konečná (výchozí a konečná jen když nejsou mezi třemi)
- const fr=st?1:Math.min(1,Math.max(0,w.f-a)),hasO=a>0,hasT=b<n-1,dx=!hasO?-40.74:!hasT?40.74:0,x=(st?50:27.78+fr*22.22)+dx,L0=(a>=0?27.78:50)+dx,R0=(b<n?72.22:50)+dx;
- const nm=j=>j>=0&&j<n?esc(stName(stOf(p[j]))):'';
+ const now=nowMin(),m=Math.round(tTime(tr,mid)+sh-now),fr=st?1:Math.min(1,Math.max(0,w.f-a));
+ const nm=j=>esc(stName(stOf(p[j])));
  const sub=st?(mid===0?(m>0?`stojí · odjezd za ${m} min`:'stojí · odjíždí'):mid===n-1?(RT.ok&&sh===0&&RT.vp.get(D.tids[i])?.park?(parkNext(i)!=null?'na konečné · další odjezd '+hm(D.trips[parkNext(i)][3]):'na konečné · další spoj zatím neznámý'):'stojí na konečné'):'stojí na zastávce'):m<=0?(fr<.8?'za 1 min':'přijíždí'):`za ${m} min`;
+ const slots=[];if(a>0)slots.push({j:0,e:1,gap:a>1});if(a>=0)slots.push({j:a});slots.push({j:mid,mid:1});if(b<n)slots.push({j:b});if(b<n-1)slots.push({j:n-1,e:1,gap:b<n-2});
+ const pos=k=>slots.length<2?50:9.26+k*(81.48/(slots.length-1));
+ const mi=slots.findIndex(s2=>s2.mid),x=st?pos(mi):pos(mi-1)+(pos(mi)-pos(mi-1))*fr;
  const sig=mid+'|'+sub+'|'+w.live+'|'+rl;
- return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt">${hasO?`<s class="${a>1?'gap':''}" style="left:${9.26+dx}%;right:${72.22-dx}%"></s><i class="e" style="left:${9.26+dx}%"></i>`:''}${hasT?`<s class="${b<n-2?'gap':''}" style="left:${72.22+dx}%;right:${9.26-dx}%"></s><i class="e" style="left:${90.74+dx}%"></i>`:''}<s style="left:${L0}%;right:${100-R0}%"></s>${a>=0?`<i style="left:${27.78+dx}%"></i>`:''}<i class="m" style="left:${50+dx}%"></i>${b<n?`<i style="left:${72.22+dx}%"></i>`:''}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl" style="transform:translateX(${dx}%)"><span class="e">${hasO?nm(0):''}</span><span>${nm(a)}</span><span class="m">${nm(mid)}<small>${sub}${w.live?'':' · JŘ'}</small></span><span>${nm(b)}</span><span class="e">${hasT?nm(n-1):''}</span></div>${rl}</div>`}}
+ const dots=slots.map((s2,k)=>`<i class="${s2.e?'e':''}${s2.mid?' m':''}" style="left:${pos(k)}%"></i>`).join('');
+ const lines=slots.slice(0,-1).map((s2,k)=>`<s class="${slots[k+1].gap?'gap':''}" style="left:${pos(k)}%;right:${100-pos(k+1)}%"></s>`).join('');
+ const labels=slots.map(s2=>`<span class="${s2.e?'e':''}${s2.mid?' m':''}">${nm(s2.j)}${s2.mid?`<small>${sub}</small>`:''}</span>`).join('');
+ return {sig,x,html:`<div class="vband" data-i="${i}" data-s="${sh}" data-sig="${esc(sig)}" style="--c:${lcv(tr[0])}"><div class="vbt">${lines}${dots}<b style="left:${x.toFixed(1)}%"></b></div><div class="vbl" style="grid-template-columns:repeat(${slots.length},minmax(0,1fr))">${labels}</div>${rl}</div>`}}
 // každou sekundu: zelená tečka na osách zastávek (bublina vozu, hlavička trasy) a v seznamu zastávek plynule popojede;
 // když vůz dojede k další zastávce, osa se překreslí
 // cíl rolování seznamu zastávek: poslední projetá zastávka nahoře (je-li připnutá první zastávka, pak úplně nahoru)
