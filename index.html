@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220092203">
+<meta name="build" content="20261220092648">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1493,7 +1493,7 @@ function tipHTML(si,pf){
 // předěl mezi připnutou první/konečnou a rolovatelným prostředkem: kolik zastávek je schovaných nad/pod
 function updGap(ts){const sr=ts.getBoundingClientRect();let above=0,below=0;
  for(const li of ts.children){const r=li.getBoundingClientRect();if(r.bottom<=sr.top+1)above++;else if(r.top>=sr.bottom-1)below++}
- const gt=$('#tgapT'),gb=$('#tgapB'),txt=n=>`⋮ dalších ${n} ${plur(n,'zastávka','zastávky','zastávek')}`;
+ const gt=$('#tgapT'),gb=$('#tgapB'),txt=n=>`⋮ ${plur(n,'další','další','dalších')} ${n} ${plur(n,'zastávka','zastávky','zastávek')}`;
  if(gt){gt.hidden=!above;gt.textContent=txt(above)}if(gb){gb.hidden=!below;gb.textContent=txt(below)}}
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('tscroll'))updGap(e.target)},true);
 function render(){
@@ -1512,7 +1512,7 @@ function render(){
  $('#clock').textContent=hm(nowMin());
 }
 // rozbalovací řádek pro pozdější odjezdy (stejně jako sbalené projeté zastávky v trase)
-const moreTxt=(rest,open)=>open?'▴ Sbalit':`▾ ${rest.length===1?'další odjezd':`${plur(rest.length,'další','dalších','dalších')} ${rest.length} ${plur(rest.length,'odjezd','odjezdy','odjezdů')}`} do ${hm(rest.at(-1).e)}`;
+const moreTxt=(rest,open)=>open?'▴ Sbalit':`▾ ${rest.length===1?'další odjezd':`${plur(rest.length,'další','další','dalších')} ${rest.length} ${plur(rest.length,'odjezd','odjezdy','odjezdů')}`} do ${hm(rest.at(-1).e)}`;
 // volba uživatele 17. 12. (B): místo „‹ Zpět“ šipka + ikona místa, kam se vracím
 const CHEV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
 function backFrom(){const pr=stack.at(-2)||{v:'home'};
