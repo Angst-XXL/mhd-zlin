@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261220094105">
+<meta name="build" content="20261220095313">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2206,15 +2206,18 @@ function pcFav(on){const mi=$('#mini'),inP=mi.parentNode===$('#panel');
  else{if(inP)$('#map').appendChild(mi);document.body.classList.remove('pfav');if(miniOn){_closeMini();drawVehicles()}}}
 function setTab(k){if(!MOB()){const shut=$('#app').classList.contains('noside'),cur=tab||'fav';
   if(!shut&&cur===k&&stack.length===1){if(k==='search')document.activeElement?.blur();pcFav(false);$('#side').click();tab=null;tabFilter('all');tabState();return}
-  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);tabState();return}
+  if(shut)$('#side').click();tab=k;stack.length=1;pcFav(false);render();if(k!=='search')tabFilter(k);if(k==='search')setTimeout(()=>{$('#q').focus()},30);syncMap(false);if(k==='lines')setTimeout(linesView,60);if(k==='near'||k==='fav')setTimeout(()=>fitArea(k),60);tabState();return}
  const same=tab===k;
- if(same){closeAll();return}
+ // z detailu klepnutí na záložku vrací panel záložky a mapu jejích zastávek; zavírá jen z domovské záložky
+ if(same&&stack.length===1){closeAll();return}
  tab=k;if(k!=='search')lastTab=k;stack.length=1;mapLine=null;showAll=false;
  if(miniOn)_closeMini();
  if(k==='near'){if(!stack[0].near)locate(true);tabFilter('near')}else tabFilter(k==='fav'?'fav':'all');
  render();setSheet(.3);
  if(k==='search')setTimeout(()=>{$('#q').focus()},50);
- drawVehicles();tabState();if(k==='lines')setTimeout(linesView,380)}
+ drawVehicles();tabState();if(k==='lines')setTimeout(linesView,380);
+ // klepnutí na V okolí / Oblíbené vždy ukáže jejich zastávky na mapě nad panelem, i když filtr už platil
+ if(k==='near'||k==='fav')setTimeout(()=>fitArea(k),60)}
 if(PV==='c'){
  const n=document.createElement('nav');n.id='tabs';n.className='tabs tbar';n.setAttribute('aria-label','Sekce');
  n.innerHTML=TABS.map(([id,ic,t])=>`<button data-tab="${id}" aria-pressed="false"><span class="ti">${ic}</span><span class="tt">${t}</span></button>`).join('');
