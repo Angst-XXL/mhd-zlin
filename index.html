@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261221191617">
+<meta name="build" content="20261221194801">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -241,7 +241,7 @@ i.rlx{font-style:normal}
 .vbt i.m{top:1px;width:16px;height:16px;margin-left:-8px}
 .vbt b{transition:left 1s linear;position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#00a05a;border:2px solid var(--bg);box-sizing:border-box;box-shadow:0 0 0 2px #00a05a}
 .vbl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:5px;font-size:12px;line-height:1.25;text-align:center;color:var(--mute);font-weight:600}
-.vbl .m{color:var(--ink);font-weight:800;font-size:13.5px}.vbl small{display:block;margin-top:2px;color:#00a05a;font-weight:800;font-size:12.5px}
+.vbl .m{color:var(--ink);font-weight:800;font-size:13.5px}.vbl small{display:block;margin-top:2px;color:light-dark(#0a7d4a,#2fbf71);font-weight:800;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.vbt b{animation:none}}
 .vline{font-size:15px;font-weight:700;margin:4px 0}.vline .tdl{display:inline-block;font-size:13px}.vs.late{color:var(--red)}.vs.early{color:#0a7d4a}
 @media(max-width:899px){.rs{display:none}.whenbar{padding:0 20px 6px}}
@@ -336,7 +336,7 @@ i.rlx{font-style:normal}
 .rnote{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px;color:var(--mute)}.rnote b{color:var(--ink)}.rnote svg{color:var(--ink)}
 .rnote button{border:0;background:light-dark(#eef0f3,#22262c);color:var(--ink);font:inherit;font-weight:650;border-radius:999px;padding:3px 10px;cursor:pointer}
 .mcol{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}.mcol .dlh{margin-left:0;font-size:12px}
-.dlh.early{background:#f08a00}.tdl.early{background:#f08a00!important}.tip .in.rt,.tpop .in.rt{color:#0a7d4a}.vbl small{color:var(--ink)!important}.tl .tm small.early{color:#d27400!important}
+.dlh.early{background:#f08a00}.tdl.early{background:#f08a00!important}.tip .in.rt,.tpop .in.rt{color:#0a7d4a}.tl .tm small.early{color:#d27400!important}
 .jr{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
 .tip .r .t,.tpop .r .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.tip .r .s,.tpop .r .s{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tip .r .min,.tpop .r .min{font-size:17px}.tip .r .min small,.tpop .r .min small{font-size:12px}.tip .r .mcol .dlh,.tpop .r .mcol .dlh{font-size:11.5px}
@@ -1294,7 +1294,7 @@ function endAt(i,sh){const v=liveV(i,sh);if(!v)return -1;const n=P(D.trips[i])[0
 function repLine(i,v){const a=repAge(v);if(a==null)return '';
  // na konečné ani na točně stáří polohy ani zpoždění nemá smysl: na konečné nic, na výchozí čas odjezdu
  const ea=endAt(i,0);if(ea>0){const nx=parkNext(i);return nx==null?'':`<div class="vrep">${PIN}<span>Stojí na konečné · další spoj ${badge(D.trips[nx][0])} → <b>${esc(dest(nx))}</b> v <b>${hm(D.trips[nx][3])}</b>${nextTrip(i)==null?' (odhad)':''}</span></div>`}
- if(ea===0){const tr=D.trips[i],w0=nowMin()-tr[3];return `<div class="vrep">${PIN}<span>Stojí na výchozí zastávce <b>${esc(stName(stOf(P(tr)[0][0])))}</b> · ${w0>=1?`<b class="dl">měl odjet v ${hm(tr[3])}, čeká ${Math.round(w0)} min</b>`:`odjezd v <b>${hm(tr[3])}</b>`}</span></div>`}const w=repWhere(i,v);if(!w)return '';const nm=esc(stName(stOf(P(D.trips[i])[0][w.k])));
+ if(ea===0){const tr=D.trips[i],w0=nowMin()-tr[3];return `<div class="vrep">${PIN}<span>Stojí na výchozí zastávce <b>${esc(stName(stOf(P(tr)[0][0])))}</b>${w0>=1?` · <b class="dl">měl odjet v ${hm(tr[3])}, čeká ${Math.round(w0)} min</b>`:''}</span></div>`}const w=repWhere(i,v);if(!w)return '';const nm=esc(stName(stOf(P(D.trips[i])[0][w.k])));
  // zpoždění posílá IDZK spolu s polohou (jedno číslo pro příští zastávku), proto patří do stejné věty
  const dl=delayAt(i,Math.min(w.k+1,P(D.trips[i])[0].length-1)),r=dl==null?null:Math.round(dl);
  const dt=r==null?'':r>=1?` · <b class="dl">zpoždění +${r} min</b>`:r<=-1?` · <b class="er">o ${-r} min dřív</b>`:' · <b class="ok">jede včas</b>';
