@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261221160749">
+<meta name="build" content="20261221161649">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1361,7 +1361,7 @@ function drawVehicles(){
  if(!showVeh||offMode()){vehLayer.clearLayers();vehLayer.remove();vehMarkers={};$('#lf').hidden=true;return}
  if(!map.hasLayer(vehLayer))vehLayer.addTo(map);
  syncLf();
- const now=nowMin(),live=new Set(),pq=parkQueue();
+ const now=nowMin(),live=new Set(),pq=parkQueue(),seenPx=[];
  const fs=favStopMode(),top=stack.at(-1),lf=fs?null:top.v==='trip'&&vehShow==='all'?null:lineSet(),at=fs?stopTrips(fs.i,fs.lines,fs.pl):!lf&&miniMode()?favTrips():null;
  for(const [i,sh] of dayTrips()){
   if(top.v==='trip'&&vehShow==='one'&&!(i===top.i&&sh===top.s))continue;
@@ -1377,7 +1377,12 @@ function drawVehicles(){
   const dl=v&&v.park?(dw>=1?dw:null):sh!==0||wst===nn-1?null:wst===0?(nowMin()-tr[3]>=1?nowMin()-tr[3]:null):delayAt(i,Math.max(0,vehStop(i,sh)));
   let pos=v&&v.lat?(livePos(i,v)||[v.lat,v.lon]):schedPos(i,sh,now-(dl||0));
   if(pq.has(i)&&v&&v.park)pos=atDist(P(tr)[1],pq.get(i));
-  if(!pos)continue;const dlm=dl!=null&&dl<180?Math.round(dl):0,ag=wst===0||wst===nn-1?null:repAge(v),old=ag!=null&&ag>=REP_OLD,shAge=ag!=null&&(GV==='a'?dlTier()>=1:GV==='b'?old:dlTier()===2),zl=dlTier()===2,
+  if(!pos)continue;
+  // dva vozy téže linky na stejném místě (např. na konečné) by se přesně překryly a vypadaly jako jeden:
+  // další posunout o kousek stranou, aby byly vidět všechny (počet v přepínači pak sedí s mapou)
+  if(top.v==='trip'&&vehShow!=='one'){let px=map.project(pos);let guard=0;
+   while(seenPx.some(q=>q.r===tr[0]&&Math.hypot(q.x-px.x,q.y-px.y)<24)&&guard++<8){px=px.add([26,-18])}
+   seenPx.push({r:tr[0],x:px.x,y:px.y});pos=map.unproject(px)}const dlm=dl!=null&&dl<180?Math.round(dl):0,ag=wst===0||wst===nn-1?null:repAge(v),old=ag!=null&&ag>=REP_OLD,shAge=ag!=null&&(GV==='a'?dlTier()>=1:GV==='b'?old:dlTier()===2),zl=dlTier()===2,
    parts=[dlm>=1&&zl?`<b class="vdl">${HGI}+${dlm}<small>min</small></b>`:'',shAge?`<b class="vag${old?' old':''}">${PIN}${ageShort(ag)}</b>`:'',zl&&v&&v.label?`<em>vůz</em>${esc(v.label)}`:''].filter(Boolean),
    pk=parts.length?`<span class="vnm">${parts.join('<i>·</i>')}</span>`:'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(GV==='b'&&old?'O':'')+(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
