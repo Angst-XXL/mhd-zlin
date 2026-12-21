@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261221161649">
+<meta name="build" content="20261221163431">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1379,17 +1379,26 @@ function drawVehicles(){
   if(pq.has(i)&&v&&v.park)pos=atDist(P(tr)[1],pq.get(i));
   if(!pos)continue;
   // dva vozy téže linky na stejném místě (např. na konečné) by se přesně překryly a vypadaly jako jeden:
-  // další posunout o kousek stranou, aby byly vidět všechny (počet v přepínači pak sedí s mapou)
-  if(top.v==='trip'&&vehShow!=='one'){let px=map.project(pos);let guard=0;
-   while(seenPx.some(q=>q.r===tr[0]&&Math.hypot(q.x-px.x,q.y-px.y)<24)&&guard++<8){px=px.add([26,-18])}
-   seenPx.push({r:tr[0],x:px.x,y:px.y});pos=map.unproject(px)}const dlm=dl!=null&&dl<180?Math.round(dl):0,ag=wst===0||wst===nn-1?null:repAge(v),old=ag!=null&&ag>=REP_OLD,shAge=ag!=null&&(GV==='a'?dlTier()>=1:GV==='b'?old:dlTier()===2),zl=dlTier()===2,
+  // další posunout po jeho trase o délku vozu zpět (u začátku trasy vpřed), aby stál na silnici
+  // natočený přesně po směru jízdy a počet v přepínači seděl s mapou; nikdy stranou mimo silnici
+  let offD=0;
+  if(top.v==='trip'&&vehShow!=='one'){const pt=P(tr);let px=map.project(pos);
+   if(pt[1]>=0&&seenPx.some(q=>q.r===tr[0]&&Math.hypot(q.x-px.x,q.y-px.y)<24)){
+    const S=D.shapes[pt[1]],end=S.at(-1)[2],c=map.getCenter(),
+     mpp=40075016*Math.cos(c.lat*Math.PI/180)/(256*2**map.getZoom()),gap=40*mpp;
+    let d=pq.has(i)?pq.get(i):v&&v.lat?liveD(i,v):null;
+    if(d==null)d=projD(S,pos,sDistAt(tr,pt,now-(dl||0)));
+    if(d!=null){let guard=0;const step=d>gap?-gap:gap;
+     while(seenPx.some(q=>q.r===tr[0]&&Math.hypot(q.x-px.x,q.y-px.y)<24)&&guard++<8){
+      offD+=step;pos=atDist(pt[1],Math.max(0,Math.min(end,d+offD)));px=map.project(pos)}}}
+   seenPx.push({r:tr[0],x:px.x,y:px.y})}const dlm=dl!=null&&dl<180?Math.round(dl):0,ag=wst===0||wst===nn-1?null:repAge(v),old=ag!=null&&ag>=REP_OLD,shAge=ag!=null&&(GV==='a'?dlTier()>=1:GV==='b'?old:dlTier()===2),zl=dlTier()===2,
    parts=[dlm>=1&&zl?`<b class="vdl">${HGI}+${dlm}<small>min</small></b>`:'',shAge?`<b class="vag${old?' old':''}">${PIN}${ageShort(ag)}</b>`:'',zl&&v&&v.label?`<em>vůz</em>${esc(v.label)}`:''].filter(Boolean),
-   pk=parts.length?`<span class="vnm">${parts.join('<i>·</i>')}</span>`:'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park?pq.get(i):undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(GV==='b'&&old?'O':'')+(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
+   pk=parts.length?`<span class="vnm">${parts.join('<i>·</i>')}</span>`:'';const key=i+':'+sh;live.add(key);const hd0=headingAt(i,sh,pos,v&&v.park&&pq.has(i)?pq.get(i)+offD:undefined),hd=hd0==null?null:Math.round(hd0/10)*10;const sig=(GV==='b'&&old?'O':'')+(v?'L':'P')+(dl!=null&&Math.round(dl)>=1?Math.round(dl):'')+'/'+hd+(isDark()?'d':'')+dlTier()+pk;
   let m=vehMarkers[key];
-  if(m){m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old));m._sig=sig;m._on=null}}
+  if(m){m._offD=offD;m.setLatLng(pos);if(m._sig!==sig){m.setIcon(vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old));m._sig=sig;m._on=null}}
   else{m=vehMarkers[key]=L.marker(pos,{icon:vehIcon(tr[0],!!v||!RT.ok,dl,hd,pk,GV==='b'&&old),zIndexOffset:v?5100:5000,keyboard:false,className:''}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key){if(follow===key){follow=null;syncVseg();markSel()}else{showPanel();startFollow(key)}return}}).on('click',e=>{const t=stack.at(-1);if(t.v==='trip'&&t.i+':'+t.s===key)return;
    // klepnutí na vůz: vždy otevře panel s trasou spoje a mapa vůz sleduje (vůz zůstane mimo panel)
-   openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;if(sh===0)m._i=i;
+   openTrip(i,sh,-1);startFollow(key)}).addTo(vehLayer);m._sig=sig;m._offD=offD;if(sh===0)m._i=i;
    if(HOVER){m.bindTooltip(()=>vehTip(i,sh),{direction:'top',offset:[0,-8],className:'tip',opacity:1});m.on('tooltipopen',placeTip)}}
  }
  if(!at)drawDepot(lf,live);
@@ -1706,7 +1715,7 @@ const anim=new Map(),MOVE_MS=1000;
 // přejezd vozů na novou polohu běží po snímcích (drawVehicles jde jen 1× za s)
 let animRaf=0,animEnd=0;
 function kickAnim(){animEnd=Date.now()+MOVE_MS+60;if(!animRaf)animRaf=requestAnimationFrame(animStep)}
-function animStep(){animRaf=0;for(const k in vehMarkers){const m=vehMarkers[k];if(m._i==null)continue;const v=RT.vp.get(D.tids[m._i]);if(!v||v.park||!v.lat)continue;const p=livePos(m._i,v);if(p)m.setLatLng(p)}
+function animStep(){animRaf=0;for(const k in vehMarkers){const m=vehMarkers[k];if(m._i==null)continue;const v=RT.vp.get(D.tids[m._i]);if(!v||v.park||!v.lat)continue;const d=liveD(m._i,v);if(d!=null)m.setLatLng(atDist(P(D.trips[m._i])[1],d+(m._offD||0)))}
  if(Date.now()<animEnd)animRaf=requestAnimationFrame(animStep)}
 function liveD(i,v){const tr=D.trips[i],pt=P(tr),tid=D.tids[i];if(pt[1]<0)return null;
  const S=D.shapes[pt[1]],Ds=pt[2],end=Ds[Ds.length-1],nowMs=Date.now();let st=anim.get(tid);
