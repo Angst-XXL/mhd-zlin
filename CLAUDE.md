@@ -23,7 +23,7 @@ IDZK Data Hub (datahub.idzk.cz, CC BY 4.0, KOVED): GTFS denně, GTFS-RT polohy/z
 
 ## Platná rozhodnutí (výběr, dnešní PR 30–49)
 - **Ovládání:** lišta záložek Hledat · Oblíbené · V okolí · Linky · Tabule (mobil dole, PC svislá vlevo). Okénko zastávky (Uložit / Detail zastávky ›) zamyká mapu a lištu, na PC klik sbalí panel (#30), řádky spojů v okénku klikatelné (#31).
-- **Jen živé vozy, bez simulace jízdy (#38):** na mapě jen vozy s GPS ≤ 10 min, poloha starší než 2 min bledne s oranžovým štítkem, plynulý 1s přejezd na novou polohu. Spoj bez polohy = jen „Podle JŘ“.
+- **Jen živé vozy (#38):** na mapě jen vozy s GPS ≤ 10 min, poloha starší než 2 min bledne s oranžovým štítkem. Mezi GPS polohami vůz dál jede po trase podle JŘ posunutého o zpoždění, natočený po směru jízdy, nejvýš 12 m/s a 450 m od poslední polohy; nová GPS ho srovná, nikdy necouvá (skok jen při chybě přes 300 m). Spoj bez polohy = jen „Podle JŘ“.
 - **Konečná / točna (#39):** bez zpoždění a stáří; točna „odjezd v HH:MM“ (po čase „čeká N min“), konečná „další spoj“.
 - **Panel spoje, varianta A (#40, #43–45):** pevná hlavička, roluje jen seznam (první a konečná připnuté), mobil max 52 %. Zelený řádek = další zastávka, šedý řádek se štítkem „Podle JŘ“ = kde má vůz být podle JŘ; seznam se po nové GPS vrátí k vozu.
 - **Zrychlení PC (#46–48):** jedno sdílené plátno, retina jen od DPR 1,75, pulzování jen transform/opacity, filtr zastávek jen změny.
