@@ -22,7 +22,7 @@
 IDZK Data Hub (datahub.idzk.cz, CC BY 4.0, KOVED): GTFS denně, GTFS-RT polohy/zpoždění každých 20 s. DSZO = `route_id` s prefixem `mhd_zlin_otrokovice_`.
 
 ## Platná rozhodnutí (výběr, dnešní PR 30–49)
-- **Ovládání:** lišta záložek Hledat · Oblíbené · V okolí · Linky · Tabule (mobil dole, PC svislá vlevo). Okénko zastávky (Uložit / Detail zastávky ›) zamyká mapu a lištu, na PC klik sbalí panel (#30), řádky spojů v okénku klikatelné (#31).
+- **Ovládání:** lišta záložek Hledat · Oblíbené · V okolí · Linky · Tabule (mobil dole, PC svislá vlevo). Okénko zastávky (Uložit / Detail zastávky ›) zamyká mapu a lištu, na PC klik sbalí panel (#30), řádky spojů v okénku klikatelné (#31). Rozbalení ovládání mapy (⋯) si na mobilu pamatuje každá záložka zvlášť; v Hledat se při vstupu vždy sbalí do ⋯ včetně tlačítka polohy, aby nepřekrývalo vyhledávací pole, ruční rozbalení se tam nepamatuje; na PC beze změny.
 - **Jen živé vozy (#38):** na mapě jen vozy s GPS ≤ 10 min, poloha starší než 2 min bledne s oranžovým štítkem. Mezi GPS polohami vůz dál jede po trase podle JŘ posunutého o zpoždění, natočený po směru jízdy, nejvýš 12 m/s a 450 m od poslední polohy; nová GPS ho srovná, nikdy necouvá ani neskočí zpět, ani na výchozí zastávku; vůz na výchozí před odjezdem odhad dopředu neposílá. Spoj bez polohy = jen „Podle JŘ“.
 - **Konečná / točna (#39):** bez zpoždění a stáří; točna „odjezd v HH:MM“ (po čase „čeká N min“), konečná „další spoj“.
 - **Panel spoje, varianta A (#40, #43–45):** pevná hlavička, roluje jen seznam (první a konečná připnuté), mobil max 52 %. Zelený řádek = další zastávka, šedý řádek se štítkem „Podle JŘ“ = kde má vůz být podle JŘ; seznam se po nové GPS vrátí k vozu, dokud do něj člověk sám nesáhne; pak zůstane narolovaný, kde si ho nechal.
