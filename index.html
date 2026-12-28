@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261221194801">
+<meta name="build" content="20261228142855">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -2178,10 +2178,12 @@ function needH(){const p=$('#panel'),v=$('#view'),pt=p.getBoundingClientRect().t
 const tabMax=()=>{const t=$('#tabs');return Math.max(.3,(innerHeight-(t?t.offsetHeight:0)-safe().t-8)/innerHeight)};
 // výška panelu zarovnaná na celé řádky rolovatelného seznamu, ať poslední viditelný řádek není uříznutý
 function snapRows(cap,scEl){if(!scEl)return cap;const ov=scEl.scrollHeight-scEl.clientHeight;if(ov<=0)return Math.max(.2,needH());
- const room=scEl.clientHeight+(cap-sheetH)*innerHeight;let best=0;
+ // skutečná výška panelu, ne sheetH: při zavřeném panelu je sheetH=0, ale prvek si drží starou výšku a výpočet by panel otevřel moc malý (Linky: nejdřív jen Trolejbusy, Autobusy až po dalším překreslení)
+ const cur=$('#panel').getBoundingClientRect().height/innerHeight;
+ const room=scEl.clientHeight+(cap-cur)*innerHeight;let best=0;
  const sr=scEl.getBoundingClientRect(),els=scEl.querySelectorAll('.row,h2,.lines button,.tl li,.empty');
  for(const el of (els.length?els:scEl.children)){const b=el.getBoundingClientRect().bottom-sr.top;if(b<=room+1)best=Math.max(best,b)}
- if(!best)return cap;return Math.max(.2,sheetH+(best-scEl.clientHeight)/innerHeight)}
+ if(!best)return cap;return Math.max(.2,cur+(best-scEl.clientHeight)/innerHeight)}
 function pvTarget(f){const top=stack.at(-1);
  // Hledat: pevná výška, při psaní ani s klávesnicí se panel nehne (výsledky jsou v kartě nahoře, panel dole se nepoužije)
  if(top.v==='home'&&tab==='search')return .05;
