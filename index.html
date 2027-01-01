@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MHD Zlín">
 <meta name="theme-color" content="#e4002b">
-<meta name="build" content="20261228150247">
+<meta name="build" content="20270101121934">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>MHD Zlín</title>
@@ -1511,11 +1511,11 @@ function minLabel(d){const r=!when&&d.dl!=null?Math.round(d.dl):null,ok=r===0?' 
  const x=rTag(d);return r||x?`<span class="mcol">${j}${dlTag(d.dl,1)}${x}</span>`:j}
 function depTime(d){if(when)return `<b>${hm(d.t)}</b>`;const m=Math.round(d.t-nowMin());const ok=d.dl!=null&&Math.round(d.dl)===0?' rt':'';return `<b>${hm(d.t)}</b>${m<=0?` <span class="in now${ok}">teď</span>`:m<60?` <span class="in${ok}">za ${m} min</span>`:''}`}
 function tipHTML(si,pf){
- const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),gs=groups(si,null,pf).slice(0,6),soon=new Set(departures(si,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
+ const lines=[...new Set(byStop[si].filter(([t,k])=>pf==null||P(D.trips[t])[0][k]===pf).map(([t])=>D.trips[t][0]))].sort((a,b)=>a-b),deps=departures(si,refMin(),9999,null,pf).filter(d=>d.e<=refMin()+60),soon=new Set(departures(si,refMin(),400,null,pf).filter(d=>d.e<=refMin()+120).map(d=>D.trips[d.i][0]));
  // pruh nahoře (volba C uživatele): zlatý = oblíbená, černý = v okolí (do 10 min pěšky)
  const sp=pf!==undefined?stPlats(si):[],fv=pf!=null?favSet(si).has(pf):favs.includes(si),wm=walkMin(si),wk=wm!=null&&wm<=NEAR_MIN?wm:null;
  const band=fv||wk!=null?`<div class="sband${fv?' fav':''}">${fv?'<span class="st">★</span> Oblíbená zastávka':''}${fv&&wk!=null?'<i>·</i>':''}${wk!=null?`<span class="wk">${WALKI}${wk} min pěšky</span>`:''}</div>`:'';
- return `${band}<h3>${esc(stName(si))}${pf!=null&&sp.length<2?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3>${sp.length>1?`<div class="dirs pdirs" role="group" aria-label="Směr">${sp.map(o=>`<button data-pop="pdir" data-i="${si}" data-p="${o.p}" aria-pressed="${pf===o.p}">${favSet(si).has(o.p)?'<b class="pst">★</b> ':''}${esc(dirFull(o,sp).join(' '))}</button>`).join('')}</div>`:''}<div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${gs.map(g=>{const d=g.deps[0],mx=g.miss?g.miss.at(-1):null;return (mx?`<div class="r" data-pop="trip" data-i="${mx.i}" data-s="${mx.s}" data-k="${mx.k}">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(mx.t)}</b>${vehNo(mx.i,mx.s)}</span></span>${minLabel(mx)}</div>`:'')+`<div class="r" data-pop="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(g.r)}<span class="t"><span class="d">${esc(g.dest)}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`}).join('')||'<div class="h">V příštích 3 hodinách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
+ return `${band}<h3>${esc(stName(si))}${pf!=null&&sp.length<2?`<span class="pdir">${esc(plLabel(pf))}</span>`:''}</h3>${sp.length>1?`<div class="dirs pdirs" role="group" aria-label="Směr">${sp.map(o=>`<button data-pop="pdir" data-i="${si}" data-p="${o.p}" aria-pressed="${pf===o.p}">${favSet(si).has(o.p)?'<b class="pst">★</b> ':''}${esc(dirFull(o,sp).join(' '))}</button>`).join('')}</div>`:''}<div class="bl">${lines.map(l=>soon.has(l)?badge(l):`<span class="boff">${badge(l)}</span>`).join('')}</div>${deps.map(d=>`<div class="r" data-pop="trip" data-i="${d.i}" data-s="${d.s}" data-k="${d.k}">${badge(D.trips[d.i][0])}<span class="t"><span class="d">${esc(dest(d.i))}</span><span class="s"><b class="jr">${hm(d.t)}</b>${vehNo(d.i,d.s)}</span></span>${minLabel(d)}</div>`).join('')||'<div class="h">V příštích 60 minutách odtud nic nejede.</div>'}<div class="h">${when?'Odjezdy '+esc(whenLabel())+' podle jízdního řádu':RT.ok?'Čas i minuty podle jízdního řádu':'Čas odjezdu podle jízdního řádu'}</div>`;
 }
 
 // ---------- pohledy ----------
